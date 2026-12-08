@@ -1,0 +1,3053 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HOZY CONSTRUCTOR — Plateforme de Gestion Intelligente (ERP / CRM BTP & Immobilier)</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons via CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Supabase JS Client v2 via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Google Fonts : Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            hozy: {
+              bronze: '#71421C',
+              amber: '#8B612E',
+              gold: '#B1914E',
+              goldLight: '#F4ECE1',
+              cream: '#FAF7F2',
+              charcoal: '#232323',
+              border: '#E5DCCB'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF7F2;
+      color: #232323;
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FAF7F2;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D4C5AE;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #8B612E;
+    }
+    .gold-gradient {
+      background: linear-gradient(135deg, #71421C 0%, #8B612E 50%, #B1914E 100%);
+    }
+    .card-shadow {
+      box-shadow: 0 4px 20px -2px rgba(113, 66, 28, 0.06), 0 1px 3px 0 rgba(35, 35, 35, 0.04);
+    }
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #print-area, #print-area * {
+        visibility: visible;
+      }
+      #print-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-hozy-gold selection:text-white">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-black/50 z-30 hidden lg:hidden backdrop-blur-xs transition-opacity"></div>
+
+  <div class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- ==================== SIDEBAR NAVIGATION ==================== -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-hozy-charcoal text-white flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out shrink-0 border-r border-hozy-bronze/30">
+      <div>
+        <!-- Brand Header with Custom Logo -->
+        <div class="p-5 border-b border-white/10 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-white p-1 flex items-center justify-center shadow-md shrink-0 overflow-hidden">
+              <img id="sidebar-logo-img" src="" alt="Logo HOZY CONSTRUCTOR" class="w-full h-full object-contain hidden" />
+              <svg id="sidebar-logo-svg" viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="hozyGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#71421C" />
+                    <stop offset="50%" stop-color="#B1914E" />
+                    <stop offset="100%" stop-color="#E5C57B" />
+                  </linearGradient>
+                </defs>
+                <path d="M12 62 L48 26 L98 62 L84 62 L48 36 L24 62 Z" fill="url(#hozyGoldGrad)" />
+                <rect x="72" y="28" width="9" height="16" fill="#71421C" />
+                <path d="M30 62 L48 45 L66 62" fill="none" stroke="#8B612E" stroke-width="3.5" stroke-linecap="round" />
+                <rect x="42" y="53" width="5" height="5" fill="#B1914E" />
+                <rect x="49" y="53" width="5" height="5" fill="#B1914E" />
+                <rect x="42" y="60" width="5" height="5" fill="#71421C" />
+                <rect x="49" y="60" width="5" height="5" fill="#71421C" />
+                <path d="M24 68 C 18 96, 65 104, 92 72 C 106 54, 102 26, 88 18 C 106 28, 112 60, 94 82 C 72 110, 16 104, 24 68 Z" fill="url(#hozyGoldGrad)" />
+                <rect x="10" y="98" width="100" height="16" rx="4" fill="#71421C" />
+                <text x="60" y="109" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-weight="800" font-size="8.5" letter-spacing="0.6">HOZY CONSTRUCTOR</text>
+              </svg>
+            </div>
+            <div>
+              <h1 class="font-display font-extrabold text-sm tracking-wide text-white leading-tight">HOZY CONSTRUCTOR</h1>
+              <p class="text-[11px] text-hozy-gold italic font-medium">« Votre confort notre priorité »</p>
+            </div>
+          </div>
+          <button onclick="toggleMobileSidebar(false)" class="lg:hidden text-gray-400 hover:text-white p-1.5 rounded-lg">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Cloud Sync Status Pill -->
+        <div class="px-4 pt-3">
+          <div id="cloud-status-pill" class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-[11px] text-emerald-300 font-semibold">
+            <span class="flex items-center gap-2">
+              <span id="cloud-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span id="cloud-status-text">Supabase Cloud Actif</span>
+            </span>
+            <button onclick="syncAllFromSupabase(true)" title="Synchroniser maintenant" class="hover:text-white">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Role Selector Pill -->
+        <div class="px-4 pt-3 pb-2">
+          <label class="text-[10px] uppercase tracking-wider text-gray-400 font-semibold block mb-1.5">Profil connecté (RBAC)</label>
+          <select id="role-selector" onchange="handleRoleChange(this.value)" class="w-full bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-hozy-gold">
+            <option value="GERANT" class="bg-hozy-charcoal">M. TEA OBOU L. Patrick (Gérant)</option>
+            <option value="CONDUCTEUR" class="bg-hozy-charcoal">Conducteur de Travaux (Terrain)</option>
+            <option value="COMMERCIAL" class="bg-hozy-charcoal">Chargé d'Affaires & Immobilier</option>
+          </select>
+        </div>
+
+        <!-- Navigation Menu -->
+        <nav class="p-3 space-y-1 overflow-y-auto max-h-[calc(100vh-260px)]">
+          <p class="px-3 pt-1 pb-1 text-[10px] font-bold uppercase tracking-wider text-gray-500">Pilotage & IA</p>
+          <button onclick="switchTab('cockpit')" data-tab="cockpit" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-medium transition-all bg-hozy-bronze text-white shadow-sm">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 text-hozy-gold shrink-0"></i>
+            <span>Cockpit & Trésorerie</span>
+          </button>
+
+          <button onclick="switchTab('ia')" data-tab="ia" class="nav-btn w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium text-gray-300 hover:bg-white/10 hover:text-white transition-all">
+            <span class="flex items-center gap-3">
+              <i data-lucide="sparkles" class="w-4 h-4 text-hozy-gold shrink-0"></i>
+              <span>Assistant IA Chiffrage</span>
+            </span>
+            <span class="text-[10px] bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-full font-semibold">IA</span>
+          </button>
+
+          <p class="px-3 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-gray-500">Construction & Terrain</p>
+          <button onclick="switchTab('devis')" data-tab="devis" class="nav-btn w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium text-gray-300 hover:bg-white/10 hover:text-white transition-all">
+            <span class="flex items-center gap-3">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4 text-hozy-gold shrink-0"></i>
+              <span>Construction Tiers & Devis</span>
+            </span>
+            <span class="text-[10px] bg-hozy-gold/20 text-hozy-gold px-2 py-0.5 rounded-full font-semibold">3</span>
+          </button>
+
+          <button onclick="switchTab('chantiers')" data-tab="chantiers" class="nav-btn w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium text-gray-300 hover:bg-white/10 hover:text-white transition-all">
+            <span class="flex items-center gap-3">
+              <i data-lucide="hard-hat" class="w-4 h-4 text-hozy-gold shrink-0"></i>
+              <span>Suivi de Chantier</span>
+            </span>
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          </button>
+
+          <button onclick="switchTab('stocks')" data-tab="stocks" class="nav-btn w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium text-gray-300 hover:bg-white/10 hover:text-white transition-all">
+            <span class="flex items-center gap-3">
+              <i data-lucide="packages" class="w-4 h-4 text-hozy-gold shrink-0"></i>
+              <span>Stocks & Fournisseurs</span>
+            </span>
+            <span id="badge-stock-alert" class="text-[10px] bg-red-500/20 text-red-300 px-2 py-0.5 rounded-full font-semibold">2</span>
+          </button>
+
+          <button onclick="switchTab('prestataires')" data-tab="prestataires" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-medium text-gray-300 hover:bg-white/10 hover:text-white transition-all">
+            <i data-lucide="users-round" class="w-4 h-4 text-hozy-gold shrink-0"></i>
+            <span>Prestataires & Artisans</span>
+          </button>
+
+          <p class="px-3 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-gray-500">Immobilier, CRM & Foncier</p>
+          <button onclick="switchTab('promotion')" data-tab="promotion" class="nav-btn w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium text-gray-300 hover:bg-white/10 hover:text-white transition-all">
+            <span class="flex items-center gap-3">
+              <i data-lucide="building" class="w-4 h-4 text-hozy-gold shrink-0"></i>
+              <span>Promotion Immobilière</span>
+            </span>
+            <span class="text-[10px] bg-hozy-gold/20 text-hozy-gold px-2 py-0.5 rounded-full font-semibold">Mini-Cité</span>
+          </button>
+
+          <button onclick="switchTab('ventes')" data-tab="ventes" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-medium text-gray-300 hover:bg-white/10 hover:text-white transition-all">
+            <i data-lucide="key-round" class="w-4 h-4 text-hozy-gold shrink-0"></i>
+            <span>Vente de Biens</span>
+          </button>
+
+          <button onclick="switchTab('immobilier')" data-tab="immobilier" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-medium text-gray-300 hover:bg-white/10 hover:text-white transition-all">
+            <i data-lucide="building-2" class="w-4 h-4 text-hozy-gold shrink-0"></i>
+            <span>Gestion Immobilière & SAV</span>
+          </button>
+
+          <button onclick="switchTab('crm')" data-tab="crm" class="nav-btn w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium text-gray-300 hover:bg-white/10 hover:text-white transition-all">
+            <span class="flex items-center gap-3">
+              <i data-lucide="contact-2" class="w-4 h-4 text-hozy-gold shrink-0"></i>
+              <span>CRM & Suivi Client</span>
+            </span>
+            <span id="badge-crm-count" class="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full font-semibold">6</span>
+          </button>
+
+          <button onclick="switchTab('foncier')" data-tab="foncier" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-medium text-gray-300 hover:bg-white/10 hover:text-white transition-all">
+            <i data-lucide="landmark" class="w-4 h-4 text-hozy-gold shrink-0"></i>
+            <span>Suivi Foncier & ACD</span>
+          </button>
+
+          <p class="px-3 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-gray-500">Bases de Prix & Logo</p>
+          <button onclick="switchTab('parametres')" data-tab="parametres" class="nav-btn w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium text-gray-300 hover:bg-white/10 hover:text-white transition-all">
+            <span class="flex items-center gap-3">
+              <i data-lucide="sliders-horizontal" class="w-4 h-4 text-hozy-gold shrink-0"></i>
+              <span>Bases Prix & Logo</span>
+            </span>
+            <span id="badge-catalog-count" class="text-[10px] bg-hozy-gold/25 text-hozy-gold px-2 py-0.5 rounded-full font-semibold">24</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Company Legal Footer in Sidebar -->
+      <div class="p-4 border-t border-white/10 bg-black/20 text-[11px] text-gray-400 space-y-1">
+        <p class="font-semibold text-gray-200">Siège : Gagnoa Sogephia</p>
+        <p>Lot 654 Îlot N° 123 — BP 192</p>
+        <p>RCCM : CI-GAG-2021-B.217</p>
+        <p>CC : 2126034F</p>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN CONTENT AREA ==================== -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Header Bar -->
+      <header class="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-hozy-border px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <button onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 rounded-xl border border-hozy-border text-hozy-charcoal hover:bg-hozy-cream">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div>
+            <h2 id="page-title" class="font-display font-bold text-base sm:text-lg text-hozy-charcoal">Cockpit Décisionnel & Trésorerie</h2>
+            <p id="page-subtitle" class="text-xs text-gray-500 hidden sm:block">Pilotage financier en temps réel, suivi des marges et alertes intelligentes</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <button onclick="syncAllFromSupabase(true)" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition-all">
+            <i data-lucide="cloud-check" class="w-4 h-4"></i>
+            <span class="hidden md:inline">Actualiser BDD</span>
+          </button>
+          <button onclick="downloadWordSpecifications()" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-hozy-bronze border border-hozy-gold/50 text-xs font-bold transition-all shadow-2xs">
+            <i data-lucide="file-down" class="w-4 h-4 text-hozy-bronze"></i>
+            <span class="hidden md:inline">Cahier des Charges (Word)</span>
+            <span class="md:hidden">Word</span>
+          </button>
+          <button onclick="openOcrModal()" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-hozy-goldLight hover:bg-hozy-gold/20 text-hozy-bronze border border-hozy-gold/30 text-xs font-semibold transition-all">
+            <i data-lucide="scan-line" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Scanner un Reçu (OCR)</span>
+            <span class="sm:hidden">Scan OCR</span>
+          </button>
+          <button onclick="switchTab('devis')" class="flex items-center gap-2 px-3.5 py-2 rounded-xl gold-gradient text-white text-xs font-semibold shadow-sm hover:opacity-95 transition-all">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Nouveau Devis</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Dynamic Viewport -->
+      <main class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6">
+
+        <!-- =================================================================== -->
+        <!-- MODULE 0 : COCKPIT DÉCISIONNEL & TRÉSORERIE                         -->
+        <!-- =================================================================== -->
+        <section id="tab-cockpit" class="tab-content space-y-6">
+          <div id="cockpit-kpis" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Populated via JS -->
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 bg-white rounded-2xl p-5 sm:p-6 border border-hozy-border card-shadow space-y-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="font-display font-bold text-base text-hozy-charcoal">Suivi Budgétaire & Marges par Chantier</h3>
+                  <p class="text-xs text-gray-500">Comparatif en temps réel : Budget Signé vs Acomptes Encaissés vs Dépenses Engagées</p>
+                </div>
+                <span class="text-[11px] font-bold px-3 py-1 rounded-full bg-hozy-goldLight text-hozy-bronze">Temps Réel</span>
+              </div>
+              <div id="cockpit-projects-bars" class="space-y-4">
+                <!-- Populated via JS -->
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-hozy-border card-shadow space-y-4">
+              <h3 class="font-display font-bold text-base text-hozy-charcoal flex items-center gap-2">
+                <i data-lucide="bell-ring" class="w-4 h-4 text-hozy-bronze"></i>
+                Alertes Métier & Échéances
+              </h3>
+              <div id="cockpit-alerts" class="space-y-3 text-xs">
+                <!-- Populated via JS -->
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 sm:p-6 border border-hozy-border card-shadow space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 class="font-display font-bold text-base text-hozy-charcoal">Journal Récent des Dépenses & Reçus Terrain</h3>
+                <p class="text-xs text-gray-500">Imputation analytique par projet et corps d'état (inclut les scans OCR)</p>
+              </div>
+              <button onclick="openOcrModal()" class="px-3.5 py-2 rounded-xl bg-hozy-goldLight text-hozy-bronze text-xs font-bold hover:bg-hozy-gold/20 self-start sm:self-auto">
+                + Ajouter / Scanner un reçu
+              </button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-hozy-border text-[11px] uppercase tracking-wider text-gray-500">
+                    <th class="py-2.5 px-3">Date</th>
+                    <th class="py-2.5 px-3">Projet</th>
+                    <th class="py-2.5 px-3">Désignation / Fournisseur</th>
+                    <th class="py-2.5 px-3">Lot</th>
+                    <th class="py-2.5 px-3 text-right">Montant</th>
+                  </tr>
+                </thead>
+                <tbody id="cockpit-expenses-tbody" class="divide-y divide-hozy-border/60 text-xs">
+                  <!-- Populated via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- MODULE 1 : CONSTRUCTION POUR TIERS, DEVIS & PROFORMAS               -->
+        <!-- =================================================================== -->
+        <section id="tab-devis" class="tab-content hidden space-y-6">
+          <div class="bg-white rounded-2xl p-5 border border-hozy-border card-shadow flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+              <div>
+                <label class="text-[10px] font-bold uppercase text-gray-500 block mb-1">Dossier Client / Chantier</label>
+                <select id="quote-project-select" onchange="selectQuoteProject(this.value)" class="bg-hozy-cream border border-hozy-border rounded-xl px-3.5 py-2 text-xs font-bold text-hozy-charcoal">
+                </select>
+              </div>
+              <div class="flex items-center bg-hozy-cream p-1 rounded-xl border border-hozy-border self-start sm:self-end">
+                <button id="mode-interne-btn" onclick="setQuoteViewMode('INTERNE')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-hozy-bronze text-white transition-all">
+                  Vue Interne (Prix Fournisseur & Marge)
+                </button>
+                <button id="mode-client-btn" onclick="setQuoteViewMode('CLIENT')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-gray-600 hover:text-hozy-charcoal transition-all">
+                  Proposition Client (Clé en Main)
+                </button>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button onclick="openProformaPreview()" class="px-4 py-2.5 rounded-xl gold-gradient text-white text-xs font-bold shadow-sm hover:opacity-95 flex items-center gap-2">
+                <i data-lucide="printer" class="w-4 h-4"></i> Éditer PDF / Proforma
+              </button>
+            </div>
+          </div>
+
+          <!-- Add Catalog Item Bar avec choix Base Prix Client ou Base Prix Fournisseur -->
+          <div class="bg-white rounded-2xl p-5 border border-hozy-border card-shadow space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-hozy-border pb-2.5">
+              <div>
+                <h4 class="font-display font-bold text-xs uppercase tracking-wider text-hozy-bronze">Ajouter un ouvrage au devis depuis vos bases de prix</h4>
+                <p class="text-[11px] text-gray-500">Choisissez quelle base tarifaire appliquer sur le devis client (le Prix Fournisseur reste toujours utilisé pour calculer votre marge).</p>
+              </div>
+              <button onclick="switchTab('parametres')" class="text-[11px] font-bold text-hozy-bronze hover:underline self-start sm:self-auto">
+                Gérer les bases Prix Fournisseur / Prix Client →
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+              <div class="md:col-span-5">
+                <label class="text-[11px] font-semibold text-gray-600 block mb-1">Article / Ouvrage du bordereau</label>
+                <select id="catalog-item-select" onchange="updateQuoteBuilderPreview()" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs font-medium">
+                  <!-- Populated via JS -->
+                </select>
+              </div>
+
+              <div class="md:col-span-4">
+                <label class="text-[11px] font-semibold text-gray-600 block mb-1">Tarif à facturer au client sur ce devis</label>
+                <select id="quote-price-basis-select" onchange="updateQuoteBuilderPreview()" class="w-full bg-hozy-goldLight border border-hozy-gold/50 rounded-xl px-3 py-2 text-xs font-bold text-hozy-bronze">
+                  <option value="CLIENT">Base Prix Client (Tarif vente avec marge)</option>
+                  <option value="SUPPLIER">Base Prix Fournisseur (Coût direct / Déboursé)</option>
+                </select>
+              </div>
+
+              <div class="md:col-span-1">
+                <label class="text-[11px] font-semibold text-gray-600 block mb-1">Qté</label>
+                <input id="catalog-item-qty" type="number" value="1" min="1" step="any" oninput="updateQuoteBuilderPreview()" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-2.5 py-2 text-xs font-bold text-center" />
+              </div>
+
+              <div class="md:col-span-2">
+                <button onclick="addCatalogItemToQuote()" class="w-full px-3.5 py-2 rounded-xl gold-gradient text-white text-xs font-bold hover:opacity-95 transition-all shadow-2xs">
+                  + Ajouter
+                </button>
+              </div>
+            </div>
+
+            <!-- Aperçu instantané des 2 bases avant ajout -->
+            <div id="quote-builder-live-preview" class="p-3 rounded-xl bg-hozy-cream/80 border border-hozy-border flex flex-wrap items-center justify-between gap-2 text-xs">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+
+          <!-- Quote Table & Summary -->
+          <div class="bg-white rounded-2xl p-5 sm:p-6 border border-hozy-border card-shadow space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-hozy-border pb-3">
+              <div>
+                <h4 id="quote-doc-title" class="font-display font-bold text-base text-hozy-charcoal">Détail du Chiffrage</h4>
+                <p id="quote-doc-meta" class="text-xs text-gray-500">Client & Localisation</p>
+              </div>
+              <div id="quote-totals-badges" class="flex flex-wrap items-center gap-2">
+                <!-- Populated via JS -->
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead id="quote-table-head">
+                  <!-- Populated via JS -->
+                </thead>
+                <tbody id="quote-table-body" class="divide-y divide-hozy-border/60 text-xs">
+                  <!-- Populated via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- MODULE 2 : SUIVI DE CHANTIER, PAC & PORTAIL CLIENT                  -->
+        <!-- =================================================================== -->
+        <section id="tab-chantiers" class="tab-content hidden space-y-6">
+          <div class="bg-white rounded-2xl p-5 border border-hozy-border card-shadow flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 class="font-display font-bold text-base text-hozy-charcoal">Pilotage Opérationnel des Chantiers & Points d'Arrêt (PAC)</h3>
+              <p class="text-xs text-gray-500">Validez les jalons techniques pour déclencher les appels de fonds et informer le client</p>
+            </div>
+            <button onclick="openClientPortalModal()" class="px-4 py-2.5 rounded-xl gold-gradient text-white text-xs font-bold shadow-sm hover:opacity-95 flex items-center gap-2 self-start sm:self-auto">
+              <i data-lucide="smartphone" class="w-4 h-4"></i> Aperçu Portail Client Mobile
+            </button>
+          </div>
+
+          <div id="chantiers-cards-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Populated via JS -->
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- MODULE : PROMOTION IMMOBILIÈRE (MINI-CITÉ & BILAN OPÉRATION)        -->
+        <!-- =================================================================== -->
+        <section id="tab-promotion" class="tab-content hidden space-y-6">
+          <div class="bg-white rounded-2xl p-6 border border-hozy-border card-shadow space-y-5">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-hozy-border pb-4">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-hozy-goldLight text-hozy-bronze">Programme Phare VEFA</span>
+                  <span class="text-xs text-gray-500">Gagnoa Extension / Résidence Les Oliviers</span>
+                </div>
+                <h3 class="font-display font-extrabold text-lg text-hozy-charcoal mt-1">Mini-Cité Résidentielle HOZY — 6 Villas & Équipements Communs</h3>
+                <p class="text-xs text-gray-600">Plan de masse : Piscine collective, terrain de basket, 2 villas duplex piscine privative, 1 grande villa familiale avec cour/aire de jeux/2 dépendances et 3 duplex standards.</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="px-3 py-2 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold">Avancement global : 62 %</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="p-4 rounded-xl bg-hozy-cream border border-hozy-border">
+                <span class="text-[10px] font-bold uppercase text-gray-500">Chiffre d'Affaires Prévisionnel</span>
+                <div class="font-display font-extrabold text-base text-hozy-charcoal mt-1">315 000 000 FCFA</div>
+                <span class="text-[11px] text-gray-500">6 villas haut standing</span>
+              </div>
+              <div class="p-4 rounded-xl bg-hozy-cream border border-hozy-border">
+                <span class="text-[10px] font-bold uppercase text-gray-500">Coût Foncier + VRD + Construction</span>
+                <div class="font-display font-extrabold text-base text-gray-700 mt-1">218 500 000 FCFA</div>
+                <span class="text-[11px] text-gray-500">Engagé à ce jour : 142,4 M F</span>
+              </div>
+              <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                <span class="text-[10px] font-bold uppercase text-emerald-800">Commercialisation VEFA</span>
+                <div id="promo-ca-vendu" class="font-display font-extrabold text-base text-emerald-800 mt-1">158 000 000 FCFA</div>
+                <span id="promo-lots-vendus-lbl" class="text-[11px] text-emerald-700">3 lots réservés/vendus sur 6</span>
+              </div>
+              <div class="p-4 rounded-xl bg-hozy-goldLight border border-hozy-gold/40">
+                <span class="text-[10px] font-bold uppercase text-hozy-bronze">Marge Nette Opération</span>
+                <div class="font-display font-extrabold text-base text-hozy-bronze mt-1">+ 96 500 000 FCFA</div>
+                <span class="text-[11px] text-hozy-amber font-semibold">Rentabilité brute : 30,6 %</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 border border-hozy-border card-shadow space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h4 class="font-display font-bold text-base text-hozy-charcoal">Grille Interactive des Lots — Plan de Masse Mini-Cité</h4>
+                <p class="text-xs text-gray-500">Cliquez sur un lot disponible pour le réserver ou faire évoluer son statut commercial</p>
+              </div>
+              <div class="flex items-center gap-3 text-[11px] font-semibold">
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Disponible</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Sous option</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-gray-500"></span> Vendu VEFA</span>
+              </div>
+            </div>
+
+            <div id="minicite-masterplan-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- MODULE : VENTE DE BIEN IMMOBILIER & SIMULATEUR ACQUÉREUR            -->
+        <!-- =================================================================== -->
+        <section id="tab-ventes" class="tab-content hidden space-y-6">
+          <div class="bg-white rounded-2xl p-5 border border-hozy-border card-shadow flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 class="font-display font-bold text-base text-hozy-charcoal">Catalogue Commercial des Biens Immobiliers</h3>
+              <p class="text-xs text-gray-500">Villas, appartements, locaux commerciaux et terrains viabilisés disponibles à la vente</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="ventes-filter" onchange="renderVentesModule()" class="bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs font-semibold text-hozy-charcoal">
+                <option value="ALL">Tous les biens (6)</option>
+                <option value="DISPONIBLE">Disponibles uniquement</option>
+                <option value="OPTION">Sous option</option>
+                <option value="VENDU">Vendus</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="promo-lots-grid">
+            <!-- Rendered via JS -->
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 sm:p-6 border border-hozy-border card-shadow">
+            <h4 class="font-display font-bold text-base text-hozy-charcoal mb-1">Simulateur d'Échéancier Acquéreur & Financement</h4>
+            <p class="text-xs text-gray-500 mb-4">Calculez instantanément un plan d'étalement personnalisé pour un acheteur (résident ou diaspora)</p>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 items-end">
+              <div>
+                <label class="text-[11px] font-semibold text-gray-600 block mb-1">Prix du bien (FCFA)</label>
+                <input id="sim-price" type="number" value="48000000" step="500000" oninput="updateBuyerSimulator()" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs font-bold" />
+              </div>
+              <div>
+                <label class="text-[11px] font-semibold text-gray-600 block mb-1">Apport réservation (%)</label>
+                <input id="sim-deposit" type="number" value="30" min="10" max="80" oninput="updateBuyerSimulator()" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs font-bold" />
+              </div>
+              <div>
+                <label class="text-[11px] font-semibold text-gray-600 block mb-1">Durée d'étalement (mois)</label>
+                <select id="sim-months" onchange="updateBuyerSimulator()" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs font-bold">
+                  <option value="12">12 mois</option>
+                  <option value="18" selected>18 mois</option>
+                  <option value="24">24 mois</option>
+                  <option value="36">36 mois</option>
+                </select>
+              </div>
+              <div class="bg-hozy-goldLight p-3 rounded-xl border border-hozy-gold/30">
+                <span class="text-[10px] uppercase font-bold text-hozy-bronze block">Mensualité estimée</span>
+                <span id="sim-monthly-result" class="font-display font-extrabold text-base text-hozy-charcoal">1 866 667 FCFA</span>
+              </div>
+            </div>
+            <div id="sim-breakdown-text" class="mt-3 text-xs text-gray-600"></div>
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- MODULE : GESTION IMMOBILIÈRE, LOCATIVE & MAINTENANCE SAV            -->
+        <!-- =================================================================== -->
+        <section id="tab-immobilier" class="tab-content hidden space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white p-4 rounded-2xl border border-hozy-border card-shadow">
+              <span class="text-[11px] font-semibold text-gray-500 uppercase">Loyers Mensuels Gérés</span>
+              <div class="font-display font-extrabold text-lg text-hozy-charcoal mt-1">1 200 000 FCFA / mois</div>
+              <span class="text-[11px] text-emerald-600 font-semibold">4 baux actifs sous mandat</span>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-hozy-border card-shadow">
+              <span class="text-[11px] font-semibold text-gray-500 uppercase">Taux d'Encaissement Mois</span>
+              <div id="rent-collection-rate" class="font-display font-extrabold text-lg text-emerald-700 mt-1">70,8 % (850 000 F)</div>
+              <span class="text-[11px] text-gray-500">Quittancement automatique WhatsApp</span>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-hozy-border card-shadow">
+              <span class="text-[11px] font-semibold text-gray-500 uppercase">Tickets SAV & Maintenance</span>
+              <div id="sav-open-count" class="font-display font-extrabold text-lg text-hozy-bronze mt-1">2 interventions actives</div>
+              <span class="text-[11px] text-gray-500">Garantie parfait achèvement & locatif</span>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 sm:p-6 border border-hozy-border card-shadow">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+              <div>
+                <h4 class="font-display font-bold text-base text-hozy-charcoal">Portefeuille Locatif & Quittancement Automatisé</h4>
+                <p class="text-xs text-gray-500">Suivi des loyers du mois en cours et génération de quittances officielles HOZY CONSTRUCTOR</p>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-hozy-border text-[11px] uppercase tracking-wider text-gray-500">
+                    <th class="py-3 px-3">Bien Géré</th>
+                    <th class="py-3 px-3">Locataire</th>
+                    <th class="py-3 px-3 text-right">Loyer Mensuel</th>
+                    <th class="py-3 px-3">Statut Mois</th>
+                    <th class="py-3 px-3 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="leases-tbody" class="divide-y divide-hozy-border/60 text-xs">
+                  <!-- Rendered via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 sm:p-6 border border-hozy-border card-shadow space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h4 class="font-display font-bold text-base text-hozy-charcoal">Suivi des Incidents, Maintenance & SAV</h4>
+                <p class="text-xs text-gray-500">Affectation des techniciens et clôture des interventions sur biens gérés ou livrés</p>
+              </div>
+            </div>
+            <div id="sav-tickets-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- MODULE : GESTION CRM & SUIVI CLIENT (PIPELINE KANBAN)               -->
+        <!-- =================================================================== -->
+        <section id="tab-crm" class="tab-content hidden space-y-6">
+          <div class="bg-white rounded-2xl p-5 border border-hozy-border card-shadow flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <h3 class="font-display font-bold text-base text-hozy-charcoal">Pipeline Commercial CRM & Suivi Clients (Locaux & Diaspora)</h3>
+              <p class="text-xs text-gray-500">Faites avancer vos prospects d'une étape à l'autre et déclenchez vos relances WhatsApp en un clic</p>
+            </div>
+            <button onclick="openNewLeadModal()" class="px-4 py-2.5 rounded-xl gold-gradient text-white text-xs font-bold flex items-center gap-2 shadow-sm self-start lg:self-auto">
+              <i data-lucide="user-plus" class="w-4 h-4"></i> Nouveau Prospect / Client
+            </button>
+          </div>
+
+          <div id="crm-kanban-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+            <!-- Populated via JS -->
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- MODULE : GESTION DES STOCKS & FOURNISSEURS                          -->
+        <!-- =================================================================== -->
+        <section id="tab-stocks" class="tab-content hidden space-y-6">
+          <div class="bg-white rounded-2xl p-5 border border-hozy-border card-shadow flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 class="font-display font-bold text-base text-hozy-charcoal">Inventaire Matériaux Chantier & Base Fournisseurs</h3>
+              <p class="text-xs text-gray-500">Contrôle anti-gaspillage, mouvements d'entrée/sortie et alertes de réapprovisionnement</p>
+            </div>
+            <button onclick="openStockMovementModal()" class="px-4 py-2.5 rounded-xl gold-gradient text-white text-xs font-bold flex items-center gap-2 shadow-sm self-start sm:self-auto">
+              <i data-lucide="arrow-left-right" class="w-4 h-4"></i> Mouvement Entrée / Sortie
+            </button>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-hozy-border card-shadow overflow-hidden">
+            <h4 class="font-display font-bold text-sm text-hozy-charcoal mb-3">État des Stocks par Dépôt / Chantier</h4>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-hozy-border text-[11px] uppercase tracking-wider text-gray-500">
+                    <th class="py-3 px-3">Matériau / Référence</th>
+                    <th class="py-3 px-3">Affectation Chantier</th>
+                    <th class="py-3 px-3 text-center">Stock Actuel</th>
+                    <th class="py-3 px-3 text-center">Seuil Alerte</th>
+                    <th class="py-3 px-3">État</th>
+                    <th class="py-3 px-3 text-right">Action Rapide</th>
+                  </tr>
+                </thead>
+                <tbody id="stocks-tbody" class="divide-y divide-hozy-border/60 text-xs">
+                  <!-- Populated via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-hozy-border card-shadow space-y-4">
+            <h4 class="font-display font-bold text-sm text-hozy-charcoal">Fournisseurs Agréés & Conditions Négociées</h4>
+            <div id="suppliers-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- MODULE : GESTION DES PRESTATAIRES & SOUS-TRAITANTS                  -->
+        <!-- =================================================================== -->
+        <section id="tab-prestataires" class="tab-content hidden space-y-6">
+          <div class="bg-white rounded-2xl p-5 border border-hozy-border card-shadow flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 class="font-display font-bold text-base text-hozy-charcoal">Prestataires, Artisans & Équipes Sous-Traitantes</h3>
+              <p class="text-xs text-gray-500">Suivi des contrats par corps d'état, acomptes main-d'œuvre versés et évaluation qualité</p>
+            </div>
+            <span class="text-xs font-bold px-3 py-1.5 rounded-xl bg-hozy-goldLight text-hozy-bronze">5 Équipes partenaires actives</span>
+          </div>
+
+          <div id="contractors-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Populated via JS -->
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- MODULE 4 : SUIVI FONCIER & ADMINISTRATIF (ACD / PERMIS)             -->
+        <!-- =================================================================== -->
+        <section id="tab-foncier" class="tab-content hidden space-y-6">
+          <div class="bg-white rounded-2xl p-5 border border-hozy-border card-shadow flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 class="font-display font-bold text-base text-hozy-charcoal">Suivi Administratif & Acquisition Foncière</h3>
+              <p class="text-xs text-gray-500">Cliquez sur une étape pour faire progresser le statut administratif d'un terrain</p>
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+              <span class="px-3 py-1.5 rounded-xl bg-hozy-goldLight text-hozy-bronze font-bold">4 Parcelles suivies</span>
+            </div>
+          </div>
+
+          <div id="foncier-list-container" class="space-y-4">
+            <!-- Rendered via JS -->
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- MODULE 6 : ASSISTANT IA DE PRÉ-CHIFFRAGE                            -->
+        <!-- =================================================================== -->
+        <section id="tab-ia" class="tab-content hidden space-y-6">
+          <div class="bg-white rounded-2xl p-6 border border-hozy-border card-shadow">
+            <div class="flex items-start gap-3.5 mb-6">
+              <div class="w-11 h-11 rounded-2xl gold-gradient text-white flex items-center justify-center shrink-0 shadow-sm">
+                <i data-lucide="sparkles" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h3 class="font-display font-bold text-lg text-hozy-charcoal">Assistant IA de Pré-Chiffrage Rapide</h3>
+                <p class="text-xs text-gray-600 mt-0.5">Estimez en 5 secondes le budget de construction ou de finition à partir des ratios historiques d'HOZY CONSTRUCTOR, puis transférez le résultat directement dans l'éditeur de devis.</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end bg-hozy-cream p-4 rounded-2xl border border-hozy-border">
+              <div>
+                <label class="text-xs font-bold text-hozy-charcoal block mb-1.5">Type de Projet</label>
+                <select id="ai-project-type" class="w-full bg-white border border-hozy-border rounded-xl px-3 py-2.5 text-xs font-semibold">
+                  <option value="finition">Finition Complète (Clé en main)</option>
+                  <option value="construction">Construction Complète (Gros œuvre + Finition)</option>
+                  <option value="renovation">Rénovation & Modernisation</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-xs font-bold text-hozy-charcoal block mb-1.5">Surface habitable (m²)</label>
+                <input id="ai-surface" type="number" value="140" min="25" max="2000" class="w-full bg-white border border-hozy-border rounded-xl px-3 py-2.5 text-xs font-bold" />
+              </div>
+              <div>
+                <label class="text-xs font-bold text-hozy-charcoal block mb-1.5">Gamme de Standing</label>
+                <select id="ai-standing" class="w-full bg-white border border-hozy-border rounded-xl px-3 py-2.5 text-xs font-semibold">
+                  <option value="standard">Standard Économique</option>
+                  <option value="confort" selected>Confort Moderne</option>
+                  <option value="luxe">Haut Standing / Prestige</option>
+                </select>
+              </div>
+              <div>
+                <button onclick="generateAiEstimate()" class="w-full py-2.5 px-4 rounded-xl gold-gradient text-white text-xs font-bold shadow-sm hover:opacity-95 transition-all flex items-center justify-center gap-2">
+                  <i data-lucide="wand-2" class="w-4 h-4"></i> Générer l'estimation
+                </button>
+              </div>
+            </div>
+
+            <div id="ai-result-box" class="mt-6 space-y-4">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- MODULE : BASE DE PRIX FOURNISSEUR, BASE DE PRIX CLIENT & LOGO       -->
+        <!-- =================================================================== -->
+        <section id="tab-parametres" class="tab-content hidden space-y-6">
+          <!-- Section 1 : Gestion du Logo Officiel HC_LOGO.jpeg -->
+          <div class="bg-white rounded-2xl p-6 border border-hozy-border card-shadow">
+            <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+              <div class="flex items-center gap-4">
+                <div class="w-24 h-24 rounded-2xl bg-hozy-cream border-2 border-hozy-gold/50 p-2 flex items-center justify-center overflow-hidden shrink-0 shadow-xs">
+                  <img id="settings-logo-preview" src="" alt="Aperçu HC_LOGO" class="w-full h-full object-contain hidden" />
+                  <div id="settings-logo-placeholder" class="text-center">
+                    <i data-lucide="image" class="w-7 h-7 text-hozy-bronze mx-auto mb-1"></i>
+                    <span class="text-[10px] font-bold text-hozy-bronze block">Logo Vectoriel Actif</span>
+                  </div>
+                </div>
+                <div class="space-y-1">
+                  <span class="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-hozy-goldLight text-hozy-bronze">Identité Visuelle Officielle</span>
+                  <h3 class="font-display font-bold text-base text-hozy-charcoal">Intégration de votre fichier image <code class="text-hozy-bronze">HC_LOGO.jpeg</code></h3>
+                  <p class="text-xs text-gray-600 max-w-xl">Sélectionnez votre fichier <strong>HC_LOGO.jpeg</strong> (ou PNG). Il s'appliquera automatiquement sur l'application, les Proformas PDF et le Cahier des Charges Word.</p>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                <input type="file" id="logo-file-input" accept="image/jpeg,image/png,image/webp" onchange="handleLogoUpload(event)" class="hidden" />
+                <button onclick="document.getElementById('logo-file-input').click()" class="px-4 py-2.5 rounded-xl gold-gradient text-white text-xs font-bold shadow-sm hover:opacity-95 flex items-center gap-2">
+                  <i data-lucide="upload" class="w-4 h-4"></i> Charger HC_LOGO.jpeg
+                </button>
+                <button onclick="resetCustomLogo()" class="px-3.5 py-2.5 rounded-xl border border-hozy-border text-xs font-semibold text-gray-600 hover:bg-hozy-cream">
+                  Réinitialiser
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 2 : Création d'un article dans la Base Fournisseur & Base Client -->
+          <div class="bg-white rounded-2xl p-6 border border-hozy-border card-shadow space-y-4">
+            <div class="border-b border-hozy-border pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 class="font-display font-bold text-base text-hozy-charcoal">Enregistrer un Article dans vos Deux Bases Tarifaires</h3>
+                <p class="text-xs text-gray-500">Saisissez le <strong>Prix Fournisseur</strong> (coût d'achat réel) et le <strong>Prix Client</strong> (tarif de vente catalogue)</p>
+              </div>
+              <span id="catalog-margin-preview" class="text-xs font-bold px-3 py-1 rounded-xl bg-emerald-50 text-emerald-700">Marge unitaire : +3 000 FCFA (32 %)</span>
+            </div>
+
+            <form onsubmit="saveNewCatalogRate(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+              <div>
+                <label class="text-[11px] font-semibold text-gray-600 block mb-1">Corps d'État / Lot</label>
+                <select id="cat-new-lot" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs font-bold text-hozy-charcoal">
+                  <option value="Carrelage">Carrelage & Granite</option>
+                  <option value="Placo">Placo / Faux plafonds</option>
+                  <option value="Peinture">Peinture & Enduit</option>
+                  <option value="Menuiserie">Menuiserie Bois</option>
+                  <option value="Aluminium">Aluminium & Vitrerie</option>
+                  <option value="Électricité">Électricité & CIE</option>
+                  <option value="Plomberie">Plomberie & Sanitaire</option>
+                  <option value="Étanchéité">Étanchéité</option>
+                  <option value="Clôture">Maçonnerie & Clôture</option>
+                  <option value="Logistique">Logistique & Suivi</option>
+                </select>
+              </div>
+              <div class="lg:col-span-2">
+                <label class="text-[11px] font-semibold text-gray-600 block mb-1">Désignation de l'ouvrage ou matériau</label>
+                <input id="cat-new-des" type="text" required placeholder="Ex: Carreaux indien 60x120 vitrifié" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label class="text-[11px] font-semibold text-gray-600 block mb-1">Unité</label>
+                <select id="cat-new-unit" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs font-semibold">
+                  <option value="m²">m²</option>
+                  <option value="Unité">Unité / Pièce</option>
+                  <option value="Sac">Sac</option>
+                  <option value="Pot">Pot / Bidon</option>
+                  <option value="Rouleau">Rouleau</option>
+                  <option value="Tonne">Tonne</option>
+                  <option value="Ens">Ensemble / Forfait</option>
+                  <option value="Mois">Mois</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-[11px] font-bold text-gray-700 block mb-1">Base Prix Fournisseur (FCFA)</label>
+                <input id="cat-new-cost" type="number" required min="0" value="9500" oninput="updateCatalogMarginPreview()" class="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs font-bold text-gray-800" />
+              </div>
+              <div>
+                <label class="text-[11px] font-bold text-hozy-bronze block mb-1">Base Prix Client (FCFA)</label>
+                <div class="flex gap-2">
+                  <input id="cat-new-price" type="number" required min="0" value="12500" oninput="updateCatalogMarginPreview()" class="w-full bg-hozy-goldLight border border-hozy-gold/60 rounded-xl px-3 py-2 text-xs font-extrabold text-hozy-bronze" />
+                  <button type="submit" class="px-3.5 py-2 rounded-xl gold-gradient text-white text-xs font-bold shrink-0 hover:opacity-95" title="Ajouter aux deux bases">
+                    +
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <!-- Section 3 : Vue Onglets (Vue Comparée / Base Prix Fournisseur / Base Prix Client) -->
+          <div class="bg-white rounded-2xl p-6 border border-hozy-border card-shadow space-y-4">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-hozy-border pb-4">
+              <div>
+                <h3 class="font-display font-bold text-base text-hozy-charcoal">Référentiel des Prix Unitaires HOZY CONSTRUCTOR</h3>
+                <p class="text-xs text-gray-500">Basculez entre vos deux bases de prix ou comparez les marges en direct</p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <!-- Sélecteur d'affichage des bases de prix -->
+                <div class="flex items-center bg-hozy-cream p-1 rounded-xl border border-hozy-border text-xs">
+                  <button id="base-view-all" onclick="setPriceBaseView('ALL')" class="px-3 py-1.5 rounded-lg font-bold bg-hozy-bronze text-white transition-all">
+                    Vue Comparée (Fournisseur + Client)
+                  </button>
+                  <button id="base-view-supplier" onclick="setPriceBaseView('SUPPLIER')" class="px-3 py-1.5 rounded-lg font-bold text-gray-600 hover:text-hozy-charcoal transition-all">
+                    Base Prix Fournisseur
+                  </button>
+                  <button id="base-view-client" onclick="setPriceBaseView('CLIENT')" class="px-3 py-1.5 rounded-lg font-bold text-gray-600 hover:text-hozy-charcoal transition-all">
+                    Base Prix Client
+                  </button>
+                </div>
+
+                <select id="catalog-filter-lot" onchange="renderCatalogManager()" class="bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs font-semibold text-hozy-charcoal">
+                  <option value="ALL">Tous les corps d'état</option>
+                  <option value="Carrelage">Carrelage & Granite</option>
+                  <option value="Placo">Placo / Faux plafonds</option>
+                  <option value="Peinture">Peinture & Enduit</option>
+                  <option value="Menuiserie">Menuiserie Bois</option>
+                  <option value="Aluminium">Aluminium & Vitrerie</option>
+                  <option value="Électricité">Électricité & CIE</option>
+                  <option value="Plomberie">Plomberie & Sanitaire</option>
+                  <option value="Étanchéité">Étanchéité</option>
+                  <option value="Clôture">Maçonnerie & Clôture</option>
+                  <option value="Logistique">Logistique & Suivi</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead id="catalog-manager-thead">
+                  <!-- Populated via JS -->
+                </thead>
+                <tbody id="catalog-manager-tbody" class="divide-y divide-hozy-border/60 text-xs">
+                  <!-- Populated via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODALE 1 : SCANNER DE REÇU OCR & AJOUT DE DÉPENSE TERRAIN               -->
+  <!-- ======================================================================= -->
+  <div id="ocr-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 border border-hozy-border shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-hozy-border pb-3">
+        <h3 class="font-display font-bold text-base text-hozy-charcoal flex items-center gap-2">
+          <i data-lucide="scan-line" class="w-4 h-4 text-hozy-bronze"></i>
+          Dépense Terrain / Simulation OCR Reçu
+        </h3>
+        <button onclick="closeModal('ocr-modal')" class="text-gray-400 hover:text-gray-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <div class="p-3 rounded-xl bg-hozy-goldLight border border-dashed border-hozy-gold text-center space-y-2">
+        <p class="text-xs text-hozy-bronze font-semibold">Astuce IA : Cliquez ci-dessous pour simuler l'extraction automatique d'un reçu de quincaillerie photographié sur chantier.</p>
+        <button type="button" onclick="simulateOcrFill()" class="px-3 py-1.5 rounded-lg bg-white border border-hozy-gold/40 text-xs font-bold text-hozy-bronze hover:bg-hozy-cream transition-all">
+          Simuler la lecture d'un ticket fournisseur
+        </button>
+      </div>
+
+      <form onsubmit="saveNewExpense(event)" class="space-y-3">
+        <div>
+          <label class="text-[11px] font-semibold text-gray-600 block mb-1">Chantier d'imputation</label>
+          <select id="exp-project" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs font-medium">
+          </select>
+        </div>
+        <div>
+          <label class="text-[11px] font-semibold text-gray-600 block mb-1">Fournisseur & Désignation</label>
+          <input id="exp-label" type="text" required placeholder="Ex: Quincaillerie Centrale — 25 sacs ciment colle" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-[11px] font-semibold text-gray-600 block mb-1">Lot budgétaire</label>
+            <select id="exp-lot" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs">
+              <option value="Carrelage">Carrelage</option>
+              <option value="Placo">Placo</option>
+              <option value="Menuiserie">Menuiserie</option>
+              <option value="Électricité">Électricité</option>
+              <option value="Logistique">Logistique</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[11px] font-semibold text-gray-600 block mb-1">Montant (FCFA)</label>
+            <input id="exp-amount" type="number" required min="500" placeholder="185000" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs font-bold" />
+          </div>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('ocr-modal')" class="px-4 py-2 rounded-xl border border-hozy-border text-xs font-semibold text-gray-600">Annuler</button>
+          <button type="submit" class="px-4 py-2 rounded-xl gold-gradient text-white text-xs font-bold">Imputer au budget</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODALE 2 : APERÇU PROFORMA / DOCUMENT IMPRIMABLE                        -->
+  <!-- ======================================================================= -->
+  <div id="proforma-modal" class="fixed inset-0 z-50 hidden bg-black/65 backdrop-blur-xs flex items-center justify-center p-2 sm:p-6 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col border border-hozy-border shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 bg-hozy-charcoal text-white flex items-center justify-between no-print">
+        <span class="text-xs font-bold flex items-center gap-2">
+          <i data-lucide="file-text" class="w-4 h-4 text-hozy-gold"></i>
+          Aperçu avant impression — Document Officiel HOZY CONSTRUCTOR
+        </span>
+        <div class="flex items-center gap-2">
+          <button onclick="window.print()" class="px-3.5 py-1.5 rounded-lg bg-hozy-gold text-hozy-charcoal text-xs font-extrabold hover:opacity-90 flex items-center gap-1.5">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i> Imprimer / Sauvegarder PDF
+          </button>
+          <button onclick="closeModal('proforma-modal')" class="p-1.5 text-gray-300 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+      </div>
+
+      <div id="print-area" class="p-6 sm:p-10 overflow-y-auto space-y-6 text-hozy-charcoal bg-white">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODALE 3 : SIMULATEUR PORTAIL MOBILE CLIENT                             -->
+  <!-- ======================================================================= -->
+  <div id="client-portal-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-hozy-charcoal rounded-[2.5rem] p-3 max-w-sm w-full shadow-2xl border-4 border-gray-700">
+      <div class="bg-hozy-cream rounded-[2rem] overflow-hidden flex flex-col max-h-[82vh]">
+        <div class="gold-gradient text-white p-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-[10px] uppercase tracking-widest bg-black/20 px-2.5 py-0.5 rounded-full font-semibold">Espace Client Sécurisé</span>
+            <button onclick="closeModal('client-portal-modal')" class="text-white/80 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <h4 class="font-display font-bold text-base">Bonjour, DR KONAN</h4>
+          <p class="text-xs text-white/90">Suivi en direct : Duplex Contemporain (Lakota)</p>
+        </div>
+
+        <div class="p-4 overflow-y-auto space-y-4 text-xs">
+          <div class="bg-white p-4 rounded-2xl border border-hozy-border">
+            <div class="flex justify-between font-bold mb-1.5">
+              <span>Avancement Global Travaux</span>
+              <span class="text-hozy-bronze">58 %</span>
+            </div>
+            <div class="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
+              <div class="h-full gold-gradient rounded-full" style="width: 58%"></div>
+            </div>
+            <p class="text-[11px] text-gray-500 mt-2">Phase 1 terminée • Phase 2 (Carrelage & Placo) en cours</p>
+          </div>
+
+          <div class="bg-white p-4 rounded-2xl border border-hozy-border space-y-2">
+            <h5 class="font-bold text-hozy-bronze uppercase text-[10px] tracking-wider">Situation Financière</h5>
+            <div class="flex justify-between">
+              <span class="text-gray-600">Budget Forfaitaire :</span>
+              <span class="font-bold">25 520 860 FCFA</span>
+            </div>
+            <div class="flex justify-between text-emerald-700">
+              <span>Acomptes réglés :</span>
+              <span class="font-bold">13 616 360 FCFA</span>
+            </div>
+            <div class="flex justify-between border-t border-hozy-border pt-1.5 font-bold">
+              <span>Prochain appel (Phase 3) :</span>
+              <span class="text-hozy-bronze">11 904 500 FCFA</span>
+            </div>
+          </div>
+
+          <div class="bg-white p-4 rounded-2xl border border-hozy-border space-y-2">
+            <h5 class="font-bold text-hozy-bronze uppercase text-[10px] tracking-wider">Dernier Rapport Terrain</h5>
+            <div class="rounded-xl bg-hozy-goldLight p-3 border border-hozy-gold/30 flex items-center gap-3">
+              <i data-lucide="image" class="w-8 h-8 text-hozy-bronze shrink-0"></i>
+              <div>
+                <p class="font-bold text-hozy-charcoal">Pose carreaux grand format 60x60</p>
+                <p class="text-[11px] text-gray-600">Séjour & salle à manger achevés. Contrôle niveau validé par le conducteur de travaux.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODALE 4 : NOUVEAU PROSPECT CRM                                         -->
+  <!-- ======================================================================= -->
+  <div id="crm-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 border border-hozy-border shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-hozy-border pb-3">
+        <h3 class="font-display font-bold text-base text-hozy-charcoal">Nouveau Prospect / Opportunité CRM</h3>
+        <button onclick="closeModal('crm-modal')" class="text-gray-400 hover:text-gray-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="saveNewCrmLead(event)" class="space-y-3">
+        <div>
+          <label class="text-[11px] font-semibold text-gray-600 block mb-1">Nom & Prénoms du prospect</label>
+          <input id="crm-lead-name" type="text" required placeholder="Ex: M. KOUADIO Serge (Diaspora Paris)" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-[11px] font-semibold text-gray-600 block mb-1">Téléphone / WhatsApp</label>
+            <input id="crm-lead-phone" type="text" required placeholder="+33 6 12 34 56 78" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="text-[11px] font-semibold text-gray-600 block mb-1">Pôle d'intérêt</label>
+            <select id="crm-lead-pole" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs">
+              <option value="Promotion Mini-Cité">Promotion Mini-Cité</option>
+              <option value="Construction Tiers">Construction Tiers</option>
+              <option value="Achat Terrain / Villa">Achat Terrain / Villa</option>
+              <option value="Gestion Locative">Gestion Locative</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="text-[11px] font-semibold text-gray-600 block mb-1">Budget estimé (FCFA)</label>
+          <input id="crm-lead-budget" type="number" required value="35000000" step="500000" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs font-bold" />
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('crm-modal')" class="px-4 py-2 rounded-xl border border-hozy-border text-xs font-semibold text-gray-600">Annuler</button>
+          <button type="submit" class="px-4 py-2 rounded-xl gold-gradient text-white text-xs font-bold">Ajouter au pipeline</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODALE 5 : MOUVEMENT DE STOCK MATÉRIAUX                                 -->
+  <!-- ======================================================================= -->
+  <div id="stock-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 border border-hozy-border shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-hozy-border pb-3">
+        <h3 class="font-display font-bold text-base text-hozy-charcoal">Mouvement de Stock Matériaux</h3>
+        <button onclick="closeModal('stock-modal')" class="text-gray-400 hover:text-gray-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="saveStockMovement(event)" class="space-y-3">
+        <div>
+          <label class="text-[11px] font-semibold text-gray-600 block mb-1">Matériau concerné</label>
+          <select id="stk-item-idx" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs font-medium">
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-[11px] font-semibold text-gray-600 block mb-1">Type de mouvement</label>
+            <select id="stk-type" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs font-bold">
+              <option value="IN">Entrée (Livraison fournisseur)</option>
+              <option value="OUT">Sortie (Consommation chantier)</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[11px] font-semibold text-gray-600 block mb-1">Quantité</label>
+            <input id="stk-qty" type="number" required min="1" value="15" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs font-bold" />
+          </div>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('stock-modal')" class="px-4 py-2 rounded-xl border border-hozy-border text-xs font-semibold text-gray-600">Annuler</button>
+          <button type="submit" class="px-4 py-2 rounded-xl gold-gradient text-white text-xs font-bold">Valider le mouvement</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- JAVASCRIPT APPLICATION LOGIC & SUPABASE CLOUD SYNC                      -->
+  <!-- ======================================================================= -->
+  <script>
+    // ==================== CONNEXION SUPABASE CLOUD ====================
+    const SUPABASE_URL = 'https://juxxngvddwxygydbkhai.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp1eHhuZ3ZkZHd4eWd5ZGJraGFpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU0ODI1MTYsImV4cCI6MjA5MTA1ODUxNn0.9D12xN7w4aD5oV96_1kB3J9vQ6h-k2C6F8G1nL7mP5s';
+    const ORG_ID = '11111111-1111-1111-1111-111111111111';
+
+    let sb = null;
+    try {
+      if (window.supabase && SUPABASE_URL.startsWith('https://')) {
+        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      }
+    } catch (err) {
+      console.warn('Initialisation Supabase en mode secours:', err);
+    }
+
+    // ==================== GLOBAL APPLICATION STATE ====================
+    const DEFAULT_OFFLINE_DATA = {
+      projects: [
+        {
+          id: 'loc-prj-1',
+          ref: 'PF-01-2026',
+          client: 'DR KONAN',
+          phone: '+225 07 07 32 59 33',
+          title: 'DR KONAN — Finition Duplex Contemporain (257,68 m²)',
+          location: 'Lakota / Gagnoa',
+          budgetClient: 25520860,
+          costInternal: 19450000,
+          paidByClient: 13616360,
+          spentReal: 11280000,
+          progress: 58,
+          phases: [
+            { id: 'ph-1', name: 'Phase 1 : Clôture, Réseaux encastrés & Étanchéité', amount: 4684500, pacValidated: true },
+            { id: 'ph-2', name: 'Phase 2 : Faux plafonds Placo, Carrelage & Alu', amount: 8931860, pacValidated: false },
+            { id: 'ph-3', name: 'Phase 3 : Menuiserie bois, Peinture & Sanitaires', amount: 11904500, pacValidated: false }
+          ],
+          items: [
+            { lot: 'Menuiserie', designation: 'Portes isoplanes, cuisine équipée & dressing (12 unités)', unit: 'Ens', qty: 1, costUnit: 4850000, priceUnit: 6305000, priceBasis: 'CLIENT' },
+            { lot: 'Carrelage', designation: 'Carreaux grès cérame 60x60, faïence douches & granit', unit: 'm²', qty: 307, costUnit: 10500, priceUnit: 13721, priceBasis: 'CLIENT' },
+            { lot: 'Clôture', designation: 'Fouilles, élévation maçonnerie & crépissage clôture', unit: 'Ens', qty: 1, costUnit: 1980000, priceUnit: 2552500, priceBasis: 'CLIENT' },
+            { lot: 'Placo', designation: 'Faux plafonds BA13 standard & hydrofuge + enduit', unit: 'm²', qty: 250, costUnit: 7200, priceUnit: 9398, priceBasis: 'CLIENT' },
+            { lot: 'Électricité', designation: 'Filerie encastrée TH, tableau DPN Legrand & LED', unit: 'Ens', qty: 1, costUnit: 1710000, priceUnit: 2209500, priceBasis: 'CLIENT' }
+          ]
+        },
+        {
+          id: 'loc-prj-2',
+          ref: 'PF-02-2026',
+          client: 'M. KUYO NAIRAI',
+          phone: '+33 6 83 31 17 69',
+          title: 'M. KUYO NAIRAI — Finition Appartement 3 Pièces (Angré Soleil 3)',
+          location: 'Abidjan Cocody — Angré Soleil 3',
+          budgetClient: 9824060,
+          costInternal: 7650000,
+          paidByClient: 5200000,
+          spentReal: 4180000,
+          progress: 45,
+          phases: [
+            { id: 'ph-21', name: 'Phase 1 : Crépissage, Enduit mural & Étanchéité', amount: 2450000, pacValidated: true },
+            { id: 'ph-22', name: 'Phase 2 : Plomberie, Électricité & Chape sol', amount: 3420000, pacValidated: false }
+          ],
+          items: [
+            { lot: 'Carrelage', designation: 'Carreaux 30x120 & faïence douches (157,32 m²)', unit: 'Ens', qty: 1, costUnit: 1450000, priceUnit: 1850000, priceBasis: 'CLIENT' },
+            { lot: 'Placo', designation: 'Plafond BA13 standard & hydrofuge', unit: 'Ens', qty: 1, costUnit: 610000, priceUnit: 790000, priceBasis: 'CLIENT' }
+          ]
+        },
+        {
+          id: 'loc-prj-3',
+          ref: 'PF-03-2026',
+          client: 'M. OBODOU Franck',
+          phone: '+225 07 82 10 76 96',
+          title: 'M. OBODOU Franck — Menuiserie Aluminium & Peinture (2 Appts 3P & 4P)',
+          location: 'Abidjan — Faya Cité Sir',
+          budgetClient: 5130000,
+          costInternal: 3890000,
+          paidByClient: 3591000,
+          spentReal: 2410000,
+          progress: 70,
+          phases: [
+            { id: 'ph-31', name: 'Acompte Commande (70 %) — Fabrication Alu & Enduit', amount: 3591000, pacValidated: true }
+          ],
+          items: [
+            { lot: 'Aluminium', designation: 'Menuiserie Aluminium & Vitrerie (18 ouvrages — 54,84 m²)', unit: 'Ens', qty: 1, costUnit: 2780000, priceUnit: 3651000, priceBasis: 'CLIENT' },
+            { lot: 'Peinture', designation: 'Travaux Enduit & Peinture Intérieure/Extérieure (3P & 4P)', unit: 'Ens', qty: 1, costUnit: 1110000, priceUnit: 1479000, priceBasis: 'CLIENT' }
+          ]
+        }
+      ],
+      catalogItems: [
+        { lot: 'Carrelage', designation: 'Carreaux indien 60x60 vitrifié (fourniture seule)', unit: 'm²', costUnit: 7000, priceUnit: 9200 },
+        { lot: 'Carrelage', designation: 'Carreaux chinois 60x60 vitrifié (fourniture seule)', unit: 'm²', costUnit: 6000, priceUnit: 7900 },
+        { lot: 'Carrelage', designation: 'Carreaux indien 60x120 grand format vitrifié', unit: 'm²', costUnit: 9500, priceUnit: 12500 },
+        { lot: 'Carrelage', designation: 'Carreaux indien 30x60 mat (fourniture)', unit: 'm²', costUnit: 5500, priceUnit: 7200 },
+        { lot: 'Carrelage', designation: 'Main-d’œuvre pose carrelage sol (hors fourniture)', unit: 'm²', costUnit: 2000, priceUnit: 2800 },
+        { lot: 'Carrelage', designation: 'Main-d’œuvre faïence mur douche et cuisine', unit: 'm²', costUnit: 2500, priceUnit: 3500 },
+        { lot: 'Carrelage', designation: 'Carreaux colle (sac 25 kg)', unit: 'Sac', costUnit: 5000, priceUnit: 6500 },
+        { lot: 'Placo', designation: 'Plaque Placo Hydrofuge BA13 (2m40)', unit: 'Unité', costUnit: 8500, priceUnit: 11200 },
+        { lot: 'Placo', designation: 'Plaque Placo Standard BA13 (2m40)', unit: 'Unité', costUnit: 7500, priceUnit: 9800 },
+        { lot: 'Placo', designation: 'Main-d’œuvre pose faux plafond + jointure enduit', unit: 'm²', costUnit: 3500, priceUnit: 4800 },
+        { lot: 'Peinture', designation: 'Pot de peinture Deluxe 30 kg (Intérieur)', unit: 'Pot', costUnit: 22000, priceUnit: 28500 },
+        { lot: 'Peinture', designation: 'Pot de peinture Pantigre 30 kg (Extérieur)', unit: 'Pot', costUnit: 50000, priceUnit: 65000 },
+        { lot: 'Peinture', designation: 'Pot de peinture Trapeau enduit 30 kg', unit: 'Pot', costUnit: 15000, priceUnit: 19500 },
+        { lot: 'Menuiserie', designation: 'Porte isoplane complète (porte + cadre + canon clé)', unit: 'Unité', costUnit: 140000, priceUnit: 185000 },
+        { lot: 'Menuiserie', designation: 'Feuille de contreplaqué 18 mm (Dressing / Cuisine)', unit: 'Unité', costUnit: 30000, priceUnit: 39000 },
+        { lot: 'Menuiserie', designation: 'Plaque granite paillasse de cuisine', unit: 'Unité', costUnit: 60000, priceUnit: 85000 },
+        { lot: 'Aluminium', designation: 'Fenêtre coulissante aluminium vitrage 6 mm', unit: 'm²', costUnit: 48000, priceUnit: 65000 },
+        { lot: 'Électricité', designation: 'Rouleau de fil TH 1,5 mm² (100 m)', unit: 'Rouleau', costUnit: 13750, priceUnit: 18000 },
+        { lot: 'Électricité', designation: 'Rouleau de fil TH 2,5 mm² (100 m)', unit: 'Rouleau', costUnit: 22500, priceUnit: 29500 },
+        { lot: 'Électricité', designation: 'Spot LED encastré 9W haute luminosité', unit: 'Unité', costUnit: 5000, priceUnit: 6800 },
+        { lot: 'Plomberie', designation: 'WC complet luxe (chambre principale)', unit: 'Unité', costUnit: 140000, priceUnit: 182000 },
+        { lot: 'Plomberie', designation: 'Colonne de douche complète', unit: 'Unité', costUnit: 75000, priceUnit: 98000 },
+        { lot: 'Étanchéité', designation: 'Wetshield kit étanchéité (poudre 9kg + liquide 5L)', unit: 'Ens', costUnit: 30000, priceUnit: 39000 },
+        { lot: 'Clôture', designation: 'Ciment CPJ 42.5 (Tonne — 20 sacs)', unit: 'Tonne', costUnit: 100000, priceUnit: 125000 }
+      ],
+      expenses: [
+        { date: '05/12/2026', project: 'DR KONAN — Finition Duplex Contemporain', label: 'Abidjan Céramique — Achat 45 m² carreaux grès cérame 60x60', lot: 'Carrelage', amount: 382500 },
+        { date: '03/12/2026', project: 'M. KUYO NAIRAI — Finition Appt 3P', label: 'Quincaillerie Angré — 20 sacs ciment colle Carrocol', lot: 'Carrelage', amount: 80000 },
+        { date: '01/12/2026', project: 'M. OBODOU Franck — Menuiserie Alu & Peinture', label: 'Ivoiralu Pro — Profilés coulissants & joints vitrerie', lot: 'Aluminium', amount: 420000 },
+        { date: '28/11/2026', project: 'DR KONAN — Finition Duplex Contemporain', label: 'Transport Gagnoa — Camion plateau Abidjan - Lakota', lot: 'Logistique', amount: 110000 }
+      ],
+      miniCiteLots: [
+        { code: 'LOT-01', name: 'Villa Duplex Standing + Piscine Collective', surface: '240 m²', features: '4 chambres • Accès direct piscine & espace détente', price: 52000000, status: 'VENDU', buyer: 'Acquéreur VEFA enregistré' },
+        { code: 'LOT-02', name: 'Grande Villa Familiale + Cour & 2 Dépendances', surface: '340 m²', features: '5 chambres • Vaste cour paysagée, aire de jeux & 2 dépendances', price: 68000000, status: 'OPTION', buyer: 'Mme YAO Clarisse (Diaspora)' },
+        { code: 'LOT-03', name: 'Villa Duplex Prestige avec Piscine Privative', surface: '265 m²', features: '4 chambres • Piscine privative, terrasse & jardin clos', price: 58000000, status: 'DISPONIBLE', buyer: null },
+        { code: 'LOT-04', name: 'Villa Duplex Prestige avec Piscine Privative', surface: '265 m²', features: '4 chambres • Piscine privative & terrasse panoramique', price: 58000000, status: 'DISPONIBLE', buyer: null },
+        { code: 'LOT-05', name: 'Villa Duplex Contemporaine Standard', surface: '195 m²', features: '4 chambres • Jardin privatif & garage couvert', price: 39500000, status: 'VENDU', buyer: 'Acquéreur VEFA enregistré' },
+        { code: 'LOT-06', name: 'Villa Duplex Contemporaine Standard', surface: '195 m²', features: '4 chambres • Proche terrain de basket & espaces verts', price: 39500000, status: 'DISPONIBLE', buyer: null }
+      ],
+      crmLeads: [
+        { name: 'M. KOUAMÉ Richard (Diaspora Lyon)', phone: '+33 6 45 88 12 90', pole: 'Promotion Mini-Cité', budget: 58000000, stage: 'PROSPECT' },
+        { name: 'Mme YAO Clarisse (Diaspora Paris)', phone: '+33 7 61 20 44 19', pole: 'Promotion Mini-Cité', budget: 68000000, stage: 'RESERVATION' },
+        { name: 'M. BAMBA Souleymane', phone: '+225 07 58 99 10 22', pole: 'Construction Tiers', budget: 32000000, stage: 'VISITE' },
+        { name: 'DR KONAN', phone: '+225 07 07 32 59 33', pole: 'Construction Tiers', budget: 25520860, stage: 'SIGNE' },
+        { name: 'M. KUYO NAIRAI', phone: '+33 6 83 31 17 69', pole: 'Construction Tiers', budget: 9824060, stage: 'SIGNE' },
+        { name: 'M. OBODOU Franck', phone: '+225 07 82 10 76 96', pole: 'Construction Tiers', budget: 5130000, stage: 'SIGNE' }
+      ],
+      stocks: [
+        { name: 'Ciment CPJ 42.5 (Sacs 50kg)', site: 'Duplex DR KONAN (Lakota)', qty: 18, unit: 'Sacs', threshold: 25 },
+        { name: 'Carreaux Grès Cérame 60x60', site: 'Duplex DR KONAN (Lakota)', qty: 42, unit: 'm²', threshold: 20 },
+        { name: 'Plaques Placo BA13 Hydrofuge', site: 'Appt 3P M. KUYO (Angré)', qty: 6, unit: 'Plaques', threshold: 10 },
+        { name: 'Ciment Colle Carrocol (Sacs)', site: 'Dépôt Central Gagnoa', qty: 55, unit: 'Sacs', threshold: 20 },
+        { name: 'Profilés Aluminium Anodisé', site: 'Atelier Menuiserie Alu', qty: 34, unit: 'Barres', threshold: 12 }
+      ],
+      foncierFiles: [
+        {
+          ref: 'FNC-2026-01',
+          title: 'Parcelle Mini-Cité Résidentielle (3 600 m²)',
+          zone: 'Gagnoa Extension — Lotissement Approuvé',
+          procedure: 'Arrêté de Concession Définitive (ACD)',
+          steps: ['Attestation Villageoise', 'Dossier Technique Géomètre', 'Dépôt Guichet Unique', 'Enquête Commodo', 'Signature ACD'],
+          currentStep: 3,
+          deadline: '18/12/2026'
+        },
+        {
+          ref: 'FNC-2026-02',
+          title: 'Terrain Commercial Boulevard Principal (1 200 m²)',
+          zone: 'Gagnoa Centre',
+          procedure: 'Permis de Construire R+2',
+          steps: ['Titre Foncier Vérifié', 'Plans Architecte Visa', 'Dépôt Mairie / Construction', 'Validation Commission', 'Permis Délivré'],
+          currentStep: 4,
+          deadline: '30/11/2026'
+        }
+      ]
+    };
+
+    const state = {
+      activeTab: 'cockpit',
+      role: 'GERANT',
+      quoteViewMode: 'INTERNE',
+      priceBaseViewMode: 'ALL',
+      selectedQuoteIdx: 0,
+      cloudConnected: false,
+      customLogoDataUrl: null,
+      projects: JSON.parse(JSON.stringify(DEFAULT_OFFLINE_DATA.projects)),
+      catalogItems: JSON.parse(JSON.stringify(DEFAULT_OFFLINE_DATA.catalogItems)),
+      expenses: JSON.parse(JSON.stringify(DEFAULT_OFFLINE_DATA.expenses)),
+      promoLots: [
+        { code: 'VILLA-01', type: 'Villa Duplex 4 Pièces + Piscine Privative', surface: '265 m²', price: 58000000, status: 'DISPONIBLE' },
+        { code: 'VILLA-02', type: 'Grande Villa Familiale + 2 Dépendances', surface: '340 m²', price: 68000000, status: 'OPTION' },
+        { code: 'VILLA-03', type: 'Villa Duplex Contemporaine Standard', surface: '195 m²', price: 39500000, status: 'DISPONIBLE' },
+        { code: 'TER-04', type: 'Terrain Viabilisé Approuvé (ACD) — Gagnoa', surface: '600 m²', price: 12000000, status: 'DISPONIBLE' },
+        { code: 'LOC-05', type: 'Local Commercial Angle Rue — Centre-Ville', surface: '85 m²', price: 28000000, status: 'VENDU' },
+        { code: 'VILLA-06', type: 'Villa Duplex Standing — Résidence Hozy', surface: '240 m²', price: 52000000, status: 'VENDU' }
+      ],
+      foncierFiles: JSON.parse(JSON.stringify(DEFAULT_OFFLINE_DATA.foncierFiles)),
+      leases: [
+        { id: 'L-01', asset: 'Duplex Résidence Hozy — Lot 04', tenant: 'M. KOUASSI Jean-Marc', rent: 450000, paid: true },
+        { id: 'L-02', asset: 'Appartement F3 — Gagnoa Centre', tenant: 'Mme TRAORÉ Aminata', rent: 220000, paid: true },
+        { id: 'L-03', asset: 'Magasin Commercial N° 2', tenant: 'Éts ÉTOILE DISTRIBUTION', rent: 350000, paid: false },
+        { id: 'L-04', asset: 'Studio Meublé — Angré', tenant: 'M. DIALLO Ibrahim', rent: 180000, paid: true }
+      ],
+      savTickets: [
+        { id: 'SAV-104', asset: 'Duplex Résidence Hozy — Lot 04', issue: 'Réglage pression chauffe-eau solaire suite parentale', tech: 'Éts Plomberie Moderne', status: 'EN_COURS' },
+        { id: 'SAV-105', asset: 'Magasin Commercial N° 2', issue: 'Remplacement serrure rideau métallique entrée', tech: 'Atelier Métal Gagnoa', status: 'EN_COURS' }
+      ],
+      miniCiteLots: JSON.parse(JSON.stringify(DEFAULT_OFFLINE_DATA.miniCiteLots)),
+      crmLeads: JSON.parse(JSON.stringify(DEFAULT_OFFLINE_DATA.crmLeads)),
+      stocks: JSON.parse(JSON.stringify(DEFAULT_OFFLINE_DATA.stocks)),
+      suppliers: [
+        { name: 'Quincaillerie Générale du Fromager', category: 'Gros Œuvre, Ciment & Fer', contact: '+225 07 48 11 22 33', terms: 'Crédit 30 jours • Livraison chantier offerte' },
+        { name: 'Abidjan Céramique & Sanitaire', category: 'Carrelage, Faïence & Robinetterie', contact: '+225 05 55 90 12 45', terms: 'Remise pro -12% • Stock réservé' },
+        { name: 'Ivoiralu & Vitrerie Pro', category: 'Profilés Aluminium & Vitrage', contact: '+225 01 02 33 44 55', terms: 'Découpe sur mesure 48h' }
+      ],
+      contractors: [
+        { name: 'Équipe Maçonnerie & Crépissage KOFFI', specialty: 'Maçonnerie, Chape & Clôture', site: 'Duplex DR KONAN', contractAmount: 1850000, paidAmount: 1350000, rating: '4.9/5', status: 'Actif sur site' },
+        { name: 'Atelier Menuiserie Bois & Agencement N’GUESSAN', specialty: 'Portes, Cuisine & Dressings', site: 'Duplex DR KONAN & Soleil 3', contractAmount: 2450000, paidAmount: 1200000, rating: '4.8/5', status: 'Fabrication atelier' },
+        { name: 'Placo & Staff Décoratif KONÉ', specialty: 'Faux Plafonds BA13 & Enduit', site: 'Appt 3P M. KUYO', contractAmount: 950000, paidAmount: 650000, rating: '4.7/5', status: 'Actif sur site' },
+        { name: 'Électricité & Domotique ÉCLAIR PRO', specialty: 'Filerie, Tableaux & Spots LED', site: 'Mini-Cité HOZY', contractAmount: 1600000, paidAmount: 960000, rating: '5.0/5', status: 'Contrôle SECUREL' }
+      ],
+      lastAiEstimate: null
+    };
+
+    function persistLocalState() {
+      try {
+        const snapshot = {
+          projects: state.projects,
+          catalogItems: state.catalogItems,
+          expenses: state.expenses,
+          miniCiteLots: state.miniCiteLots,
+          crmLeads: state.crmLeads,
+          stocks: state.stocks,
+          foncierFiles: state.foncierFiles,
+          leases: state.leases,
+          savTickets: state.savTickets
+        };
+        localStorage.setItem('hozy_erp_local_cache_v3', JSON.stringify(snapshot));
+      } catch (e) { /* Ignore storage quota errors */ }
+    }
+
+    function restoreLocalState() {
+      try {
+        const raw = localStorage.getItem('hozy_erp_local_cache_v3');
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (saved.projects?.length) state.projects = saved.projects;
+        if (saved.catalogItems?.length) state.catalogItems = saved.catalogItems;
+        if (saved.expenses?.length) state.expenses = saved.expenses;
+        if (saved.miniCiteLots?.length) state.miniCiteLots = saved.miniCiteLots;
+        if (saved.crmLeads?.length) state.crmLeads = saved.crmLeads;
+        if (saved.stocks?.length) state.stocks = saved.stocks;
+        if (saved.foncierFiles?.length) state.foncierFiles = saved.foncierFiles;
+        if (saved.leases?.length) state.leases = saved.leases;
+        if (saved.savTickets?.length) state.savTickets = saved.savTickets;
+      } catch (e) { /* Fallback to defaults */ }
+    }
+
+    // ==================== SYNCHRONISATION SUPABASE TEMPS RÉEL ====================
+    async function syncAllFromSupabase(notify = false) {
+      restoreLocalState();
+      refreshAllSelectors();
+      renderAllViews();
+
+      if (!sb || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
+        setCloudStatusOffline();
+        return;
+      }
+
+      try {
+        const [
+          { data: dbProjects, error: errPrj },
+          { data: dbItems },
+          { data: dbPhases },
+          { data: dbCatalog },
+          { data: dbExpenses },
+          { data: dbAssets },
+          { data: dbContacts },
+          { data: dbStocks },
+          { data: dbFoncier }
+        ] = await Promise.all([
+          sb.from('projects').select('*, contacts(full_name, phone_whatsapp)').order('ref_code', { ascending: true }),
+          sb.from('quote_items').select('*'),
+          sb.from('project_phases').select('*').order('phase_order', { ascending: true }),
+          sb.from('catalog_items').select('*').order('lot_name', { ascending: true }),
+          sb.from('expenses').select('*, projects(title, ref_code)').order('expense_date', { ascending: false }),
+          sb.from('real_estate_assets').select('*').order('code', { ascending: true }),
+          sb.from('contacts').select('*').order('created_at', { ascending: false }),
+          sb.from('inventory_items').select('*').order('material_name', { ascending: true }),
+          sb.from('land_admin_files').select('*').order('ref_code', { ascending: true })
+        ]);
+
+        if (errPrj) throw errPrj;
+
+        if (dbProjects && dbProjects.length > 0) {
+          state.projects = dbProjects.map(p => {
+            const pItems = (dbItems || []).filter(i => i.project_id === p.id).map(i => {
+              const cost = Number(i.unit_cost_internal);
+              const price = Number(i.unit_price_client);
+              return {
+                id: i.id,
+                lot: i.lot_name,
+                designation: i.designation,
+                unit: i.unit,
+                qty: Number(i.quantity),
+                costUnit: cost,
+                priceUnit: price,
+                priceBasis: price === cost ? 'SUPPLIER' : 'CLIENT'
+              };
+            });
+            const pPhases = (dbPhases || []).filter(ph => ph.project_id === p.id).map(ph => ({
+              id: ph.id,
+              name: ph.phase_name,
+              amount: Number(ph.expected_amount),
+              pacValidated: Boolean(ph.pac_validated)
+            }));
+            return {
+              id: p.id,
+              ref: p.ref_code,
+              client: p.contacts ? p.contacts.full_name : p.title.split('—')[0].trim(),
+              phone: p.contacts ? (p.contacts.phone_whatsapp || '+225 07 89 87 30 12') : '+225 07 89 87 30 12',
+              title: p.title,
+              location: p.location || 'Gagnoa / Abidjan',
+              budgetClient: Number(p.budget_client),
+              costInternal: Number(p.cost_internal),
+              paidByClient: Number(p.paid_by_client),
+              spentReal: Number(p.spent_real),
+              progress: Number(p.progress_percent),
+              phases: pPhases,
+              items: pItems
+            };
+          });
+        }
+
+        if (dbCatalog && dbCatalog.length > 0) {
+          state.catalogItems = dbCatalog.map(c => ({
+            id: c.id,
+            lot: c.lot_name,
+            designation: c.designation,
+            unit: c.unit,
+            costUnit: Number(c.default_cost_internal),
+            priceUnit: Number(c.default_price_client)
+          }));
+        }
+
+        if (dbExpenses) {
+          state.expenses = dbExpenses.map(e => ({
+            id: e.id,
+            date: e.expense_date ? new Date(e.expense_date).toLocaleDateString('fr-FR') : 'Aujourd’hui',
+            project: e.projects ? e.projects.title : 'Chantier HOZY',
+            label: `${e.supplier_name ? e.supplier_name + ' — ' : ''}${e.description}`,
+            lot: e.lot_name,
+            amount: Number(e.amount)
+          }));
+        }
+
+        if (dbAssets && dbAssets.length > 0) {
+          const promoDb = dbAssets.filter(a => a.category === 'PROMOTION_LOT');
+          if (promoDb.length > 0) {
+            state.miniCiteLots = promoDb.map(a => ({
+              id: a.id,
+              code: a.code,
+              name: a.title,
+              surface: `${a.surface_m2 || 240} m²`,
+              features: a.description || 'Villa haut standing avec finitions premium',
+              price: Number(a.sale_price || 50000000),
+              status: a.status,
+              buyer: a.status !== 'DISPONIBLE' ? 'Acquéreur VEFA enregistré' : null
+            }));
+          }
+        }
+
+        if (dbContacts && dbContacts.length > 0) {
+          state.crmLeads = dbContacts
+            .filter(c => ['PROSPECT', 'CLIENT'].includes(c.contact_type))
+            .map(c => ({
+              id: c.id,
+              name: c.full_name,
+              phone: c.phone_whatsapp || '+225 07 00 00 00 00',
+              pole: c.interest_pole || 'Construction Tiers',
+              budget: Number(c.estimated_budget || 15000000),
+              stage: c.crm_stage || 'PROSPECT'
+            }));
+        }
+
+        if (dbStocks && dbStocks.length > 0) {
+          state.stocks = dbStocks.map(s => ({
+            id: s.id,
+            name: s.material_name,
+            site: s.site_location,
+            qty: Number(s.current_qty),
+            unit: s.unit,
+            threshold: Number(s.alert_threshold)
+          }));
+        }
+
+        if (dbFoncier && dbFoncier.length > 0) {
+          state.foncierFiles = dbFoncier.map(f => ({
+            id: f.id,
+            ref: f.ref_code,
+            title: f.title,
+            zone: f.zone,
+            procedure: f.procedure_type,
+            steps: Array.isArray(f.steps) ? f.steps : JSON.parse(f.steps || '[]'),
+            currentStep: Number(f.current_step_index || 0),
+            deadline: f.deadline_date ? new Date(f.deadline_date).toLocaleDateString('fr-FR') : 'En cours'
+          }));
+        }
+
+        state.cloudConnected = true;
+        const statusTextEl = document.getElementById('cloud-status-text');
+        const dotEl = document.getElementById('cloud-dot');
+        if (statusTextEl) statusTextEl.textContent = 'Supabase Cloud Actif';
+        if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+
+        persistLocalState();
+        refreshAllSelectors();
+        renderAllViews();
+        if (notify) showToast('Base de données Supabase synchronisée avec succès !');
+      } catch (err) {
+        setCloudStatusOffline();
+        if (notify) showToast('Réseau Cloud indisponible — Mode local autonome activé.');
+      }
+    }
+
+    function setCloudStatusOffline() {
+      state.cloudConnected = false;
+      const statusTextEl = document.getElementById('cloud-status-text');
+      const dotEl = document.getElementById('cloud-dot');
+      if (statusTextEl) statusTextEl.textContent = 'Mode Local Autonome';
+      if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-amber-400';
+    }
+
+    function refreshAllSelectors() {
+      const qSel = document.getElementById('quote-project-select');
+      if (qSel) {
+        qSel.innerHTML = state.projects.map((p, idx) =>
+          `<option value="${idx}">${p.ref} — ${p.title}</option>`
+        ).join('');
+        qSel.value = Math.min(state.selectedQuoteIdx, Math.max(0, state.projects.length - 1));
+      }
+
+      const expSel = document.getElementById('exp-project');
+      if (expSel) {
+        expSel.innerHTML = state.projects.map(p =>
+          `<option value="${p.id}">${p.ref} — ${p.title}</option>`
+        ).join('');
+      }
+
+      const stkSel = document.getElementById('stk-item-idx');
+      if (stkSel) {
+        stkSel.innerHTML = state.stocks.map((s, idx) =>
+          `<option value="${idx}">${s.name} — ${s.site} (${s.qty} ${s.unit})</option>`
+        ).join('');
+      }
+    }
+
+    function renderAllViews() {
+      applyBrandLogo();
+      renderCockpit();
+      renderPromotion();
+      renderQuoteModule();
+      renderChantiers();
+      renderVentesModule();
+      renderImmobilier();
+      renderCrm();
+      renderStocks();
+      renderPrestataires();
+      renderFoncier();
+      renderCatalogManager();
+      lucide.createIcons();
+    }
+
+    // ==================== GESTION DU LOGO OFFICIEL (HC_LOGO.JPEG) ====================
+    function applyBrandLogo() {
+      const savedLogo = localStorage.getItem('hozy_custom_logo_dataurl');
+      if (savedLogo) state.customLogoDataUrl = savedLogo;
+
+      const sbImg = document.getElementById('sidebar-logo-img');
+      const sbSvg = document.getElementById('sidebar-logo-svg');
+      const setImg = document.getElementById('settings-logo-preview');
+      const setPh = document.getElementById('settings-logo-placeholder');
+
+      if (state.customLogoDataUrl) {
+        if (sbImg && sbSvg) {
+          sbImg.src = state.customLogoDataUrl;
+          sbImg.classList.remove('hidden');
+          sbSvg.classList.add('hidden');
+        }
+        if (setImg && setPh) {
+          setImg.src = state.customLogoDataUrl;
+          setImg.classList.remove('hidden');
+          setPh.classList.add('hidden');
+        }
+      } else {
+        if (sbImg && sbSvg) {
+          sbImg.classList.add('hidden');
+          sbSvg.classList.remove('hidden');
+        }
+        if (setImg && setPh) {
+          setImg.classList.add('hidden');
+          setPh.classList.remove('hidden');
+        }
+      }
+    }
+
+    function handleLogoUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async function(e) {
+        const img = new Image();
+        img.onload = async function() {
+          const canvas = document.createElement('canvas');
+          const maxDim = 420;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else { w = Math.round(w * maxDim / h); h = maxDim; }
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.9);
+
+          state.customLogoDataUrl = compressedDataUrl;
+          try {
+            localStorage.setItem('hozy_custom_logo_dataurl', compressedDataUrl);
+          } catch (err) { /* Ignore */ }
+
+          applyBrandLogo();
+          if (sb && state.cloudConnected) {
+            try {
+              await sb.from('organizations').update({ logo_url: compressedDataUrl }).eq('id', ORG_ID);
+            } catch (err) { /* Optional column */ }
+          }
+          showToast('Logo officiel HC_LOGO intégré dans toute l’application et vos PDF !');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetCustomLogo() {
+      state.customLogoDataUrl = null;
+      localStorage.removeItem('hozy_custom_logo_dataurl');
+      applyBrandLogo();
+      showToast('Logo vectoriel par défaut restauré.');
+    }
+
+    // ==================== GESTIONNAIRE BASE PRIX FOURNISSEUR & BASE PRIX CLIENT ====================
+    function setPriceBaseView(mode) {
+      state.priceBaseViewMode = mode;
+      const btnAll = document.getElementById('base-view-all');
+      const btnSup = document.getElementById('base-view-supplier');
+      const btnCli = document.getElementById('base-view-client');
+      const activeCls = 'px-3 py-1.5 rounded-lg font-bold bg-hozy-bronze text-white transition-all';
+      const inactiveCls = 'px-3 py-1.5 rounded-lg font-bold text-gray-600 hover:text-hozy-charcoal transition-all';
+
+      if (btnAll) btnAll.className = mode === 'ALL' ? activeCls : inactiveCls;
+      if (btnSup) btnSup.className = mode === 'SUPPLIER' ? activeCls : inactiveCls;
+      if (btnCli) btnCli.className = mode === 'CLIENT' ? activeCls : inactiveCls;
+      renderCatalogManager();
+    }
+
+    function updateCatalogMarginPreview() {
+      const cost = Number(document.getElementById('cat-new-cost')?.value) || 0;
+      const price = Number(document.getElementById('cat-new-price')?.value) || 0;
+      const margin = price - cost;
+      const pct = cost > 0 ? Math.round((margin / cost) * 100) : 0;
+      const el = document.getElementById('catalog-margin-preview');
+      if (el) {
+        el.textContent = `Marge unitaire : ${margin >= 0 ? '+' : ''}${formatFCFA(margin)} (${pct} %)`;
+        el.className = margin >= 0
+          ? 'text-xs font-bold px-3 py-1 rounded-xl bg-emerald-50 text-emerald-700'
+          : 'text-xs font-bold px-3 py-1 rounded-xl bg-red-50 text-red-700';
+      }
+    }
+
+    async function saveNewCatalogRate(e) {
+      e.preventDefault();
+      const lot = document.getElementById('cat-new-lot').value;
+      const designation = document.getElementById('cat-new-des').value.trim();
+      const unit = document.getElementById('cat-new-unit').value;
+      const costUnit = Number(document.getElementById('cat-new-cost').value) || 0;
+      const priceUnit = Number(document.getElementById('cat-new-price').value) || 0;
+
+      const newRate = { lot, designation, unit, costUnit, priceUnit };
+
+      if (sb && state.cloudConnected) {
+        try {
+          const { data } = await sb.from('catalog_items').insert({
+            organization_id: ORG_ID,
+            lot_name: lot,
+            designation: designation,
+            unit: unit,
+            default_cost_internal: costUnit,
+            default_price_client: priceUnit
+          }).select().single();
+          if (data) newRate.id = data.id;
+        } catch (err) { /* Fallback local */ }
+      }
+
+      state.catalogItems.unshift(newRate);
+      persistLocalState();
+      renderQuoteModule();
+      renderCatalogManager();
+      document.getElementById('cat-new-des').value = '';
+      showToast(`Article « ${designation} » enregistré dans vos bases Fournisseur & Client !`);
+    }
+
+    async function updateCatalogItemInline(idx, field, value) {
+      const item = state.catalogItems[idx];
+      if (!item) return;
+      item[field] = Number(value) || 0;
+
+      if (sb && state.cloudConnected && item.id) {
+        try {
+          await sb.from('catalog_items').update({
+            default_cost_internal: item.costUnit,
+            default_price_client: item.priceUnit
+          }).eq('id', item.id);
+        } catch (err) { /* Fallback local */ }
+      }
+      persistLocalState();
+      renderQuoteModule();
+      renderCatalogManager();
+      showToast(`Tarif mis à jour pour « ${item.designation} ».`);
+    }
+
+    async function deleteCatalogItem(idx) {
+      const item = state.catalogItems[idx];
+      if (!item) return;
+      if (sb && state.cloudConnected && item.id) {
+        try {
+          await sb.from('catalog_items').delete().eq('id', item.id);
+        } catch (err) { /* Fallback local */ }
+      }
+      state.catalogItems.splice(idx, 1);
+      persistLocalState();
+      renderQuoteModule();
+      renderCatalogManager();
+      showToast('Ligne supprimée des bases tarifaires.');
+    }
+
+    function renderCatalogManager() {
+      const badge = document.getElementById('badge-catalog-count');
+      if (badge) badge.textContent = state.catalogItems.length;
+
+      const thead = document.getElementById('catalog-manager-thead');
+      const tbody = document.getElementById('catalog-manager-tbody');
+      if (!thead || !tbody) return;
+
+      const mode = state.priceBaseViewMode;
+      const filterLot = document.getElementById('catalog-filter-lot')?.value || 'ALL';
+      const rows = state.catalogItems
+        .map((item, idx) => ({ ...item, idx }))
+        .filter(item => filterLot === 'ALL' || item.lot === filterLot);
+
+      if (mode === 'SUPPLIER') {
+        thead.innerHTML = `
+          <tr class="border-b border-hozy-border text-[11px] uppercase tracking-wider text-gray-500">
+            <th class="py-2.5 px-3">Corps d'État</th>
+            <th class="py-2.5 px-3">Désignation de l'article</th>
+            <th class="py-2.5 px-3 text-center">Unité</th>
+            <th class="py-2.5 px-3 text-right text-gray-800">Base Prix Fournisseur (Achat)</th>
+            <th class="py-2.5 px-3 text-right">Actions</th>
+          </tr>`;
+        tbody.innerHTML = rows.map(item => `
+          <tr class="hover:bg-hozy-cream/50">
+            <td class="py-2.5 px-3"><span class="px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-800 text-[10px] font-bold">${item.lot}</span></td>
+            <td class="py-2.5 px-3 font-medium text-hozy-charcoal">${item.designation}</td>
+            <td class="py-2.5 px-3 text-center text-gray-600 font-semibold">${item.unit}</td>
+            <td class="py-2.5 px-3 text-right">
+              <input type="number" value="${item.costUnit}" onchange="updateCatalogItemInline(${item.idx}, 'costUnit', this.value)"
+                class="w-28 text-right bg-gray-50 border border-gray-300 rounded-lg px-2.5 py-1 text-xs font-extrabold text-gray-800" />
+            </td>
+            <td class="py-2.5 px-3 text-right">
+              <button onclick="deleteCatalogItem(${item.idx})" class="p-1.5 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition-all"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            </td>
+          </tr>`).join('');
+      } else if (mode === 'CLIENT') {
+        thead.innerHTML = `
+          <tr class="border-b border-hozy-border text-[11px] uppercase tracking-wider text-gray-500">
+            <th class="py-2.5 px-3">Corps d'État</th>
+            <th class="py-2.5 px-3">Désignation de l'ouvrage</th>
+            <th class="py-2.5 px-3 text-center">Unité</th>
+            <th class="py-2.5 px-3 text-right text-hozy-bronze">Base Prix Client (Vente)</th>
+            <th class="py-2.5 px-3 text-right">Actions</th>
+          </tr>`;
+        tbody.innerHTML = rows.map(item => `
+          <tr class="hover:bg-hozy-cream/50">
+            <td class="py-2.5 px-3"><span class="px-2.5 py-0.5 rounded-full bg-hozy-goldLight text-hozy-bronze text-[10px] font-bold">${item.lot}</span></td>
+            <td class="py-2.5 px-3 font-medium text-hozy-charcoal">${item.designation}</td>
+            <td class="py-2.5 px-3 text-center text-gray-600 font-semibold">${item.unit}</td>
+            <td class="py-2.5 px-3 text-right">
+              <input type="number" value="${item.priceUnit}" onchange="updateCatalogItemInline(${item.idx}, 'priceUnit', this.value)"
+                class="w-28 text-right bg-hozy-goldLight border border-hozy-gold/60 rounded-lg px-2.5 py-1 text-xs font-extrabold text-hozy-bronze" />
+            </td>
+            <td class="py-2.5 px-3 text-right">
+              <button onclick="deleteCatalogItem(${item.idx})" class="p-1.5 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition-all"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            </td>
+          </tr>`).join('');
+      } else {
+        thead.innerHTML = `
+          <tr class="border-b border-hozy-border text-[11px] uppercase tracking-wider text-gray-500">
+            <th class="py-2.5 px-3">Corps d'État</th>
+            <th class="py-2.5 px-3">Désignation de l'article / ouvrage</th>
+            <th class="py-2.5 px-3 text-center">Unité</th>
+            <th class="py-2.5 px-3 text-right">Base Prix Fournisseur</th>
+            <th class="py-2.5 px-3 text-right">Base Prix Client</th>
+            <th class="py-2.5 px-3 text-right">Marge Unitaire</th>
+            <th class="py-2.5 px-3 text-right">Actions</th>
+          </tr>`;
+        tbody.innerHTML = rows.map(item => {
+          const margin = item.priceUnit - item.costUnit;
+          const pct = item.costUnit > 0 ? Math.round((margin / item.costUnit) * 100) : 0;
+          return `
+            <tr class="hover:bg-hozy-cream/50">
+              <td class="py-2.5 px-3">
+                <span class="px-2.5 py-0.5 rounded-full bg-hozy-goldLight text-hozy-bronze text-[10px] font-bold">${item.lot}</span>
+              </td>
+              <td class="py-2.5 px-3 font-medium text-hozy-charcoal">${item.designation}</td>
+              <td class="py-2.5 px-3 text-center text-gray-600 font-semibold">${item.unit}</td>
+              <td class="py-2.5 px-3 text-right">
+                <input type="number" value="${item.costUnit}" onchange="updateCatalogItemInline(${item.idx}, 'costUnit', this.value)"
+                  class="w-24 text-right bg-gray-50 border border-gray-300 rounded-lg px-2 py-1 text-xs font-semibold text-gray-700" />
+              </td>
+              <td class="py-2.5 px-3 text-right">
+                <input type="number" value="${item.priceUnit}" onchange="updateCatalogItemInline(${item.idx}, 'priceUnit', this.value)"
+                  class="w-24 text-right bg-hozy-goldLight border border-hozy-gold/50 rounded-lg px-2 py-1 text-xs font-extrabold text-hozy-bronze" />
+              </td>
+              <td class="py-2.5 px-3 text-right font-bold ${margin >= 0 ? 'text-emerald-700' : 'text-red-600'}">
+                ${margin >= 0 ? '+' : ''}${formatFCFA(margin)} (${pct}%)
+              </td>
+              <td class="py-2.5 px-3 text-right">
+                <button onclick="deleteCatalogItem(${item.idx})" class="p-1.5 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition-all" title="Supprimer cette ligne">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+      lucide.createIcons();
+    }
+
+    // ==================== MODULE 1 : DEVIS & PROFORMAS (DOUBLE BASE) ====================
+    function selectQuoteProject(idx) {
+      state.selectedQuoteIdx = Number(idx);
+      renderQuoteModule();
+    }
+
+    function setQuoteViewMode(mode) {
+      if (mode === 'INTERNE' && state.role !== 'GERANT') {
+        showToast('Accès restreint : seule la Direction peut afficher les prix fournisseurs et marges.');
+        return;
+      }
+      state.quoteViewMode = mode;
+      renderQuoteModule();
+    }
+
+    function updateQuoteBuilderPreview() {
+      const idx = Number(document.getElementById('catalog-item-select')?.value || 0);
+      const basis = document.getElementById('quote-price-basis-select')?.value || 'CLIENT';
+      const qty = Math.max(0.1, Number(document.getElementById('catalog-item-qty')?.value || 1));
+      const item = state.catalogItems[idx];
+      const previewEl = document.getElementById('quote-builder-live-preview');
+      if (!item || !previewEl) return;
+
+      const appliedUnitPrice = basis === 'SUPPLIER' ? item.costUnit : item.priceUnit;
+      const lineTotalSupplier = qty * item.costUnit;
+      const lineTotalQuoted = qty * appliedUnitPrice;
+      const lineMargin = lineTotalQuoted - lineTotalSupplier;
+
+      previewEl.innerHTML = `
+        <div class="flex flex-wrap items-center gap-3">
+          <span>Base Fournisseur : <strong class="text-gray-800">${formatFCFA(item.costUnit)}</strong> / ${item.unit}</span>
+          <span>•</span>
+          <span>Base Client : <strong class="text-hozy-bronze">${formatFCFA(item.priceUnit)}</strong> / ${item.unit}</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <span>Tarif appliqué au devis : <strong class="text-hozy-charcoal">${formatFCFA(lineTotalQuoted)}</strong></span>
+          <span class="px-2.5 py-0.5 rounded-full font-bold ${lineMargin > 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'}">
+            Marge sur cette ligne : ${lineMargin >= 0 ? '+' : ''}${formatFCFA(lineMargin)}
+          </span>
+        </div>
+      `;
+    }
+
+    async function addCatalogItemToQuote() {
+      const idx = Number(document.getElementById('catalog-item-select').value);
+      const basis = document.getElementById('quote-price-basis-select').value;
+      const qty = Math.max(0.1, Number(document.getElementById('catalog-item-qty').value));
+      const item = state.catalogItems[idx];
+      const prj = state.projects[state.selectedQuoteIdx];
+      if (!item || !prj) return;
+
+      const appliedUnitPrice = basis === 'SUPPLIER' ? item.costUnit : item.priceUnit;
+
+      prj.items.push({
+        lot: item.lot,
+        designation: item.designation,
+        unit: item.unit,
+        qty: qty,
+        costUnit: item.costUnit,
+        priceUnit: appliedUnitPrice,
+        priceBasis: basis
+      });
+      prj.budgetClient += qty * appliedUnitPrice;
+      prj.costInternal += qty * item.costUnit;
+
+      if (sb && state.cloudConnected && prj.id && !String(prj.id).startsWith('loc-')) {
+        try {
+          await sb.from('quote_items').insert({
+            project_id: prj.id,
+            lot_name: item.lot,
+            designation: item.designation,
+            unit: item.unit,
+            quantity: qty,
+            unit_cost_internal: item.costUnit,
+            unit_price_client: appliedUnitPrice
+          });
+          await sb.from('projects').update({
+            budget_client: prj.budgetClient,
+            cost_internal: prj.costInternal
+          }).eq('id', prj.id);
+        } catch (err) { /* Fallback local */ }
+      }
+
+      persistLocalState();
+      renderQuoteModule();
+      renderCockpit();
+      const baseLabel = basis === 'SUPPLIER' ? 'Base Prix Fournisseur' : 'Base Prix Client';
+      showToast(`Ouvrage ajouté avec la ${baseLabel} (${formatFCFA(qty * appliedUnitPrice)}) !`);
+    }
+
+    async function switchQuoteLineBasis(itemIdx) {
+      const prj = state.projects[state.selectedQuoteIdx];
+      if (!prj || !prj.items[itemIdx]) return;
+      const line = prj.items[itemIdx];
+
+      // Retrouver la référence dans le catalogue pour récupérer le Prix Client officiel
+      const catMatch = state.catalogItems.find(c => c.designation === line.designation && c.lot === line.lot);
+      const officialClientUnit = catMatch ? catMatch.priceUnit : Math.round(line.costUnit * 1.3);
+
+      const newBasis = line.priceBasis === 'SUPPLIER' ? 'CLIENT' : 'SUPPLIER';
+      const newUnitPrice = newBasis === 'SUPPLIER' ? line.costUnit : officialClientUnit;
+
+      prj.budgetClient += line.qty * (newUnitPrice - line.priceUnit);
+      line.priceUnit = newUnitPrice;
+      line.priceBasis = newBasis;
+
+      if (sb && state.cloudConnected) {
+        try {
+          if (line.id) {
+            await sb.from('quote_items').update({ unit_price_client: newUnitPrice }).eq('id', line.id);
+          }
+          if (prj.id && !String(prj.id).startsWith('loc-')) {
+            await sb.from('projects').update({ budget_client: prj.budgetClient }).eq('id', prj.id);
+          }
+        } catch (err) { /* Fallback local */ }
+      }
+
+      persistLocalState();
+      renderQuoteModule();
+      renderCockpit();
+      showToast(`Ligne basculée sur la ${newBasis === 'SUPPLIER' ? 'Base Prix Fournisseur' : 'Base Prix Client'}.`);
+    }
+
+    function renderQuoteModule() {
+      const catSelect = document.getElementById('catalog-item-select');
+      if (catSelect) {
+        const currentVal = catSelect.value;
+        catSelect.innerHTML = state.catalogItems.map((c, i) =>
+          `<option value="${i}">[${c.lot}] ${c.designation} — Client: ${formatFCFA(c.priceUnit)} | Fourn.: ${formatFCFA(c.costUnit)} / ${c.unit}</option>`
+        ).join('');
+        if (currentVal && Number(currentVal) < state.catalogItems.length) {
+          catSelect.value = currentVal;
+        }
+      }
+      updateQuoteBuilderPreview();
+
+      const prj = state.projects[state.selectedQuoteIdx];
+      if (!prj) return;
+
+      const btnInt = document.getElementById('mode-interne-btn');
+      const btnCli = document.getElementById('mode-client-btn');
+      if (btnInt && btnCli) {
+        btnInt.className = state.quoteViewMode === 'INTERNE'
+          ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-hozy-bronze text-white transition-all'
+          : 'px-3 py-1.5 rounded-lg text-xs font-bold text-gray-600 hover:text-hozy-charcoal transition-all';
+        btnCli.className = state.quoteViewMode === 'CLIENT'
+          ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-hozy-bronze text-white transition-all'
+          : 'px-3 py-1.5 rounded-lg text-xs font-bold text-gray-600 hover:text-hozy-charcoal transition-all';
+      }
+
+      document.getElementById('quote-doc-title').textContent = `${prj.ref} — ${prj.title}`;
+      document.getElementById('quote-doc-meta').textContent = `Maître d'ouvrage : ${prj.client} (${prj.phone}) • Lieu : ${prj.location}`;
+
+      const margin = prj.budgetClient - prj.costInternal;
+      const totalsEl = document.getElementById('quote-totals-badges');
+      if (totalsEl) {
+        totalsEl.innerHTML = state.quoteViewMode === 'INTERNE'
+          ? `<span class="px-3 py-1 rounded-xl bg-gray-100 text-xs font-bold">Total Prix Fournisseur : ${formatFCFA(prj.costInternal)}</span>
+             <span class="px-3 py-1 rounded-xl bg-hozy-goldLight text-hozy-bronze text-xs font-bold">Total Devis Client : ${formatFCFA(prj.budgetClient)}</span>
+             <span class="px-3 py-1 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-extrabold">Marge Nette : +${formatFCFA(margin)}</span>`
+          : `<span class="px-3.5 py-1.5 rounded-xl bg-hozy-goldLight text-hozy-bronze text-xs font-extrabold">Montant Forfaitaire Clé en Main : ${formatFCFA(prj.budgetClient)}</span>`;
+      }
+
+      const thead = document.getElementById('quote-table-head');
+      const tbody = document.getElementById('quote-table-body');
+      if (!thead || !tbody) return;
+
+      const rows = prj.items.length
+        ? prj.items
+        : [{ lot: 'Forfait', designation: prj.title, unit: 'Ens', qty: 1, costUnit: prj.costInternal, priceUnit: prj.budgetClient, priceBasis: 'CLIENT' }];
+
+      if (state.quoteViewMode === 'INTERNE') {
+        thead.innerHTML = `
+          <tr class="border-b border-hozy-border text-[11px] uppercase text-gray-500">
+            <th class="py-2.5 px-3">Lot</th>
+            <th class="py-2.5 px-3">Désignation</th>
+            <th class="py-2.5 px-3 text-center">Qté</th>
+            <th class="py-2.5 px-3 text-right">P.U. Fournisseur</th>
+            <th class="py-2.5 px-3 text-right">P.U. Devis</th>
+            <th class="py-2.5 px-3 text-center">Base Appliquée</th>
+            <th class="py-2.5 px-3 text-right">Marge Ligne</th>
+            <th class="py-2.5 px-3 text-right">Total Devis</th>
+          </tr>`;
+        tbody.innerHTML = rows.map((it, idx) => {
+          const lineMargin = it.qty * (it.priceUnit - it.costUnit);
+          const isSup = it.priceBasis === 'SUPPLIER';
+          return `
+            <tr class="hover:bg-hozy-cream/50">
+              <td class="py-2.5 px-3 font-bold text-hozy-bronze">${it.lot}</td>
+              <td class="py-2.5 px-3">${it.designation}</td>
+              <td class="py-2.5 px-3 text-center font-semibold">${it.qty} ${it.unit}</td>
+              <td class="py-2.5 px-3 text-right text-gray-600 font-medium">${formatFCFA(it.costUnit)}</td>
+              <td class="py-2.5 px-3 text-right font-bold text-hozy-charcoal">${formatFCFA(it.priceUnit)}</td>
+              <td class="py-2.5 px-3 text-center">
+                ${prj.items.length ? `<button onclick="switchQuoteLineBasis(${idx})" title="Cliquer pour basculer entre Prix Client et Prix Fournisseur"
+                  class="px-2 py-0.5 rounded-full text-[10px] font-bold transition-all ${isSup ? 'bg-gray-200 text-gray-800 hover:bg-hozy-goldLight' : 'bg-hozy-goldLight text-hozy-bronze hover:bg-gray-200'}">
+                  ${isSup ? 'Prix Fournisseur ⇄' : 'Prix Client ⇄'}
+                </button>` : '<span class="text-[10px] text-gray-400">Forfait</span>'}
+              </td>
+              <td class="py-2.5 px-3 text-right font-bold ${lineMargin > 0 ? 'text-emerald-700' : 'text-gray-500'}">
+                ${lineMargin >= 0 ? '+' : ''}${formatFCFA(lineMargin)}
+              </td>
+              <td class="py-2.5 px-3 text-right font-extrabold text-hozy-charcoal">${formatFCFA(it.qty * it.priceUnit)}</td>
+            </tr>`;
+        }).join('');
+      } else {
+        thead.innerHTML = `
+          <tr class="border-b border-hozy-border text-[11px] uppercase text-gray-500">
+            <th class="py-2.5 px-3">Corps d'État</th>
+            <th class="py-2.5 px-3">Prestation Clé en Main</th>
+            <th class="py-2.5 px-3 text-center">Quantité</th>
+            <th class="py-2.5 px-3 text-right">Prix Unitaire</th>
+            <th class="py-2.5 px-3 text-right">Montant Net</th>
+          </tr>`;
+        tbody.innerHTML = rows.map(it => `
+          <tr class="hover:bg-hozy-cream/50">
+            <td class="py-2.5 px-3 font-bold text-hozy-bronze">${it.lot}</td>
+            <td class="py-2.5 px-3">${it.designation}</td>
+            <td class="py-2.5 px-3 text-center font-semibold">${it.qty} ${it.unit}</td>
+            <td class="py-2.5 px-3 text-right">${formatFCFA(it.priceUnit)}</td>
+            <td class="py-2.5 px-3 text-right font-extrabold text-hozy-charcoal">${formatFCFA(it.qty * it.priceUnit)}</td>
+          </tr>`).join('');
+      }
+    }
+
+    function openProformaPreview() {
+      const prj = state.projects[state.selectedQuoteIdx];
+      if (!prj) return;
+      const items = prj.items.length ? prj.items : [{ lot: 'Forfait', designation: prj.title, unit: 'Ens', qty: 1, priceUnit: prj.budgetClient }];
+      const logoMarkup = state.customLogoDataUrl
+        ? `<img src="${state.customLogoDataUrl}" alt="HOZY CONSTRUCTOR" class="w-20 h-20 object-contain rounded-xl border border-hozy-border p-1 bg-white" />`
+        : `<div class="w-16 h-16 rounded-xl gold-gradient text-white flex items-center justify-center font-display font-extrabold text-lg">HC</div>`;
+
+      document.getElementById('print-area').innerHTML = `
+        <div class="border-b-4 border-hozy-gold pb-4 flex justify-between items-start gap-4">
+          <div class="flex items-start gap-3.5">
+            ${logoMarkup}
+            <div>
+              <h2 class="font-display font-extrabold text-xl text-hozy-bronze">HOZY CONSTRUCTOR SARL</h2>
+              <p class="text-xs italic text-hozy-amber font-semibold">« Votre confort notre priorité »</p>
+              <p class="text-[11px] text-gray-600 mt-1">Gagnoa Sogephia, Lot 654 Îlot N° 123 — BP 192 Gagnoa</p>
+              <p class="text-[11px] text-gray-600">RCCM : CI-GAG-2021-B.217 | CC : 2126034F | Tél : +225 07 89 87 30 12</p>
+            </div>
+          </div>
+          <div class="text-right shrink-0">
+            <span class="px-3 py-1 rounded-lg bg-hozy-bronze text-white text-xs font-bold">PROFORMA N° ${prj.ref}</span>
+            <p class="text-xs text-gray-500 mt-2">Date : ${new Date().toLocaleDateString('fr-FR')}</p>
+          </div>
+        </div>
+        <div class="p-4 rounded-xl bg-hozy-cream border border-hozy-border text-xs">
+          <p class="font-bold text-hozy-bronze uppercase text-[10px]">Client / Maître d'Ouvrage</p>
+          <p class="font-extrabold text-sm mt-0.5">${prj.client}</p>
+          <p class="text-gray-600">Projet : ${prj.title} — ${prj.location}</p>
+        </div>
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-hozy-bronze text-white">
+              <th class="py-2 px-3">Lot</th>
+              <th class="py-2 px-3">Désignation des ouvrages</th>
+              <th class="py-2 px-3 text-center">Qté</th>
+              <th class="py-2 px-3 text-right">P.U.</th>
+              <th class="py-2 px-3 text-right">Total TTC</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-200">
+            ${items.map(it => `
+              <tr>
+                <td class="py-2 px-3 font-bold">${it.lot}</td>
+                <td class="py-2 px-3">${it.designation}</td>
+                <td class="py-2 px-3 text-center">${it.qty} ${it.unit}</td>
+                <td class="py-2 px-3 text-right">${formatFCFA(it.priceUnit)}</td>
+                <td class="py-2 px-3 text-right font-bold">${formatFCFA(it.qty * it.priceUnit)}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+        <div class="flex justify-end">
+          <div class="w-72 p-4 rounded-xl bg-hozy-goldLight border border-hozy-gold text-xs space-y-1.5">
+            <div class="flex justify-between font-extrabold text-sm text-hozy-bronze">
+              <span>TOTAL GÉNÉRAL :</span>
+              <span>${formatFCFA(prj.budgetClient)}</span>
+            </div>
+            <div class="flex justify-between text-emerald-800">
+              <span>Acomptes réglés :</span>
+              <span class="font-bold">${formatFCFA(prj.paidByClient)}</span>
+            </div>
+            <div class="flex justify-between border-t border-hozy-gold/40 pt-1 font-bold">
+              <span>Solde restant :</span>
+              <span>${formatFCFA(prj.budgetClient - prj.paidByClient)}</span>
+            </div>
+          </div>
+        </div>
+      `;
+      document.getElementById('proforma-modal').classList.remove('hidden');
+    }
+
+    // ==================== OCR DÉPENSES ====================
+    function simulateOcrFill() {
+      document.getElementById('exp-label').value = 'Quincaillerie du Fromager — 30 sacs ciment CPJ 42.5 + livraison';
+      document.getElementById('exp-lot').value = 'Carrelage';
+      document.getElementById('exp-amount').value = 165000;
+      showToast('Reçu analysé par OCR : montant et fournisseur extraits automatiquement !');
+    }
+
+    async function saveNewExpense(e) {
+      e.preventDefault();
+      const projectId = document.getElementById('exp-project').value;
+      const prj = state.projects.find(p => p.id === projectId) || state.projects[0];
+      const label = document.getElementById('exp-label').value;
+      const lot = document.getElementById('exp-lot').value;
+      const amount = Number(document.getElementById('exp-amount').value);
+
+      state.expenses.unshift({
+        date: new Date().toLocaleDateString('fr-FR'),
+        project: prj ? prj.title : 'Chantier HOZY',
+        label: label,
+        lot: lot,
+        amount: amount
+      });
+
+      if (prj) {
+        prj.spentReal += amount;
+        if (sb && state.cloudConnected && prj.id && !String(prj.id).startsWith('loc-')) {
+          try {
+            await sb.from('expenses').insert({
+              organization_id: ORG_ID,
+              project_id: prj.id,
+              supplier_name: label.split('—')[0].trim(),
+              lot_name: lot,
+              description: label,
+              amount: amount,
+              ocr_extracted: true
+            });
+            await sb.from('projects').update({ spent_real: prj.spentReal }).eq('id', prj.id);
+          } catch (err) { /* Fallback local */ }
+        }
+      }
+
+      persistLocalState();
+      renderCockpit();
+      closeModal('ocr-modal');
+      e.target.reset();
+      showToast(`Dépense de ${formatFCFA(amount)} enregistrée !`);
+    }
+
+    // ==================== STOCKS, CRM, PRESTATAIRES, FONCIER & IA ====================
+    function renderStocks() {
+      const tbody = document.getElementById('stocks-tbody');
+      let alertCount = 0;
+
+      tbody.innerHTML = state.stocks.map((s, idx) => {
+        const isLow = s.qty <= s.threshold;
+        if (isLow) alertCount++;
+        return `
+          <tr class="hover:bg-hozy-cream/50">
+            <td class="py-3 px-3 font-bold text-hozy-charcoal">${s.name}</td>
+            <td class="py-3 px-3 text-gray-600">${s.site}</td>
+            <td class="py-3 px-3 text-center font-extrabold ${isLow ? 'text-red-600' : 'text-hozy-charcoal'}">${s.qty} ${s.unit}</td>
+            <td class="py-3 px-3 text-center text-gray-500">${s.threshold} ${s.unit}</td>
+            <td class="py-3 px-3">
+              ${isLow
+                ? '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-red-50 text-red-700">Seuil Critique</span>'
+                : '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700">Stock Optimal</span>'}
+            </td>
+            <td class="py-3 px-3 text-right">
+              <button onclick="quickRestock(${idx})" class="px-2.5 py-1 rounded-lg bg-hozy-goldLight hover:bg-hozy-bronze hover:text-white text-hozy-bronze text-[11px] font-bold transition-all">
+                +20 ${s.unit}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('badge-stock-alert').textContent = alertCount;
+
+      const supGrid = document.getElementById('suppliers-grid');
+      supGrid.innerHTML = state.suppliers.map(sup => `
+        <div class="p-4 rounded-xl bg-hozy-cream/70 border border-hozy-border space-y-1.5">
+          <span class="text-[10px] font-bold uppercase text-hozy-bronze">${sup.category}</span>
+          <h5 class="font-bold text-xs text-hozy-charcoal">${sup.name}</h5>
+          <p class="text-[11px] text-gray-600">${sup.terms}</p>
+          <p class="text-[11px] font-semibold text-hozy-charcoal pt-1">Tél : ${sup.contact}</p>
+        </div>
+      `).join('');
+    }
+
+    async function quickRestock(idx) {
+      const stk = state.stocks[idx];
+      stk.qty += 20;
+      if (sb && state.cloudConnected && stk.id) {
+        try {
+          await sb.from('inventory_items').update({ current_qty: stk.qty }).eq('id', stk.id);
+        } catch (err) { /* Fallback local */ }
+      }
+      persistLocalState();
+      renderStocks();
+      showToast(`Réapprovisionnement (+20 ${stk.unit}) sauvegardé pour ${stk.name}.`);
+    }
+
+    function openStockMovementModal() {
+      document.getElementById('stock-modal').classList.remove('hidden');
+    }
+
+    async function saveStockMovement(e) {
+      e.preventDefault();
+      const idx = Number(document.getElementById('stk-item-idx').value);
+      const type = document.getElementById('stk-type').value;
+      const qty = Number(document.getElementById('stk-qty').value);
+      const stk = state.stocks[idx];
+      if (!stk) return;
+
+      if (type === 'IN') {
+        stk.qty += qty;
+        showToast(`Entrée de stock : +${qty} ${stk.unit} enregistrée.`);
+      } else {
+        stk.qty = Math.max(0, stk.qty - qty);
+        showToast(`Sortie chantier : -${qty} ${stk.unit} enregistrée.`);
+      }
+      if (sb && state.cloudConnected && stk.id) {
+        try {
+          await sb.from('inventory_items').update({ current_qty: stk.qty }).eq('id', stk.id);
+        } catch (err) { /* Fallback local */ }
+      }
+      persistLocalState();
+      renderStocks();
+      closeModal('stock-modal');
+    }
+
+    function renderPrestataires() {
+      const grid = document.getElementById('contractors-grid');
+      if (!grid) return;
+      grid.innerHTML = state.contractors.map(c => {
+        const reste = Math.max(0, c.contractAmount - c.paidAmount);
+        const pct = Math.min(100, Math.round((c.paidAmount / c.contractAmount) * 100));
+        return `
+          <div class="bg-white rounded-2xl p-5 border border-hozy-border card-shadow space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-hozy-goldLight text-hozy-bronze">${c.specialty}</span>
+                <h4 class="font-display font-bold text-sm text-hozy-charcoal mt-1.5">${c.name}</h4>
+                <p class="text-xs text-gray-500">Affectation : ${c.site} • Note qualité : <strong class="text-hozy-bronze">${c.rating}</strong></p>
+              </div>
+              <span class="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700">${c.status}</span>
+            </div>
+            <div class="space-y-1 text-xs">
+              <div class="flex justify-between">
+                <span class="text-gray-500">Marché : <strong>${formatFCFA(c.contractAmount)}</strong></span>
+                <span class="text-emerald-700 font-bold">Versé : ${formatFCFA(c.paidAmount)} (${pct}%)</span>
+              </div>
+              <div class="w-full h-2 bg-hozy-cream rounded-full overflow-hidden">
+                <div class="h-full gold-gradient" style="width:${pct}%"></div>
+              </div>
+              <p class="text-[11px] text-hozy-bronze font-semibold pt-1">Solde restant : ${formatFCFA(reste)}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function validateProjectPac(pIdx, phIdx) {
+      const prj = state.projects[pIdx];
+      const phase = prj.phases[phIdx];
+      phase.pacValidated = true;
+      prj.progress = Math.min(100, prj.progress + 22);
+
+      if (sb && state.cloudConnected) {
+        try {
+          if (phase.id && !String(phase.id).startsWith('ph-')) {
+            await sb.from('project_phases').update({
+              pac_validated: true,
+              validated_at: new Date().toISOString()
+            }).eq('id', phase.id);
+          }
+          if (prj.id && !String(prj.id).startsWith('loc-')) {
+            await sb.from('projects').update({ progress_percent: prj.progress }).eq('id', prj.id);
+          }
+        } catch (err) { /* Fallback local */ }
+      }
+
+      persistLocalState();
+      renderChantiers();
+      showToast(`PAC validé sur ${prj.client} !`);
+    }
+
+    async function advanceMiniCiteLot(idx) {
+      const lot = state.miniCiteLots[idx];
+      if (lot.status === 'DISPONIBLE') {
+        lot.status = 'OPTION';
+        lot.buyer = 'Nouvel Acquéreur VEFA';
+        showToast(`${lot.code} mis sous option de réservation VEFA.`);
+      } else if (lot.status === 'OPTION') {
+        lot.status = 'VENDU';
+        showToast(`Vente VEFA confirmée pour ${lot.code} !`);
+      }
+      if (sb && state.cloudConnected && lot.id) {
+        try {
+          await sb.from('real_estate_assets').update({ status: lot.status }).eq('id', lot.id);
+        } catch (err) { /* Fallback local */ }
+      }
+      persistLocalState();
+      renderPromotion();
+    }
+
+    async function advanceCrmLead(idx, nextStage) {
+      const lead = state.crmLeads[idx];
+      lead.stage = nextStage;
+      if (sb && state.cloudConnected && lead.id) {
+        try {
+          await sb.from('contacts').update({ crm_stage: nextStage }).eq('id', lead.id);
+        } catch (err) { /* Fallback local */ }
+      }
+      persistLocalState();
+      renderCrm();
+      showToast(`Dossier de ${lead.name} avancé !`);
+    }
+
+    function sendWhatsappPing(name) {
+      showToast(`Modèle de suivi WhatsApp HOZY préparé pour ${name}.`);
+    }
+
+    function openNewLeadModal() {
+      document.getElementById('crm-modal').classList.remove('hidden');
+    }
+
+    async function saveNewCrmLead(e) {
+      e.preventDefault();
+      const newLead = {
+        name: document.getElementById('crm-lead-name').value,
+        phone: document.getElementById('crm-lead-phone').value,
+        pole: document.getElementById('crm-lead-pole').value,
+        budget: Number(document.getElementById('crm-lead-budget').value),
+        stage: 'PROSPECT'
+      };
+
+      if (sb && state.cloudConnected) {
+        try {
+          const { data } = await sb.from('contacts').insert({
+            organization_id: ORG_ID,
+            contact_type: 'PROSPECT',
+            full_name: newLead.name,
+            phone_whatsapp: newLead.phone,
+            interest_pole: newLead.pole,
+            crm_stage: 'PROSPECT',
+            estimated_budget: newLead.budget
+          }).select().single();
+          if (data) newLead.id = data.id;
+        } catch (err) { /* Fallback local */ }
+      }
+
+      state.crmLeads.unshift(newLead);
+      persistLocalState();
+      renderCrm();
+      closeModal('crm-modal');
+      e.target.reset();
+      showToast('Nouveau prospect enregistré !');
+    }
+
+    // ==================== HELPERS UI, NAVIGATION & MODALES ====================
+    function formatFCFA(val) {
+      return Math.round(Number(val) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' FCFA';
+    }
+
+    function showToast(msg) {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const el = document.createElement('div');
+      el.className = 'pointer-events-auto bg-hozy-charcoal text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-xl border-l-4 border-hozy-gold transition-all';
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 3500);
+    }
+
+    function toggleMobileSidebar(open) {
+      const sbEl = document.getElementById('sidebar');
+      const bdEl = document.getElementById('sidebar-backdrop');
+      if (!sbEl || !bdEl) return;
+      if (open) {
+        sbEl.classList.remove('-translate-x-full');
+        bdEl.classList.remove('hidden');
+      } else {
+        sbEl.classList.add('-translate-x-full');
+        bdEl.classList.add('hidden');
+      }
+    }
+
+    function openOcrModal() { document.getElementById('ocr-modal')?.classList.remove('hidden'); }
+    function openClientPortalModal() { document.getElementById('client-portal-modal')?.classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id)?.classList.add('hidden'); }
+
+    function handleRoleChange(role) {
+      state.role = role;
+      if (role !== 'GERANT' && state.quoteViewMode === 'INTERNE') {
+        state.quoteViewMode = 'CLIENT';
+      }
+      renderAllViews();
+      showToast(`Profil actif : ${role}`);
+    }
+
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`tab-${tabId}`)?.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.classList.add('bg-hozy-bronze', 'text-white', 'shadow-sm');
+          btn.classList.remove('text-gray-300');
+        } else {
+          btn.classList.remove('bg-hozy-bronze', 'text-white', 'shadow-sm');
+          btn.classList.add('text-gray-300');
+        }
+      });
+
+      const titles = {
+        cockpit: ['Cockpit Décisionnel & Trésorerie', 'Pilotage financier en temps réel, suivi des marges et alertes intelligentes'],
+        ia: ['Assistant IA de Pré-Chiffrage', 'Estimation budgétaire instantanée basée sur les ratios HOZY CONSTRUCTOR'],
+        devis: ['Construction Tiers, Devis & Proformas', 'Chiffrage double base (Prix Fournisseur vs Prix Client) & calcul de marge'],
+        chantiers: ['Suivi de Chantier & Points d’Arrêt (PAC)', 'Validation des jalons techniques et portail client transparent'],
+        stocks: ['Stocks Matériaux & Fournisseurs', 'Inventaire multi-sites, alertes de seuil critique et partenaires agréés'],
+        prestataires: ['Prestataires & Sous-Traitants', 'Suivi des marchés main-d’œuvre, acomptes et évaluation qualité'],
+        promotion: ['Promotion Immobilière — Mini-Cité', 'Bilan d’opération VEFA et plan de masse interactif des lots'],
+        ventes: ['Vente de Biens & Financement', 'Catalogue commercial et simulateur d’échéancier acquéreur'],
+        immobilier: ['Gestion Immobilière, Locative & SAV', 'Quittancement mensuel automatisé et suivi des interventions'],
+        crm: ['CRM & Pipeline Commercial', 'Suivi des prospects locaux et diaspora avec relances WhatsApp'],
+        foncier: ['Suivi Foncier & Coffre-fort ACD', 'Progression étape par étape des procédures administratives'],
+        parametres: ['Base Prix Fournisseur, Base Prix Client & Logo', 'Gérez vos deux grilles tarifaires BTP et intégrez votre logo HC_LOGO.jpeg']
+      };
+      if (titles[tabId]) {
+        document.getElementById('page-title').textContent = titles[tabId][0];
+        document.getElementById('page-subtitle').textContent = titles[tabId][1];
+      }
+      toggleMobileSidebar(false);
+    }
+
+    // ==================== MODULE 0 : COCKPIT ====================
+    function renderCockpit() {
+      const totalSigned = state.projects.reduce((s, p) => s + p.budgetClient, 0);
+      const totalCollected = state.projects.reduce((s, p) => s + p.paidByClient, 0);
+      const totalSpent = state.projects.reduce((s, p) => s + p.spentReal, 0);
+      const netCash = totalCollected - totalSpent;
+
+      const kpisEl = document.getElementById('cockpit-kpis');
+      if (kpisEl) {
+        kpisEl.innerHTML = `
+          <div class="bg-white p-5 rounded-2xl border border-hozy-border card-shadow">
+            <span class="text-[11px] font-bold uppercase text-gray-500">Portefeuille Travaux Signé</span>
+            <div class="font-display font-extrabold text-xl text-hozy-charcoal mt-1">${formatFCFA(totalSigned)}</div>
+            <span class="text-[11px] text-hozy-bronze font-semibold">${state.projects.length} chantiers actifs en base</span>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-hozy-border card-shadow">
+            <span class="text-[11px] font-bold uppercase text-gray-500">Acomptes Clients Encaissés</span>
+            <div class="font-display font-extrabold text-xl text-emerald-700 mt-1">${formatFCFA(totalCollected)}</div>
+            <span class="text-[11px] text-gray-500">Reste à encaisser : ${formatFCFA(totalSigned - totalCollected)}</span>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-hozy-border card-shadow">
+            <span class="text-[11px] font-bold uppercase text-gray-500">Dépenses Chantiers Engagées</span>
+            <div class="font-display font-extrabold text-xl text-hozy-bronze mt-1">${formatFCFA(totalSpent)}</div>
+            <span class="text-[11px] text-gray-500">Matériaux + Main-d'œuvre</span>
+          </div>
+          <div class="bg-hozy-goldLight p-5 rounded-2xl border border-hozy-gold/40 card-shadow">
+            <span class="text-[11px] font-bold uppercase text-hozy-bronze">Trésorerie Disponible</span>
+            <div class="font-display font-extrabold text-xl text-hozy-charcoal mt-1">${formatFCFA(netCash)}</div>
+            <span class="text-[11px] text-hozy-amber font-semibold">Solde net chantiers</span>
+          </div>
+        `;
+      }
+
+      const barsEl = document.getElementById('cockpit-projects-bars');
+      if (barsEl) {
+        barsEl.innerHTML = state.projects.map(p => {
+          const pctPaid = p.budgetClient > 0 ? Math.min(100, Math.round((p.paidByClient / p.budgetClient) * 100)) : 0;
+          const pctSpent = p.budgetClient > 0 ? Math.min(100, Math.round((p.spentReal / p.budgetClient) * 100)) : 0;
+          return `
+            <div class="p-3.5 rounded-xl bg-hozy-cream/70 border border-hozy-border space-y-2">
+              <div class="flex flex-wrap justify-between items-center gap-2 text-xs">
+                <span class="font-bold text-hozy-charcoal">${p.ref} — ${p.title}</span>
+                <span class="font-extrabold text-hozy-bronze">${formatFCFA(p.budgetClient)}</span>
+              </div>
+              <div class="grid grid-cols-2 gap-3 text-[11px]">
+                <div>
+                  <div class="flex justify-between mb-1"><span>Encaissé (${pctPaid}%)</span><span class="font-bold text-emerald-700">${formatFCFA(p.paidByClient)}</span></div>
+                  <div class="w-full h-2 bg-white rounded-full overflow-hidden"><div class="h-full bg-emerald-600" style="width:${pctPaid}%"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between mb-1"><span>Dépensé (${pctSpent}%)</span><span class="font-bold text-hozy-bronze">${formatFCFA(p.spentReal)}</span></div>
+                  <div class="w-full h-2 bg-white rounded-full overflow-hidden"><div class="h-full bg-hozy-bronze" style="width:${pctSpent}%"></div></div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const alertsEl = document.getElementById('cockpit-alerts');
+      if (alertsEl) {
+        const lowStocks = state.stocks.filter(s => s.qty <= s.threshold);
+        alertsEl.innerHTML = [
+          ...lowStocks.map(s => `
+            <div class="p-3 rounded-xl bg-red-50 border border-red-200 text-red-900">
+              <p class="font-bold">Stock critique : ${s.name}</p>
+              <p class="text-[11px]">Reste ${s.qty} ${s.unit} sur ${s.site} (Seuil : ${s.threshold}).</p>
+            </div>
+          `),
+          `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">
+            <p class="font-bold">Échéance ACD Mini-Cité (FNC-2026-01)</p>
+            <p class="text-[11px]">Enquête Commodo en cours — Dépôt signature finale prévu le 18/12/2026.</p>
+          </div>`
+        ].join('');
+      }
+
+      const expBody = document.getElementById('cockpit-expenses-tbody');
+      if (expBody) {
+        expBody.innerHTML = state.expenses.map(e => `
+          <tr class="hover:bg-hozy-cream/50">
+            <td class="py-2.5 px-3 text-gray-500">${e.date}</td>
+            <td class="py-2.5 px-3 font-semibold text-hozy-charcoal">${e.project}</td>
+            <td class="py-2.5 px-3">${e.label}</td>
+            <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full bg-hozy-goldLight text-hozy-bronze text-[10px] font-bold">${e.lot}</span></td>
+            <td class="py-2.5 px-3 text-right font-extrabold text-hozy-charcoal">${formatFCFA(e.amount)}</td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    // ==================== MODULE 2 : CHANTIERS & PAC ====================
+    function renderChantiers() {
+      const grid = document.getElementById('chantiers-cards-grid');
+      if (!grid) return;
+      grid.innerHTML = state.projects.map((p, pIdx) => `
+        <div class="bg-white rounded-2xl p-5 border border-hozy-border card-shadow space-y-4">
+          <div class="flex justify-between items-start gap-2">
+            <div>
+              <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-hozy-goldLight text-hozy-bronze">${p.ref} • ${p.location}</span>
+              <h4 class="font-display font-bold text-sm text-hozy-charcoal mt-1">${p.title}</h4>
+            </div>
+            <span class="font-display font-extrabold text-sm text-hozy-bronze">${p.progress} %</span>
+          </div>
+          <div class="w-full h-2.5 bg-hozy-cream rounded-full overflow-hidden border border-hozy-border">
+            <div class="h-full gold-gradient" style="width:${p.progress}%"></div>
+          </div>
+          <div class="space-y-2">
+            ${(p.phases || []).map((ph, phIdx) => `
+              <div class="p-3 rounded-xl bg-hozy-cream/70 border border-hozy-border flex items-center justify-between gap-2 text-xs">
+                <div>
+                  <p class="font-bold text-hozy-charcoal">${ph.name}</p>
+                  <p class="text-[11px] text-gray-500">Appel de fonds : ${formatFCFA(ph.amount)}</p>
+                </div>
+                ${ph.pacValidated
+                  ? '<span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-bold shrink-0">PAC Validé ✓</span>'
+                  : `<button onclick="validateProjectPac(${pIdx}, ${phIdx})" class="px-3 py-1.5 rounded-lg bg-hozy-bronze text-white text-[11px] font-bold hover:bg-hozy-amber shrink-0">Valider PAC</button>`}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==================== MODULE : PROMOTION MINI-CITÉ ====================
+    function renderPromotion() {
+      const grid = document.getElementById('minicite-masterplan-grid');
+      if (!grid) return;
+      const soldCount = state.miniCiteLots.filter(l => l.status !== 'DISPONIBLE').length;
+      const soldCa = state.miniCiteLots.filter(l => l.status !== 'DISPONIBLE').reduce((s, l) => s + l.price, 0);
+      const caEl = document.getElementById('promo-ca-vendu');
+      const lblEl = document.getElementById('promo-lots-vendus-lbl');
+      if (caEl) caEl.textContent = formatFCFA(soldCa);
+      if (lblEl) lblEl.textContent = `${soldCount} lots réservés/vendus sur ${state.miniCiteLots.length}`;
+
+      grid.innerHTML = state.miniCiteLots.map((lot, idx) => {
+        const badge = lot.status === 'DISPONIBLE'
+          ? 'bg-emerald-50 text-emerald-700'
+          : lot.status === 'OPTION' ? 'bg-amber-50 text-amber-700' : 'bg-gray-100 text-gray-700';
+        return `
+          <div class="p-4 rounded-2xl bg-hozy-cream/60 border border-hozy-border flex flex-col justify-between space-y-3">
+            <div>
+              <div class="flex justify-between items-center mb-2">
+                <span class="font-display font-extrabold text-xs text-hozy-bronze">${lot.code}</span>
+                <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full ${badge}">${lot.status}</span>
+              </div>
+              <h5 class="font-bold text-sm text-hozy-charcoal">${lot.name}</h5>
+              <p class="text-xs text-gray-600 mt-1">${lot.surface} — ${lot.features}</p>
+            </div>
+            <div class="pt-2 border-t border-hozy-border flex items-center justify-between">
+              <span class="font-display font-extrabold text-xs text-hozy-charcoal">${formatFCFA(lot.price)}</span>
+              ${lot.status !== 'VENDU'
+                ? `<button onclick="advanceMiniCiteLot(${idx})" class="px-3 py-1 rounded-lg bg-hozy-bronze text-white text-[11px] font-bold hover:bg-hozy-amber">${lot.status === 'DISPONIBLE' ? 'Mettre sous option' : 'Confirmer Vente'}</button>`
+                : '<span class="text-[11px] font-bold text-gray-500">Acte VEFA signé</span>'}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== MODULE : VENTE DE BIENS & SIMULATEUR ====================
+    function renderVentesModule() {
+      const grid = document.getElementById('promo-lots-grid');
+      if (!grid) return;
+      const filter = document.getElementById('ventes-filter')?.value || 'ALL';
+      const filtered = filter === 'ALL' ? state.promoLots : state.promoLots.filter(l => l.status === filter);
+      grid.innerHTML = filtered.map(l => `
+        <div class="bg-white p-5 rounded-2xl border border-hozy-border card-shadow flex flex-col justify-between space-y-3">
+          <div>
+            <div class="flex justify-between items-center mb-2">
+              <span class="text-xs font-bold text-hozy-bronze">${l.code}</span>
+              <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-hozy-goldLight text-hozy-bronze">${l.status}</span>
+            </div>
+            <h4 class="font-bold text-sm text-hozy-charcoal">${l.type}</h4>
+            <p class="text-xs text-gray-500 mt-1">Superficie : ${l.surface}</p>
+          </div>
+          <div class="pt-3 border-t border-hozy-border flex items-center justify-between">
+            <span class="font-display font-extrabold text-sm text-hozy-charcoal">${formatFCFA(l.price)}</span>
+            <button onclick="document.getElementById('sim-price').value=${l.price};updateBuyerSimulator();showToast('Prix chargé dans le simulateur acquéreur.');" class="px-3 py-1 rounded-lg bg-hozy-goldLight text-hozy-bronze text-[11px] font-bold">Simuler</button>
+          </div>
+        </div>
+      `).join('');
+      updateBuyerSimulator();
+    }
+
+    function updateBuyerSimulator() {
+      const price = Number(document.getElementById('sim-price')?.value) || 48000000;
+      const depPct = Number(document.getElementById('sim-deposit')?.value) || 30;
+      const months = Number(document.getElementById('sim-months')?.value) || 18;
+      const deposit = Math.round(price * (depPct / 100));
+      const balance = price - deposit;
+      const monthly = Math.round(balance / months);
+      const resEl = document.getElementById('sim-monthly-result');
+      const brkEl = document.getElementById('sim-breakdown-text');
+      if (resEl) resEl.textContent = formatFCFA(monthly);
+      if (brkEl) brkEl.textContent = `Apport initial (${depPct}%) : ${formatFCFA(deposit)} • Solde financé : ${formatFCFA(balance)} sur ${months} mensualités.`;
+    }
+
+    // ==================== MODULE : GESTION IMMOBILIÈRE & SAV ====================
+    function renderImmobilier() {
+      const tbody = document.getElementById('leases-tbody');
+      if (tbody) {
+        tbody.innerHTML = state.leases.map((l, idx) => `
+          <tr class="hover:bg-hozy-cream/50">
+            <td class="py-3 px-3 font-bold text-hozy-charcoal">${l.asset}</td>
+            <td class="py-3 px-3">${l.tenant}</td>
+            <td class="py-3 px-3 text-right font-extrabold">${formatFCFA(l.rent)}</td>
+            <td class="py-3 px-3">
+              ${l.paid
+                ? '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700">Payé</span>'
+                : '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-red-50 text-red-700">En attente</span>'}
+            </td>
+            <td class="py-3 px-3 text-right">
+              <button onclick="toggleLeasePaid(${idx})" class="px-3 py-1 rounded-lg bg-hozy-goldLight text-hozy-bronze text-[11px] font-bold">
+                ${l.paid ? 'Quittance OK ✓' : 'Encaisser & Quittancer'}
+              </button>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      const savList = document.getElementById('sav-tickets-list');
+      if (savList) {
+        savList.innerHTML = state.savTickets.map((t, idx) => `
+          <div class="p-4 rounded-xl bg-hozy-cream/70 border border-hozy-border flex items-center justify-between gap-3 text-xs">
+            <div>
+              <span class="font-bold text-hozy-bronze">${t.id} • ${t.asset}</span>
+              <p class="font-semibold text-hozy-charcoal mt-0.5">${t.issue}</p>
+              <p class="text-[11px] text-gray-500">Intervenant : ${t.tech}</p>
+            </div>
+            <button onclick="closeSavTicket(${idx})" class="px-3 py-1.5 rounded-lg ${t.status === 'CLOTURE' ? 'bg-emerald-600 text-white' : 'bg-hozy-bronze text-white'} text-[11px] font-bold shrink-0">
+              ${t.status === 'CLOTURE' ? 'Clôturé ✓' : 'Clôturer'}
+            </button>
+          </div>
+        `).join('');
+      }
+    }
+
+    function toggleLeasePaid(idx) {
+      state.leases[idx].paid = !state.leases[idx].paid;
+      renderImmobilier();
+      showToast(`Statut de loyer mis à jour pour ${state.leases[idx].tenant}.`);
+    }
+
+    function closeSavTicket(idx) {
+      state.savTickets[idx].status = 'CLOTURE';
+      renderImmobilier();
+      showToast(`Ticket ${state.savTickets[idx].id} clôturé avec succès.`);
+    }
+
+    // ==================== MODULE : CRM KANBAN ====================
+    function renderCrm() {
+      const grid = document.getElementById('crm-kanban-grid');
+      if (!grid) return;
+      document.getElementById('badge-crm-count').textContent = state.crmLeads.length;
+
+      const cols = [
+        { key: 'PROSPECT', label: '1. Nouveaux Prospects', next: 'VISITE' },
+        { key: 'VISITE', label: '2. Visite & Étude Devis', next: 'RESERVATION' },
+        { key: 'RESERVATION', label: '3. Réservation / Financement', next: 'SIGNE' },
+        { key: 'SIGNE', label: '4. Contrats Signés', next: null }
+      ];
+
+      grid.innerHTML = cols.map(col => {
+        const items = state.crmLeads.map((l, idx) => ({ ...l, idx })).filter(l => l.stage === col.key);
+        return `
+          <div class="bg-white rounded-2xl p-4 border border-hozy-border card-shadow space-y-3">
+            <div class="flex justify-between items-center border-b border-hozy-border pb-2">
+              <h4 class="font-display font-bold text-xs text-hozy-charcoal">${col.label}</h4>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-hozy-goldLight text-hozy-bronze">${items.length}</span>
+            </div>
+            <div class="space-y-2.5">
+              ${items.map(l => `
+                <div class="p-3 rounded-xl bg-hozy-cream/80 border border-hozy-border space-y-2 text-xs">
+                  <div class="flex justify-between items-start gap-1">
+                    <span class="font-bold text-hozy-charcoal">${l.name}</span>
+                  </div>
+                  <p class="text-[11px] text-hozy-bronze font-semibold">${l.pole} • ${formatFCFA(l.budget)}</p>
+                  <div class="flex items-center justify-between pt-1">
+                    <button onclick="sendWhatsappPing('${l.name.replace(/'/g, "\\'")}')" class="text-[11px] font-bold text-emerald-700 hover:underline">WhatsApp</button>
+                    ${col.next ? `<button onclick="advanceCrmLead(${l.idx}, '${col.next}')" class="px-2.5 py-1 rounded-lg bg-hozy-bronze text-white text-[10px] font-bold">Avancer →</button>` : '<span class="text-[10px] font-bold text-emerald-700">Client Actif ✓</span>'}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== MODULE : SUIVI FONCIER & ACD ====================
+    function renderFoncier() {
+      const container = document.getElementById('foncier-list-container');
+      if (!container) return;
+      container.innerHTML = state.foncierFiles.map((f, fIdx) => `
+        <div class="bg-white rounded-2xl p-5 border border-hozy-border card-shadow space-y-4">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <div>
+              <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-hozy-goldLight text-hozy-bronze">${f.ref} • ${f.procedure}</span>
+              <h4 class="font-display font-bold text-sm text-hozy-charcoal mt-1">${f.title} — ${f.zone}</h4>
+            </div>
+            <span class="text-xs font-bold text-hozy-bronze">Échéance : ${f.deadline}</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+            ${(f.steps || []).map((st, sIdx) => {
+              const done = sIdx <= f.currentStep;
+              return `
+                <button onclick="setFoncierStep(${fIdx}, ${sIdx})" class="p-2.5 rounded-xl border text-left text-xs transition-all ${done ? 'bg-hozy-bronze text-white border-hozy-bronze font-bold' : 'bg-hozy-cream text-gray-600 border-hozy-border hover:border-hozy-gold'}">
+                  <span class="text-[10px] block opacity-80">Étape ${sIdx + 1}</span>
+                  <span>${st}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function setFoncierStep(fIdx, sIdx) {
+      const f = state.foncierFiles[fIdx];
+      f.currentStep = sIdx;
+      if (sb && state.cloudConnected && f.id) {
+        try {
+          await sb.from('land_admin_files').update({ current_step_index: sIdx }).eq('id', f.id);
+        } catch (err) { /* Fallback local */ }
+      }
+      persistLocalState();
+      renderFoncier();
+      showToast(`Dossier foncier ${f.ref} mis à jour à l'étape ${sIdx + 1}.`);
+    }
+
+    // ==================== MODULE : ASSISTANT IA DE PRÉ-CHIFFRAGE ====================
+    function generateAiEstimate() {
+      const type = document.getElementById('ai-project-type').value;
+      const surface = Math.max(25, Number(document.getElementById('ai-surface').value) || 140);
+      const standing = document.getElementById('ai-standing').value;
+
+      const baseRates = {
+        finition: { standard: 75000, confort: 105000, luxe: 145000 },
+        construction: { standard: 220000, confort: 295000, luxe: 390000 },
+        renovation: { standard: 55000, confort: 82000, luxe: 115000 }
+      };
+
+      const rate = baseRates[type][standing];
+      const totalEstimate = surface * rate;
+
+      const breakdown = [
+        { lot: 'Carrelage & Revêtements', pct: 0.24, amount: Math.round(totalEstimate * 0.24) },
+        { lot: 'Menuiserie Bois & Aluminium', pct: 0.28, amount: Math.round(totalEstimate * 0.28) },
+        { lot: 'Placo, Enduit & Peinture', pct: 0.20, amount: Math.round(totalEstimate * 0.20) },
+        { lot: 'Électricité & Plomberie Sanitaire', pct: 0.20, amount: Math.round(totalEstimate * 0.20) },
+        { lot: 'Suivi Technique & Logistique', pct: 0.08, amount: Math.round(totalEstimate * 0.08) }
+      ];
+
+      state.lastAiEstimate = { type, surface, standing, totalEstimate, breakdown };
+
+      document.getElementById('ai-result-box').innerHTML = `
+        <div class="p-5 rounded-2xl bg-hozy-goldLight/60 border border-hozy-gold/40 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span class="text-[10px] font-bold uppercase text-hozy-bronze">Estimation IA HOZY CONSTRUCTOR (${surface} m² • Ratio ${formatFCFA(rate)}/m²)</span>
+              <div class="font-display font-extrabold text-xl text-hozy-charcoal mt-0.5">${formatFCFA(totalEstimate)}</div>
+            </div>
+            <button onclick="transferAiToQuote()" class="px-4 py-2.5 rounded-xl bg-hozy-bronze text-white text-xs font-bold hover:bg-hozy-amber transition-all self-start sm:self-auto">
+              Transférer vers un Devis Client →
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
+            ${breakdown.map(b => `
+              <div class="bg-white p-3 rounded-xl border border-hozy-border">
+                <span class="text-[10px] font-bold uppercase text-hozy-bronze block">${b.lot}</span>
+                <span class="font-display font-extrabold text-xs text-hozy-charcoal mt-1 block">${formatFCFA(b.amount)}</span>
+                <span class="text-[10px] text-gray-500">${Math.round(b.pct * 100)} % du budget</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    async function transferAiToQuote() {
+      if (!state.lastAiEstimate) return;
+      const est = state.lastAiEstimate;
+      const newRef = 'PF-0' + (state.projects.length + 1) + '-2026';
+
+      const newPrj = {
+        id: 'loc-prj-' + Date.now(),
+        ref: newRef,
+        client: 'PROSPECT IA (' + est.surface + ' m²)',
+        phone: '+225 07 00 00 00 00',
+        title: `PROSPECT IA (${est.surface} m²) — ${est.type.toUpperCase()} Standing ${est.standing}`,
+        location: 'Abidjan / Gagnoa',
+        budgetClient: est.totalEstimate,
+        costInternal: Math.round(est.totalEstimate * 0.76),
+        paidByClient: 0,
+        spentReal: 0,
+        progress: 0,
+        phases: [
+          { name: 'Phase 1 : Démarrage & Approvisionnement (40 %)', amount: Math.round(est.totalEstimate * 0.4), pacValidated: false },
+          { name: 'Phase 2 : Exécution Second Œuvre (40 %)', amount: Math.round(est.totalEstimate * 0.4), pacValidated: false },
+          { name: 'Phase 3 : Finitions & Réception (20 %)', amount: Math.round(est.totalEstimate * 0.2), pacValidated: false }
+        ],
+        items: est.breakdown.map(b => ({
+          lot: b.lot.split(' ')[0],
+          designation: `${b.lot} — Estimation IA (${est.surface} m²)`,
+          unit: 'Forfait',
+          qty: 1,
+          costUnit: Math.round(b.amount * 0.76),
+          priceUnit: b.amount,
+          priceBasis: 'CLIENT'
+        }))
+      };
+
+      if (sb && state.cloudConnected) {
+        try {
+          const { data: createdPrj } = await sb.from('projects').insert({
+            organization_id: ORG_ID,
+            ref_code: newRef,
+            project_type: est.type === 'construction' ? 'CONSTRUCTION_TIERS' : 'FINITION',
+            title: newPrj.title,
+            location: newPrj.location,
+            budget_client: newPrj.budgetClient,
+            cost_internal: newPrj.costInternal,
+            paid_by_client: 0,
+            spent_real: 0,
+            progress_percent: 0,
+            status: 'EN_COURS'
+          }).select().single();
+
+          if (createdPrj) {
+            newPrj.id = createdPrj.id;
+            await sb.from('quote_items').insert(
+              newPrj.items.map(it => ({
+                project_id: createdPrj.id,
+                lot_name: it.lot,
+                designation: it.designation,
+                unit: it.unit,
+                quantity: it.qty,
+                unit_cost_internal: it.costUnit,
+                unit_price_client: it.priceUnit
+              }))
+            );
+            await sb.from('project_phases').insert(
+              newPrj.phases.map((ph, idx) => ({
+                project_id: createdPrj.id,
+                phase_order: idx + 1,
+                phase_name: ph.name,
+                expected_amount: ph.amount,
+                pac_validated: false
+              }))
+            );
+          }
+        } catch (err) { /* Fallback local */ }
+      }
+
+      state.projects.push(newPrj);
+      state.selectedQuoteIdx = state.projects.length - 1;
+      persistLocalState();
+      refreshAllSelectors();
+      renderAllViews();
+      switchTab('devis');
+      showToast(`Pré-chiffrage IA converti en devis officiel ${newRef} !`);
+    }
+
+    // ==================== EXPORT DIRECT CAHIER DES CHARGES WORD (.DOC) ====================
+    function downloadWordSpecifications() {
+      const wordHtml = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:w="urn:schemas-microsoft-com:office:word"
+              xmlns="http://www.w3.org/TR/REC-html40">
+        <head>
+          <meta charset="utf-8">
+          <title>Cahier des Charges - HOZY CONSTRUCTOR ERP & CRM</title>
+          <style>
+            @page Section1 { size: 21.0cm 29.7cm; margin: 2.0cm 1.8cm 2.0cm 1.8cm; }
+            div.Section1 { page: Section1; }
+            body { font-family: 'Calibri', 'Segoe UI', Arial, sans-serif; font-size: 10.5pt; color: #232323; line-height: 1.35; }
+            .banner { background-color: #71421C; color: #FFFFFF; padding: 18px 22px; border-bottom: 4px solid #B1914E; }
+            .banner h1 { margin: 0 0 4px 0; font-size: 18pt; color: #FFFFFF; }
+            h2 { color: #71421C; font-size: 13pt; border-bottom: 2px solid #B1914E; padding-bottom: 4px; margin-top: 20px; text-transform: uppercase; }
+            table { width: 100%; border-collapse: collapse; margin: 10px 0 16px 0; font-size: 9.5pt; }
+            th { background-color: #71421C; color: #FFFFFF; text-align: left; padding: 8px 10px; border: 1px solid #71421C; }
+            td { padding: 7px 10px; border: 1px solid #DFD5BE; vertical-align: top; }
+          </style>
+        </head>
+        <body>
+          <div class="Section1">
+            <div class="banner">
+              <h1>HOZY CONSTRUCTOR SARL</h1>
+              <p><em>« Votre confort notre priorité »</em> — Dossier de Spécifications Fonctionnelles & Techniques (SRS v2.1)</p>
+            </div>
+            <h2>1. Gestion Double Base Tarifaire (Prix Fournisseur & Prix Client)</h2>
+            <p>Le module de chiffrage dispose de deux bases tarifaires synchronisées : la <strong>Base Prix Fournisseur</strong> (coût d'achat réel servant au calcul de la marge nette) et la <strong>Base Prix Client</strong> (tarif de vente standard). Lors de l'établissement d'un devis, l'utilisateur sélectionne pour chaque article la base tarifaire souhaitée.</p>
+          </div>
+        </body>
+        </html>
+      `;
+
+      const blob = new Blob(['\ufeff', wordHtml], { type: 'application/msword;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'HOZY_CONSTRUCTOR_Specifications_Detaillees.doc';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('Téléchargement du Cahier des Charges Word (.doc) lancé !');
+    }
+
+    // ==================== INITIALIZATION ====================
+    window.addEventListener('DOMContentLoaded', async () => {
+      await syncAllFromSupabase(false);
+      generateAiEstimate();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
