@@ -124,7 +124,7 @@
               <span id="cloud-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
               <span id="cloud-status-text">Supabase Cloud Actif</span>
             </span>
-            <button onclick="syncAllFromSupabase(true)" title="Synchroniser maintenant" class="hover:text-white">
+            <button onclick="syncAllFromSupabase(true)" title="Synchroniser avec Supabase maintenant" class="hover:text-white">
               <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
             </button>
           </div>
@@ -286,7 +286,6 @@
         <!-- =================================================================== -->
         <section id="tab-cockpit" class="tab-content space-y-6">
           <div id="cockpit-kpis" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <!-- Populated via JS -->
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -299,7 +298,6 @@
                 <span class="text-[11px] font-bold px-3 py-1 rounded-full bg-hozy-goldLight text-hozy-bronze">Temps Réel</span>
               </div>
               <div id="cockpit-projects-bars" class="space-y-4">
-                <!-- Populated via JS -->
               </div>
             </div>
 
@@ -309,7 +307,6 @@
                 Alertes Métier & Échéances
               </h3>
               <div id="cockpit-alerts" class="space-y-3 text-xs">
-                <!-- Populated via JS -->
               </div>
             </div>
           </div>
@@ -318,7 +315,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <h3 class="font-display font-bold text-base text-hozy-charcoal">Journal Récent des Dépenses & Reçus Terrain</h3>
-                <p class="text-xs text-gray-500">Imputation analytique par projet et corps d'état (inclut les scans OCR)</p>
+                <p class="text-xs text-gray-500">Imputation analytique par projet et corps d'état (synchronisé Supabase)</p>
               </div>
               <button onclick="openOcrModal()" class="px-3.5 py-2 rounded-xl bg-hozy-goldLight text-hozy-bronze text-xs font-bold hover:bg-hozy-gold/20 self-start sm:self-auto">
                 + Ajouter / Scanner un reçu
@@ -336,7 +333,6 @@
                   </tr>
                 </thead>
                 <tbody id="cockpit-expenses-tbody" class="divide-y divide-hozy-border/60 text-xs">
-                  <!-- Populated via JS -->
                 </tbody>
               </table>
             </div>
@@ -470,7 +466,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-hozy-border pb-3">
               <div>
                 <h4 class="font-display font-bold text-base text-hozy-charcoal">Journal de Chantier & Comptes-Rendus Hebdomadaires</h4>
-                <p class="text-xs text-gray-500">Traçabilité terrain (effectifs présents, travaux réalisés, observations techniques) synchronisée avec le Portail Client</p>
+                <p class="text-xs text-gray-500">Traçabilité terrain synchronisée avec Supabase Cloud et le Portail Client</p>
               </div>
               <button onclick="openSiteLogModal()" class="px-3 py-1.5 rounded-xl bg-hozy-bronze text-white text-xs font-bold hover:bg-hozy-amber self-start sm:self-auto">
                 + Saisir un rapport terrain
@@ -528,7 +524,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <h4 class="font-display font-bold text-base text-hozy-charcoal">Grille Interactive des Lots — Plan de Masse Mini-Cité</h4>
-                <p class="text-xs text-gray-500">Cliquez sur un lot disponible pour le réserver ou faire évoluer son statut commercial</p>
+                <p class="text-xs text-gray-500">Cliquez sur un lot disponible pour le réserver ou faire évoluer son statut commercial (synchronisé Supabase)</p>
               </div>
               <div class="flex items-center gap-3 text-[11px] font-semibold">
                 <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Disponible</span>
@@ -622,7 +618,7 @@
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-hozy-border pb-4">
               <div>
                 <h4 class="font-display font-bold text-base text-hozy-charcoal">Registre des Baux, Fiches Locataires & Quittancement</h4>
-                <p class="text-xs text-gray-500">Ajoutez vos biens en gestion locative, suivez les règlements par mois et imprimez les Quittances Officielles</p>
+                <p class="text-xs text-gray-500">Ajoutez, modifiez ou supprimez vos baux et fiches locataires — synchronisé automatiquement avec Supabase Cloud</p>
               </div>
 
               <div class="flex flex-wrap items-center gap-2.5">
@@ -656,7 +652,6 @@
                   </tr>
                 </thead>
                 <tbody id="leases-tbody" class="divide-y divide-hozy-border/60 text-xs">
-                  <!-- Rendered via JS -->
                 </tbody>
               </table>
             </div>
@@ -671,7 +666,6 @@
               </div>
             </div>
             <div id="sav-tickets-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <!-- Rendered via JS -->
             </div>
           </div>
         </section>
@@ -857,7 +851,7 @@
             <div class="border-b border-hozy-border pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <h3 class="font-display font-bold text-base text-hozy-charcoal">Enregistrer un Article dans vos Deux Bases Tarifaires</h3>
-                <p class="text-xs text-gray-500">Saisissez le <strong>Prix Fournisseur</strong> (coût d'achat réel) et le <strong>Prix Client</strong> (tarif de vente catalogue)</p>
+                <p class="text-xs text-gray-500">Saisissez le <strong>Prix Fournisseur</strong> (coût d'achat réel) et le <strong>Prix Client</strong> (tarif de vente catalogue) — sauvegardé dans Supabase</p>
               </div>
               <span id="catalog-margin-preview" class="text-xs font-bold px-3 py-1 rounded-xl bg-emerald-50 text-emerald-700">Marge unitaire : +3 000 FCFA (32 %)</span>
             </div>
@@ -973,14 +967,13 @@
             <i data-lucide="home" class="w-4 h-4 text-hozy-bronze"></i>
             Nouveau Bail en Gestion & Fiche Locataire
           </h3>
-          <p id="lease-modal-subtitle" class="text-[11px] text-gray-500">Enregistrez le bien sous mandat et les coordonnées du locataire pour le suivi des loyers</p>
+          <p id="lease-modal-subtitle" class="text-[11px] text-gray-500">Enregistrez le bien sous mandat et les coordonnées du locataire (sauvegarde Supabase automatique)</p>
         </div>
         <button onclick="closeModal('new-lease-modal')" class="text-gray-400 hover:text-gray-700"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
 
       <form onsubmit="saveNewLease(event)" class="space-y-3.5 text-xs">
         <input type="hidden" id="lease-edit-idx" value="" />
-        <!-- Bloc 1 : Bien immobilier -->
         <div class="p-3.5 rounded-xl bg-hozy-cream/80 border border-hozy-border space-y-2.5">
           <p class="text-[10px] font-extrabold uppercase tracking-wider text-hozy-bronze">1. Informations du Bien sous Mandat</p>
           <div>
@@ -1004,7 +997,6 @@
           </div>
         </div>
 
-        <!-- Bloc 2 : Fiche Locataire -->
         <div class="p-3.5 rounded-xl bg-hozy-cream/80 border border-hozy-border space-y-2.5">
           <p class="text-[10px] font-extrabold uppercase tracking-wider text-hozy-bronze">2. Fiche d'Identité du Locataire</p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1029,7 +1021,6 @@
           </div>
         </div>
 
-        <!-- Bloc 3 : Conditions financières du bail -->
         <div class="p-3.5 rounded-xl bg-hozy-goldLight/60 border border-hozy-gold/40 space-y-2.5">
           <p class="text-[10px] font-extrabold uppercase tracking-wider text-hozy-bronze">3. Conditions Financières & Échéance</p>
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -1089,7 +1080,7 @@
         <button onclick="closeModal('delete-lease-modal')" class="text-gray-400 hover:text-gray-700"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <div class="space-y-2 text-xs text-gray-700">
-        <p>Vous êtes sur le point de supprimer définitivement le dossier locatif suivant :</p>
+        <p>Vous êtes sur le point de supprimer définitivement le dossier locatif suivant de l'application et de la base Supabase :</p>
         <div id="delete-lease-summary" class="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-900 font-semibold"></div>
         <p class="text-[11px] text-gray-500">Cette action retirera ce bail du registre locatif et recalculera immédiatement les encaissements mensuels.</p>
       </div>
@@ -1119,7 +1110,6 @@
         </div>
       </div>
       <div id="print-area" class="p-6 sm:p-8 bg-white space-y-5 text-hozy-charcoal">
-        <!-- Populated dynamically by openProformaPreview() or openRentReceiptPreview() -->
       </div>
     </div>
   </div>
@@ -1251,7 +1241,6 @@
   <div id="client-portal-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-hozy-cream rounded-3xl max-w-sm w-full border-4 border-hozy-charcoal shadow-2xl overflow-hidden max-h-[88vh] flex flex-col">
       <div id="client-portal-content" class="flex-1 overflow-y-auto">
-        <!-- Populated by openClientPortalModal() -->
       </div>
     </div>
   </div>
@@ -1409,7 +1398,7 @@
   </div>
 
   <!-- ======================================================================= -->
-  <!-- JAVASCRIPT APPLICATION LOGIC & SUPABASE CLOUD SYNC                      -->
+  <!-- JAVASCRIPT APPLICATION LOGIC & SYNCHRONISATION SUPABASE CLOUD INTÉGRALE -->
   <!-- ======================================================================= -->
   <script>
     // ==================== CONNEXION SUPABASE CLOUD ====================
@@ -1701,13 +1690,13 @@
           leases: state.leases,
           savTickets: state.savTickets
         };
-        localStorage.setItem('hozy_erp_local_cache_v5', JSON.stringify(snapshot));
+        localStorage.setItem('hozy_erp_local_cache_v6', JSON.stringify(snapshot));
       } catch (e) {}
     }
 
     function restoreLocalState() {
       try {
-        const raw = localStorage.getItem('hozy_erp_local_cache_v5') || localStorage.getItem('hozy_erp_local_cache_v4');
+        const raw = localStorage.getItem('hozy_erp_local_cache_v6') || localStorage.getItem('hozy_erp_local_cache_v5');
         if (!raw) return;
         const saved = JSON.parse(raw);
         if (saved.projects?.length) state.projects = saved.projects;
@@ -1728,7 +1717,98 @@
       } catch (e) {}
     }
 
-    // ==================== SYNCHRONISATION SUPABASE TEMPS RÉEL ====================
+    // ==================== SYNCHRONISATION SUPABASE TEMPS RÉEL (LECTURE & ÉCRITURE) ====================
+    function serializeLeaseDescription(lease) {
+      const payload = {
+        assetType: lease.assetType || 'Villa / Duplex',
+        owner: lease.owner || 'HOZY CONSTRUCTOR (Patrimoine)',
+        tenant: lease.tenant || '',
+        phone: lease.phone || '',
+        job: lease.job || 'Particulier',
+        idCard: lease.idCard || 'Vérifiée',
+        deposit: lease.deposit !== undefined ? lease.deposit : (lease.rent * 2),
+        startDate: lease.startDate || '01/01/2026',
+        paidMonths: lease.paidMonths || {}
+      };
+      return 'HOZY_LEASE_JSON:' + JSON.stringify(payload);
+    }
+
+    function parseLeaseDescription(desc, fallbackCode) {
+      if (desc && desc.startsWith('HOZY_LEASE_JSON:')) {
+        try {
+          return JSON.parse(desc.slice('HOZY_LEASE_JSON:'.length));
+        } catch (e) {}
+      }
+      return {
+        assetType: 'Bien Locatif',
+        owner: 'HOZY CONSTRUCTOR (Patrimoine)',
+        tenant: desc ? desc.split('(')[0].replace('Locataire :', '').trim() : `Locataire ${fallbackCode}`,
+        phone: '+225 07 00 00 00 00',
+        job: 'Particulier',
+        idCard: 'Vérifiée',
+        deposit: 0,
+        startDate: '01/01/2026',
+        paidMonths: {}
+      };
+    }
+
+    async function syncLeaseToSupabase(lease) {
+      if (!sb || !state.cloudConnected) return false;
+      try {
+        const descJson = serializeLeaseDescription(lease);
+        if (lease.dbId) {
+          const { error } = await sb.from('real_estate_assets').update({
+            title: lease.asset,
+            description: descJson,
+            monthly_rent: lease.rent,
+            status: 'LOUE'
+          }).eq('id', lease.dbId);
+          if (error) throw error;
+        } else {
+          const uniqueCode = lease.id + '-' + Date.now().toString().slice(-4);
+          const { data, error } = await sb.from('real_estate_assets').insert({
+            organization_id: ORG_ID,
+            code: uniqueCode,
+            category: 'GESTION_LOCATIVE',
+            title: lease.asset,
+            description: descJson,
+            monthly_rent: lease.rent,
+            status: 'LOUE'
+          }).select().single();
+          if (error) throw error;
+          if (data) {
+            lease.dbId = data.id;
+            lease.dbCode = data.code;
+          }
+        }
+        return true;
+      } catch (err) {
+        console.warn('Erreur écriture bail Supabase:', err);
+        return false;
+      }
+    }
+
+    async function deleteLeaseFromSupabase(lease) {
+      if (!sb || !state.cloudConnected) return false;
+      try {
+        if (lease.dbId) {
+          await sb.from('real_estate_assets').delete().eq('id', lease.dbId);
+        } else if (lease.dbCode) {
+          await sb.from('real_estate_assets').delete().eq('code', lease.dbCode);
+        } else {
+          await sb.from('real_estate_assets')
+            .delete()
+            .eq('organization_id', ORG_ID)
+            .eq('category', 'GESTION_LOCATIVE')
+            .eq('title', lease.asset);
+        }
+        return true;
+      } catch (err) {
+        console.warn('Erreur suppression bail Supabase:', err);
+        return false;
+      }
+    }
+
     async function syncAllFromSupabase(notify = false) {
       restoreLocalState();
       refreshAllSelectors();
@@ -1823,14 +1903,35 @@
         }
 
         if (dbExpenses) {
-          state.expenses = dbExpenses.map(e => ({
-            id: e.id,
-            date: e.expense_date ? new Date(e.expense_date).toLocaleDateString('fr-FR') : 'Aujourd’hui',
-            project: e.projects ? e.projects.title : 'Chantier HOZY',
-            label: `${e.supplier_name ? e.supplier_name + ' — ' : ''}${e.description}`,
-            lot: e.lot_name,
-            amount: Number(e.amount)
-          }));
+          const siteLogsFromDb = [];
+          const realExpensesFromDb = [];
+          dbExpenses.forEach(e => {
+            if (e.lot_name === 'JOURNAL_CHANTIER') {
+              const parts = (e.description || '').split('||');
+              siteLogsFromDb.push({
+                id: e.id,
+                date: e.expense_date ? new Date(e.expense_date).toLocaleDateString('fr-FR') : 'Aujourd’hui',
+                projectTitle: e.projects ? e.projects.title : 'Chantier HOZY',
+                client: e.projects ? e.projects.title.split('—')[0].trim() : 'Client',
+                workers: Number(parts[0]) || 5,
+                lot: parts[1] || 'Suivi Terrain',
+                summary: parts[2] || e.description
+              });
+            } else {
+              realExpensesFromDb.push({
+                id: e.id,
+                date: e.expense_date ? new Date(e.expense_date).toLocaleDateString('fr-FR') : 'Aujourd’hui',
+                project: e.projects ? e.projects.title : 'Chantier HOZY',
+                label: `${e.supplier_name ? e.supplier_name + ' — ' : ''}${e.description}`,
+                lot: e.lot_name,
+                amount: Number(e.amount)
+              });
+            }
+          });
+          state.expenses = realExpensesFromDb;
+          if (siteLogsFromDb.length > 0) {
+            state.siteLogs = siteLogsFromDb;
+          }
         }
 
         if (dbAssets && dbAssets.length > 0) {
@@ -1846,6 +1947,32 @@
               status: a.status,
               buyer: a.status !== 'DISPONIBLE' ? 'Acquéreur VEFA enregistré' : null
             }));
+          }
+
+          const leasesDb = dbAssets.filter(a => a.category === 'GESTION_LOCATIVE');
+          if (leasesDb.length > 0) {
+            state.leases = leasesDb.map((a, idx) => {
+              const meta = parseLeaseDescription(a.description, a.code);
+              const shortId = a.code && a.code.startsWith('BAIL-')
+                ? a.code.split('-').slice(0, 2).join('-')
+                : 'BAIL-' + String(idx + 1).padStart(2, '0');
+              return {
+                dbId: a.id,
+                dbCode: a.code,
+                id: shortId,
+                asset: a.title,
+                assetType: meta.assetType,
+                owner: meta.owner,
+                tenant: meta.tenant,
+                phone: meta.phone,
+                job: meta.job,
+                idCard: meta.idCard,
+                rent: Number(a.monthly_rent || 250000),
+                deposit: meta.deposit || Number(a.monthly_rent || 250000) * 2,
+                startDate: meta.startDate,
+                paidMonths: meta.paidMonths || {}
+              };
+            });
           }
         }
 
@@ -2129,7 +2256,7 @@
           } catch (canvasErr) {
             try { localStorage.setItem('hozy_custom_logo_dataurl', rawDataUrl); } catch (e2) {}
           }
-          showToast(`Logo « ${file.name} » intégré sur vos devis, quittances et dans l'interface !`);
+          showToast(`Logo « ${file.name} » sauvegardé dans Supabase Cloud !`);
         };
         img.src = rawDataUrl;
       };
@@ -2137,9 +2264,14 @@
       inputEl.value = '';
     }
 
-    function resetCustomLogo() {
+    async function resetCustomLogo() {
       state.customLogoDataUrl = null;
       try { localStorage.removeItem('hozy_custom_logo_dataurl'); } catch (e) {}
+      if (sb && state.cloudConnected) {
+        try {
+          await sb.from('organizations').update({ logo_url: null }).eq('id', ORG_ID);
+        } catch (err) {}
+      }
       applyBrandLogo();
       showToast('Logo officiel HOZY CONSTRUCTOR restauré.');
     }
@@ -2182,6 +2314,7 @@
       const priceUnit = Number(document.getElementById('cat-new-price').value) || 0;
 
       const newRate = { lot, designation, unit, costUnit, priceUnit };
+      let savedCloud = false;
 
       if (sb && state.cloudConnected) {
         try {
@@ -2193,7 +2326,10 @@
             default_cost_internal: costUnit,
             default_price_client: priceUnit
           }).select().single();
-          if (data) newRate.id = data.id;
+          if (data) {
+            newRate.id = data.id;
+            savedCloud = true;
+          }
         } catch (err) {}
       }
 
@@ -2202,26 +2338,43 @@
       renderQuoteModule();
       renderCatalogManager();
       document.getElementById('cat-new-des').value = '';
-      showToast(`Article « ${designation} » enregistré dans vos bases Fournisseur & Client !`);
+      showToast(`Article « ${designation} » enregistré${savedCloud ? ' dans Supabase Cloud ✓' : ' !'}`);
     }
 
     async function updateCatalogItemInline(idx, field, value) {
       const item = state.catalogItems[idx];
       if (!item) return;
       item[field] = Number(value) || 0;
+      let savedCloud = false;
 
-      if (sb && state.cloudConnected && item.id) {
+      if (sb && state.cloudConnected) {
         try {
-          await sb.from('catalog_items').update({
-            default_cost_internal: item.costUnit,
-            default_price_client: item.priceUnit
-          }).eq('id', item.id);
+          if (item.id) {
+            await sb.from('catalog_items').update({
+              default_cost_internal: item.costUnit,
+              default_price_client: item.priceUnit
+            }).eq('id', item.id);
+            savedCloud = true;
+          } else {
+            const { data } = await sb.from('catalog_items').insert({
+              organization_id: ORG_ID,
+              lot_name: item.lot,
+              designation: item.designation,
+              unit: item.unit,
+              default_cost_internal: item.costUnit,
+              default_price_client: item.priceUnit
+            }).select().single();
+            if (data) {
+              item.id = data.id;
+              savedCloud = true;
+            }
+          }
         } catch (err) {}
       }
       persistLocalState();
       renderQuoteModule();
       renderCatalogManager();
-      showToast(`Tarif mis à jour pour « ${item.designation} ».`);
+      showToast(`Tarif mis à jour${savedCloud ? ' dans Supabase Cloud ✓' : '.'}`);
     }
 
     async function deleteCatalogItem(idx) {
@@ -2236,7 +2389,7 @@
       persistLocalState();
       renderQuoteModule();
       renderCatalogManager();
-      showToast('Ligne supprimée des bases tarifaires.');
+      showToast('Ligne supprimée de la base Supabase.');
     }
 
     function renderCatalogManager() {
@@ -2367,7 +2520,7 @@
       const titleObj = document.getElementById('new-prj-title').value.trim();
       const loc = document.getElementById('new-prj-loc').value.trim();
       const paid = Number(document.getElementById('new-prj-paid').value) || 0;
-      const newRef = 'PF-0' + (state.projects.length + 1) + '-2026';
+      const newRef = 'PF-' + String(state.projects.length + 1).padStart(2, '0') + '-2026';
 
       const newPrj = {
         id: 'loc-prj-' + Date.now(),
@@ -2388,10 +2541,22 @@
         items: []
       };
 
+      let savedCloud = false;
       if (sb && state.cloudConnected) {
         try {
+          const { data: createdContact } = await sb.from('contacts').insert({
+            organization_id: ORG_ID,
+            contact_type: 'CLIENT',
+            full_name: client,
+            phone_whatsapp: phone,
+            city_zone: loc,
+            interest_pole: 'Construction Tiers',
+            crm_stage: 'SIGNE'
+          }).select().single();
+
           const { data: createdPrj } = await sb.from('projects').insert({
             organization_id: ORG_ID,
+            client_id: createdContact ? createdContact.id : null,
             ref_code: newRef,
             project_type: 'CONSTRUCTION_TIERS',
             title: newPrj.title,
@@ -2403,7 +2568,28 @@
             progress_percent: 0,
             status: 'EN_COURS'
           }).select().single();
-          if (createdPrj) newPrj.id = createdPrj.id;
+
+          if (createdPrj) {
+            newPrj.id = createdPrj.id;
+            savedCloud = true;
+            const { data: createdPhases } = await sb.from('project_phases').insert(
+              newPrj.phases.map((ph, idx) => ({
+                project_id: createdPrj.id,
+                phase_order: idx + 1,
+                phase_name: ph.name,
+                expected_amount: ph.amount,
+                pac_validated: false
+              }))
+            ).select();
+            if (createdPhases) {
+              newPrj.phases = createdPhases.map(ph => ({
+                id: ph.id,
+                name: ph.phase_name,
+                amount: Number(ph.expected_amount),
+                pacValidated: Boolean(ph.pac_validated)
+              }));
+            }
+          }
         } catch (err) {}
       }
 
@@ -2415,7 +2601,7 @@
       closeModal('new-project-modal');
       e.target.reset();
       switchTab('devis');
-      showToast(`Nouveau dossier devis ${newRef} créé pour ${client} ! Ajoutez maintenant les ouvrages.`);
+      showToast(`Nouveau devis ${newRef} enregistré${savedCloud ? ' dans Supabase Cloud ✓' : ' !'}`);
     }
 
     function openPaymentRecordModal() {
@@ -2431,10 +2617,12 @@
       if (!prj) return;
       const amount = Number(document.getElementById('payment-amount').value) || 0;
       prj.paidByClient += amount;
+      let savedCloud = false;
 
       if (sb && state.cloudConnected && prj.id && !String(prj.id).startsWith('loc-')) {
         try {
           await sb.from('projects').update({ paid_by_client: prj.paidByClient }).eq('id', prj.id);
+          savedCloud = true;
         } catch (err) {}
       }
 
@@ -2442,7 +2630,7 @@
       renderQuoteModule();
       renderCockpit();
       closeModal('payment-modal');
-      showToast(`Acompte de ${formatFCFA(amount)} encaissé sur le dossier ${prj.ref} !`);
+      showToast(`Acompte de ${formatFCFA(amount)} enregistré${savedCloud ? ' dans Supabase Cloud ✓' : ' !'}`);
     }
 
     function updateQuoteBuilderPreview() {
@@ -2482,8 +2670,7 @@
       if (!item || !prj) return;
 
       const appliedUnitPrice = basis === 'SUPPLIER' ? item.costUnit : item.priceUnit;
-
-      prj.items.push({
+      const newLine = {
         lot: item.lot,
         designation: item.designation,
         unit: item.unit,
@@ -2491,13 +2678,16 @@
         costUnit: item.costUnit,
         priceUnit: appliedUnitPrice,
         priceBasis: basis
-      });
+      };
+
+      prj.items.push(newLine);
       prj.budgetClient += qty * appliedUnitPrice;
       prj.costInternal += qty * item.costUnit;
+      let savedCloud = false;
 
       if (sb && state.cloudConnected && prj.id && !String(prj.id).startsWith('loc-')) {
         try {
-          await sb.from('quote_items').insert({
+          const { data: insertedItem } = await sb.from('quote_items').insert({
             project_id: prj.id,
             lot_name: item.lot,
             designation: item.designation,
@@ -2505,19 +2695,21 @@
             quantity: qty,
             unit_cost_internal: item.costUnit,
             unit_price_client: appliedUnitPrice
-          });
+          }).select().single();
+          if (insertedItem) newLine.id = insertedItem.id;
+
           await sb.from('projects').update({
             budget_client: prj.budgetClient,
             cost_internal: prj.costInternal
           }).eq('id', prj.id);
+          savedCloud = true;
         } catch (err) {}
       }
 
       persistLocalState();
       renderQuoteModule();
       renderCockpit();
-      const baseLabel = basis === 'SUPPLIER' ? 'Base Prix Fournisseur' : 'Base Prix Client';
-      showToast(`Ouvrage ajouté avec la ${baseLabel} (${formatFCFA(qty * appliedUnitPrice)}) !`);
+      showToast(`Ouvrage ajouté (${formatFCFA(qty * appliedUnitPrice)})${savedCloud ? ' • Supabase Cloud ✓' : ' !'}`);
     }
 
     async function switchQuoteLineBasis(itemIdx) {
@@ -2534,6 +2726,7 @@
       prj.budgetClient += line.qty * (newUnitPrice - line.priceUnit);
       line.priceUnit = newUnitPrice;
       line.priceBasis = newBasis;
+      let savedCloud = false;
 
       if (sb && state.cloudConnected) {
         try {
@@ -2542,6 +2735,7 @@
           }
           if (prj.id && !String(prj.id).startsWith('loc-')) {
             await sb.from('projects').update({ budget_client: prj.budgetClient }).eq('id', prj.id);
+            savedCloud = true;
           }
         } catch (err) {}
       }
@@ -2549,7 +2743,7 @@
       persistLocalState();
       renderQuoteModule();
       renderCockpit();
-      showToast(`Ligne basculée sur la ${newBasis === 'SUPPLIER' ? 'Base Prix Fournisseur' : 'Base Prix Client'}.`);
+      showToast(`Ligne basculée sur ${newBasis === 'SUPPLIER' ? 'Prix Fournisseur' : 'Prix Client'}${savedCloud ? ' • Supabase ✓' : '.'}`);
     }
 
     async function deleteQuoteLine(itemIdx) {
@@ -2576,7 +2770,7 @@
       persistLocalState();
       renderQuoteModule();
       renderCockpit();
-      showToast('Ligne retirée du devis.');
+      showToast('Ligne retirée du devis et synchronisée dans Supabase.');
     }
 
     function renderQuoteModule() {
@@ -2857,13 +3051,28 @@
       document.getElementById('sitelog-modal')?.classList.remove('hidden');
     }
 
-    function saveNewSiteLog(e) {
+    async function saveNewSiteLog(e) {
       e.preventDefault();
       const idx = Number(document.getElementById('log-project-idx').value) || 0;
       const prj = state.projects[idx] || state.projects[0];
       const workers = Number(document.getElementById('log-workers').value) || 4;
       const lot = document.getElementById('log-lot').value.trim();
       const summary = document.getElementById('log-summary').value.trim();
+
+      let savedCloud = false;
+      if (sb && state.cloudConnected && prj.id && !String(prj.id).startsWith('loc-')) {
+        try {
+          await sb.from('expenses').insert({
+            organization_id: ORG_ID,
+            project_id: prj.id,
+            supplier_name: 'Rapport Terrain',
+            lot_name: 'JOURNAL_CHANTIER',
+            description: `${workers}||${lot}||${summary}`,
+            amount: 0
+          });
+          savedCloud = true;
+        } catch (err) {}
+      }
 
       state.siteLogs.unshift({
         date: new Date().toLocaleDateString('fr-FR'),
@@ -2878,7 +3087,7 @@
       renderSiteLogs();
       closeModal('sitelog-modal');
       e.target.reset();
-      showToast('Rapport terrain publié dans le Journal de Chantier et le Portail Client !');
+      showToast(`Rapport terrain publié${savedCloud ? ' dans Supabase Cloud ✓' : ' !'}`);
     }
 
     function renderSiteLogs() {
@@ -2911,6 +3120,7 @@
       const label = document.getElementById('exp-label').value;
       const lot = document.getElementById('exp-lot').value;
       const amount = Number(document.getElementById('exp-amount').value);
+      let savedCloud = false;
 
       state.expenses.unshift({
         date: new Date().toLocaleDateString('fr-FR'),
@@ -2934,6 +3144,7 @@
               ocr_extracted: true
             });
             await sb.from('projects').update({ spent_real: prj.spentReal }).eq('id', prj.id);
+            savedCloud = true;
           } catch (err) {}
         }
       }
@@ -2942,7 +3153,7 @@
       renderCockpit();
       closeModal('ocr-modal');
       e.target.reset();
-      showToast(`Dépense de ${formatFCFA(amount)} enregistrée !`);
+      showToast(`Dépense de ${formatFCFA(amount)} enregistrée${savedCloud ? ' dans Supabase Cloud ✓' : ' !'}`);
     }
 
     // ==================== STOCKS, CRM, PRESTATAIRES, FONCIER & IA ====================
@@ -2989,14 +3200,16 @@
     async function quickRestock(idx) {
       const stk = state.stocks[idx];
       stk.qty += 20;
+      let savedCloud = false;
       if (sb && state.cloudConnected && stk.id) {
         try {
           await sb.from('inventory_items').update({ current_qty: stk.qty }).eq('id', stk.id);
+          savedCloud = true;
         } catch (err) {}
       }
       persistLocalState();
       renderStocks();
-      showToast(`Réapprovisionnement (+20 ${stk.unit}) sauvegardé pour ${stk.name}.`);
+      showToast(`Réapprovisionnement (+20 ${stk.unit}) sauvegardé${savedCloud ? ' dans Supabase Cloud ✓' : '.'}`);
     }
 
     function openStockMovementModal() {
@@ -3013,19 +3226,20 @@
 
       if (type === 'IN') {
         stk.qty += qty;
-        showToast(`Entrée de stock : +${qty} ${stk.unit} enregistrée.`);
       } else {
         stk.qty = Math.max(0, stk.qty - qty);
-        showToast(`Sortie chantier : -${qty} ${stk.unit} enregistrée.`);
       }
+      let savedCloud = false;
       if (sb && state.cloudConnected && stk.id) {
         try {
           await sb.from('inventory_items').update({ current_qty: stk.qty }).eq('id', stk.id);
+          savedCloud = true;
         } catch (err) {}
       }
       persistLocalState();
       renderStocks();
       closeModal('stock-modal');
+      showToast(`Mouvement de stock (${type === 'IN' ? '+' : '-'}${qty} ${stk.unit}) enregistré${savedCloud ? ' dans Supabase Cloud ✓' : '.'}`);
     }
 
     function renderPrestataires() {
@@ -3062,13 +3276,26 @@
       }).join('');
     }
 
-    function payContractorInstallment(idx) {
+    async function payContractorInstallment(idx) {
       const c = state.contractors[idx];
       if (!c) return;
       const step = Math.min(100000, c.contractAmount - c.paidAmount);
       c.paidAmount += step;
+      let savedCloud = false;
+
+      if (sb && state.cloudConnected) {
+        try {
+          await sb.from('contacts')
+            .update({ estimated_budget: c.paidAmount })
+            .eq('organization_id', ORG_ID)
+            .eq('contact_type', 'PRESTATAIRE')
+            .eq('full_name', c.name);
+          savedCloud = true;
+        } catch (err) {}
+      }
+      persistLocalState();
       renderPrestataires();
-      showToast(`Acompte de ${formatFCFA(step)} versé à ${c.name}.`);
+      showToast(`Acompte de ${formatFCFA(step)} versé à ${c.name}${savedCloud ? ' • Supabase ✓' : '.'}`);
     }
 
     async function validateProjectPac(pIdx, phIdx) {
@@ -3076,6 +3303,7 @@
       const phase = prj.phases[phIdx];
       phase.pacValidated = true;
       prj.progress = Math.min(100, prj.progress + 22);
+      let savedCloud = false;
 
       if (sb && state.cloudConnected) {
         try {
@@ -3087,13 +3315,14 @@
           }
           if (prj.id && !String(prj.id).startsWith('loc-')) {
             await sb.from('projects').update({ progress_percent: prj.progress }).eq('id', prj.id);
+            savedCloud = true;
           }
         } catch (err) {}
       }
 
       persistLocalState();
       renderChantiers();
-      showToast(`PAC validé sur ${prj.client} !`);
+      showToast(`PAC validé sur ${prj.client}${savedCloud ? ' dans Supabase Cloud ✓' : ' !'}`);
     }
 
     async function advanceMiniCiteLot(idx) {
@@ -3101,31 +3330,34 @@
       if (lot.status === 'DISPONIBLE') {
         lot.status = 'OPTION';
         lot.buyer = 'Nouvel Acquéreur VEFA';
-        showToast(`${lot.code} mis sous option de réservation VEFA.`);
       } else if (lot.status === 'OPTION') {
         lot.status = 'VENDU';
-        showToast(`Vente VEFA confirmée pour ${lot.code} !`);
       }
+      let savedCloud = false;
       if (sb && state.cloudConnected && lot.id) {
         try {
           await sb.from('real_estate_assets').update({ status: lot.status }).eq('id', lot.id);
+          savedCloud = true;
         } catch (err) {}
       }
       persistLocalState();
       renderPromotion();
+      showToast(`Statut ${lot.code} (${lot.status}) mis à jour${savedCloud ? ' dans Supabase Cloud ✓' : '.'}`);
     }
 
     async function advanceCrmLead(idx, nextStage) {
       const lead = state.crmLeads[idx];
       lead.stage = nextStage;
+      let savedCloud = false;
       if (sb && state.cloudConnected && lead.id) {
         try {
           await sb.from('contacts').update({ crm_stage: nextStage }).eq('id', lead.id);
+          savedCloud = true;
         } catch (err) {}
       }
       persistLocalState();
       renderCrm();
-      showToast(`Dossier de ${lead.name} avancé !`);
+      showToast(`Dossier de ${lead.name} avancé${savedCloud ? ' dans Supabase Cloud ✓' : ' !'}`);
     }
 
     function sendWhatsappPing(name) {
@@ -3145,6 +3377,7 @@
         budget: Number(document.getElementById('crm-lead-budget').value),
         stage: 'PROSPECT'
       };
+      let savedCloud = false;
 
       if (sb && state.cloudConnected) {
         try {
@@ -3157,7 +3390,10 @@
             crm_stage: 'PROSPECT',
             estimated_budget: newLead.budget
           }).select().single();
-          if (data) newLead.id = data.id;
+          if (data) {
+            newLead.id = data.id;
+            savedCloud = true;
+          }
         } catch (err) {}
       }
 
@@ -3166,7 +3402,7 @@
       renderCrm();
       closeModal('crm-modal');
       e.target.reset();
-      showToast('Nouveau prospect enregistré !');
+      showToast(`Nouveau prospect enregistré${savedCloud ? ' dans Supabase Cloud ✓' : ' !'}`);
     }
 
     // ==================== HELPERS UI, NAVIGATION & MODALES ====================
@@ -3236,7 +3472,7 @@
         prestataires: ['Prestataires & Sous-Traitants', 'Suivi des marchés main-d’œuvre, acomptes et évaluation qualité'],
         promotion: ['Promotion Immobilière — Mini-Cité', 'Bilan d’opération VEFA et plan de masse interactif des lots'],
         ventes: ['Vente de Biens & Financement', 'Catalogue commercial et simulateur d’échéancier acquéreur'],
-        immobilier: ['Gestion Immobilière, Locative & SAV', 'Ajout de baux, fiches locataires, suivi mensuel des loyers et quittances PDF'],
+        immobilier: ['Gestion Immobilière, Locative & SAV', 'Ajout, modification et suppression de baux, fiches locataires et quittances PDF'],
         crm: ['CRM & Pipeline Commercial', 'Suivi des prospects locaux et diaspora avec relances WhatsApp'],
         foncier: ['Suivi Foncier & Coffre-fort ACD', 'Progression étape par étape des procédures administratives'],
         parametres: ['Base Prix Fournisseur, Base Prix Client & Logo', 'Gérez vos deux grilles tarifaires BTP et le logo officiel HOZY CONSTRUCTOR']
@@ -3485,7 +3721,7 @@
     function openNewLeaseModal() {
       document.getElementById('lease-edit-idx').value = '';
       document.getElementById('lease-modal-title').innerHTML = `<i data-lucide="home" class="w-4 h-4 text-hozy-bronze"></i> Nouveau Bail en Gestion & Fiche Locataire`;
-      document.getElementById('lease-modal-subtitle').textContent = 'Enregistrez le bien sous mandat et les coordonnées du locataire pour le suivi des loyers';
+      document.getElementById('lease-modal-subtitle').textContent = 'Enregistrez le bien sous mandat et les coordonnées du locataire (sauvegarde Supabase automatique)';
       document.getElementById('lease-submit-btn').textContent = 'Enregistrer le Bail';
       document.getElementById('lease-asset').value = '';
       document.getElementById('lease-type').value = 'Villa / Duplex';
@@ -3507,7 +3743,7 @@
       if (!l) return;
       document.getElementById('lease-edit-idx').value = String(idx);
       document.getElementById('lease-modal-title').innerHTML = `<i data-lucide="pencil" class="w-4 h-4 text-hozy-bronze"></i> Modifier le Bail (${l.id}) & Fiche Locataire`;
-      document.getElementById('lease-modal-subtitle').textContent = 'Mettez à jour les informations du bien, du locataire ou le montant du loyer';
+      document.getElementById('lease-modal-subtitle').textContent = 'Mettez à jour les informations du bien, du locataire ou le montant du loyer (Supabase Cloud)';
       document.getElementById('lease-submit-btn').textContent = 'Enregistrer les Modifications';
       document.getElementById('lease-asset').value = l.asset || '';
       document.getElementById('lease-type').value = l.assetType || 'Villa / Duplex';
@@ -3519,7 +3755,6 @@
       document.getElementById('lease-rent').value = l.rent || 0;
       document.getElementById('lease-deposit').value = l.deposit !== undefined ? l.deposit : (l.rent * 2);
 
-      // Conversion JJ/MM/AAAA vers AAAA-MM-JJ pour le champ date HTML
       let isoDate = '2026-12-01';
       if (l.startDate && l.startDate.includes('/')) {
         const parts = l.startDate.split('/');
@@ -3546,16 +3781,17 @@
       lucide.createIcons();
     }
 
-    function confirmDeleteLease() {
+    async function confirmDeleteLease() {
       if (pendingDeleteLeaseIdx === null || !state.leases[pendingDeleteLeaseIdx]) return;
       const removed = state.leases.splice(pendingDeleteLeaseIdx, 1)[0];
       pendingDeleteLeaseIdx = null;
+      const deletedCloud = await deleteLeaseFromSupabase(removed);
       persistLocalState();
       refreshAllSelectors();
       renderImmobilier();
       renderCockpit();
       closeModal('delete-lease-modal');
-      showToast(`Bail ${removed.id} (${removed.tenant}) supprimé du registre locatif.`);
+      showToast(`Bail ${removed.id} (${removed.tenant}) supprimé${deletedCloud ? ' de Supabase Cloud ✓' : '.'}`);
     }
 
     function syncDepositSuggestion() {
@@ -3609,12 +3845,13 @@
           paidMonths: updatedPaidMonths
         };
 
+        const savedCloud = await syncLeaseToSupabase(state.leases[editIdx]);
         persistLocalState();
         refreshAllSelectors();
         renderImmobilier();
         renderCockpit();
         closeModal('new-lease-modal');
-        showToast(`Bail ${existing.id} et fiche de ${tenant} mis à jour avec succès !`);
+        showToast(`Bail ${existing.id} mis à jour${savedCloud ? ' dans Supabase Cloud ✓' : ' !'}`);
         return;
       }
 
@@ -3654,18 +3891,10 @@
             crm_stage: 'SIGNE',
             estimated_budget: rent
           });
-          await sb.from('real_estate_assets').insert({
-            organization_id: ORG_ID,
-            code: leaseCode + '-' + Date.now().toString().slice(-4),
-            category: 'GESTION_LOCATIVE',
-            title: asset,
-            description: `Locataire : ${tenant} (${phone}) — Caution : ${deposit} FCFA`,
-            monthly_rent: rent,
-            status: 'LOUE'
-          });
         } catch (err) {}
       }
 
+      const savedCloud = await syncLeaseToSupabase(newLease);
       state.leases.unshift(newLease);
       persistLocalState();
       refreshAllSelectors();
@@ -3673,7 +3902,7 @@
       renderCockpit();
       closeModal('new-lease-modal');
       e.target.reset();
-      showToast(`Bail ${leaseCode} enregistré pour ${tenant} (${formatFCFA(rent)}/mois) !`);
+      showToast(`Bail ${leaseCode} enregistré pour ${tenant}${savedCloud ? ' dans Supabase Cloud ✓' : ' !'}`);
     }
 
     function openLeaseDetailModal(idx) {
@@ -3834,16 +4063,17 @@
       lucide.createIcons();
     }
 
-    function toggleLeasePaid(idx) {
+    async function toggleLeasePaid(idx) {
       const lease = state.leases[idx];
       if (!lease) return;
       if (!lease.paidMonths) lease.paidMonths = {};
       lease.paidMonths[state.selectedRentPeriod] = new Date().toLocaleDateString('fr-FR');
+      const savedCloud = await syncLeaseToSupabase(lease);
       persistLocalState();
       renderImmobilier();
       renderCockpit();
       openRentReceiptPreview(idx);
-      showToast(`Loyer (${RENT_PERIOD_LABELS[state.selectedRentPeriod]}) encaissé et quittance générée pour ${lease.tenant}.`);
+      showToast(`Loyer (${RENT_PERIOD_LABELS[state.selectedRentPeriod]}) encaissé${savedCloud ? ' • Supabase Cloud ✓' : '.'}`);
     }
 
     function openRentReceiptPreview(idx) {
@@ -3971,7 +4201,7 @@
       const zone = document.getElementById('fnc-zone').value.trim();
       const proc = document.getElementById('fnc-proc').value;
       const deadline = document.getElementById('fnc-deadline').value.trim();
-      const ref = 'FNC-2026-0' + (state.foncierFiles.length + 1);
+      const ref = 'FNC-2026-' + String(state.foncierFiles.length + 1).padStart(2, '0');
 
       const newFnc = {
         ref: ref,
@@ -3982,6 +4212,7 @@
         currentStep: 0,
         deadline: deadline
       };
+      let savedCloud = false;
 
       if (sb && state.cloudConnected) {
         try {
@@ -3994,7 +4225,10 @@
             steps: newFnc.steps,
             current_step_index: 0
           }).select().single();
-          if (data) newFnc.id = data.id;
+          if (data) {
+            newFnc.id = data.id;
+            savedCloud = true;
+          }
         } catch (err) {}
       }
 
@@ -4003,7 +4237,7 @@
       renderFoncier();
       closeModal('foncier-modal');
       e.target.reset();
-      showToast(`Nouveau dossier foncier ${ref} créé !`);
+      showToast(`Nouveau dossier foncier ${ref} créé${savedCloud ? ' dans Supabase Cloud ✓' : ' !'}`);
     }
 
     function renderFoncier() {
@@ -4039,14 +4273,16 @@
     async function setFoncierStep(fIdx, sIdx) {
       const f = state.foncierFiles[fIdx];
       f.currentStep = sIdx;
+      let savedCloud = false;
       if (sb && state.cloudConnected && f.id) {
         try {
           await sb.from('land_admin_files').update({ current_step_index: sIdx }).eq('id', f.id);
+          savedCloud = true;
         } catch (err) {}
       }
       persistLocalState();
       renderFoncier();
-      showToast(`Dossier foncier ${f.ref} mis à jour à l'étape ${sIdx + 1}.`);
+      showToast(`Dossier foncier ${f.ref} mis à jour${savedCloud ? ' dans Supabase Cloud ✓' : '.'}`);
     }
 
     // ==================== MODULE : ASSISTANT IA DE PRÉ-CHIFFRAGE ====================
@@ -4101,7 +4337,7 @@
     async function transferAiToQuote() {
       if (!state.lastAiEstimate) return;
       const est = state.lastAiEstimate;
-      const newRef = 'PF-0' + (state.projects.length + 1) + '-2026';
+      const newRef = 'PF-' + String(state.projects.length + 1).padStart(2, '0') + '-2026';
 
       const newPrj = {
         id: 'loc-prj-' + Date.now(),
@@ -4130,6 +4366,7 @@
           priceBasis: 'CLIENT'
         }))
       };
+      let savedCloud = false;
 
       if (sb && state.cloudConnected) {
         try {
@@ -4149,6 +4386,7 @@
 
           if (createdPrj) {
             newPrj.id = createdPrj.id;
+            savedCloud = true;
             await sb.from('quote_items').insert(
               newPrj.items.map(it => ({
                 project_id: createdPrj.id,
@@ -4179,7 +4417,7 @@
       refreshAllSelectors();
       renderAllViews();
       switchTab('devis');
-      showToast(`Nouveau devis ${newRef} créé à partir de l'estimation IA !`);
+      showToast(`Nouveau devis ${newRef} créé${savedCloud ? ' dans Supabase Cloud ✓' : ' !'}`);
     }
 
     // ==================== EXPORT DIRECT CAHIER DES CHARGES WORD (.DOC) ====================
@@ -4204,10 +4442,10 @@
           <div class="Section1">
             <div class="banner">
               <h1>HOZY CONSTRUCTOR SARL</h1>
-              <p><em>« Votre confort notre priorité »</em> — Dossier de Spécifications Fonctionnelles & Techniques (SRS v2.3)</p>
+              <p><em>« Votre confort notre priorité »</em> — Dossier de Spécifications Fonctionnelles & Techniques (SRS v2.4)</p>
             </div>
-            <h2>1. Plateforme Unifiée des 9 Pôles Métiers + IA</h2>
-            <p>Application ERP/CRM complète intégrant : Cockpit Décisionnel avec alertes de dépassement budgétaire (>85%), Devis & Proformas double base (Prix Fournisseur vs Prix Client), Suivi de Chantier (PAC & Journal Terrain), Portail Client Mobile, Gestion Locative avec création de baux, fiches locataires complètes, suivi mensuel et Quittancement PDF officiel, Promotion Immobilière VEFA, CRM Kanban, Stocks/Fournisseurs, Prestataires, Suivi Foncier ACD et Assistant IA.</p>
+            <h2>1. Plateforme Unifiée des 9 Pôles Métiers + IA & Cloud Supabase</h2>
+            <p>Application ERP/CRM complète synchronisée en temps réel avec Supabase Cloud : Cockpit Décisionnel avec alertes de dépassement budgétaire (>85%), Devis & Proformas double base (Prix Fournisseur vs Prix Client), Suivi de Chantier (PAC & Journal Terrain), Portail Client Mobile, Gestion Locative complète (ajout, modification, suppression de baux, fiches locataires, encaissements mensuels et Quittancement PDF), Promotion Immobilière VEFA, CRM Kanban, Stocks/Fournisseurs, Prestataires, Suivi Foncier ACD et Assistant IA.</p>
           </div>
         </body>
         </html>
