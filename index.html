@@ -10,6 +10,8 @@
   <script src="https://unpkg.com/lucide@latest"></script>
   <!-- Supabase JS Client v2 via CDN -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- html2pdf.js pour téléchargement PDF direct en un clic -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <!-- Google Fonts : Inter & Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -369,8 +371,14 @@
               <button onclick="openPaymentRecordModal()" class="px-3.5 py-2.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold hover:bg-emerald-100 flex items-center gap-1.5">
                 <i data-lucide="banknote" class="w-4 h-4"></i> Encaisser Acompte
               </button>
-              <button onclick="openProformaPreview()" class="px-4 py-2.5 rounded-xl gold-gradient text-white text-xs font-bold shadow-sm hover:opacity-95 flex items-center gap-2">
-                <i data-lucide="printer" class="w-4 h-4"></i> Éditer PDF / Proforma
+              <button onclick="sendProjectWhatsAppDirect(state.selectedQuoteIdx)" class="px-3.5 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#1EBE5D] text-white text-xs font-bold shadow-sm flex items-center gap-1.5">
+                <i data-lucide="message-circle" class="w-4 h-4"></i> WhatsApp Client
+              </button>
+              <button onclick="openProformaPreview(true)" class="px-3.5 py-2.5 rounded-xl bg-hozy-charcoal hover:bg-black text-white text-xs font-bold shadow-sm flex items-center gap-1.5">
+                <i data-lucide="download" class="w-4 h-4 text-hozy-gold"></i> Télécharger PDF
+              </button>
+              <button onclick="openProformaPreview(false)" class="px-4 py-2.5 rounded-xl gold-gradient text-white text-xs font-bold shadow-sm hover:opacity-95 flex items-center gap-2">
+                <i data-lucide="printer" class="w-4 h-4"></i> Aperçu Proforma
               </button>
             </div>
           </div>
@@ -1119,15 +1127,31 @@
   <!-- ======================================================================= -->
   <div id="proforma-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-4xl w-full border border-hozy-border shadow-2xl overflow-hidden my-6">
-      <div class="no-print bg-hozy-charcoal text-white px-6 py-4 flex items-center justify-between gap-3">
-        <h3 id="proforma-modal-header-title" class="font-display font-bold text-sm sm:text-base flex items-center gap-2">
-          <i data-lucide="file-text" class="w-4 h-4 text-hozy-gold"></i> Aperçu Document Officiel HOZY CONSTRUCTOR
-        </h3>
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl gold-gradient text-white text-xs font-bold flex items-center gap-1.5 shadow-sm hover:opacity-95">
-            <i data-lucide="printer" class="w-4 h-4"></i> Imprimer / Enregistrer PDF
+      <div class="no-print bg-hozy-charcoal text-white px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button type="button" onclick="closeModal('proforma-modal')" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold flex items-center gap-1.5 transition-all shrink-0" title="Revenir à l'écran précédent">
+            <i data-lucide="arrow-left" class="w-4 h-4 text-hozy-gold"></i>
+            <span>Retour</span>
           </button>
-          <button type="button" onclick="closeModal('proforma-modal')" class="p-1.5 rounded-lg text-gray-400 hover:text-white">
+          <h3 id="proforma-modal-header-title" class="font-display font-bold text-sm sm:text-base flex items-center gap-2 truncate">
+            <i data-lucide="file-text" class="w-4 h-4 text-hozy-gold shrink-0"></i>
+            <span class="truncate">Aperçu Document Officiel HOZY CONSTRUCTOR</span>
+          </h3>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <a id="proforma-whatsapp-link" href="https://wa.me/" target="_blank" rel="noopener noreferrer" onclick="return prepareWhatsAppLinkClick(event)" class="px-3.5 py-2 rounded-xl bg-[#25D366] hover:bg-[#1EBE5D] text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition-all cursor-pointer">
+            <i data-lucide="message-circle" class="w-4 h-4"></i>
+            <span>Envoyer WhatsApp</span>
+          </a>
+          <button type="button" onclick="downloadCurrentDocumentAsPdf()" class="px-4 py-2 rounded-xl gold-gradient text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm hover:opacity-95">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>Télécharger PDF</span>
+          </button>
+          <button type="button" onclick="window.print()" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold flex items-center gap-1.5">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Imprimer</span>
+          </button>
+          <button type="button" onclick="closeModal('proforma-modal')" class="p-1.5 rounded-lg text-gray-400 hover:text-white" title="Fermer">
             <i data-lucide="x" class="w-5 h-5"></i>
           </button>
         </div>
@@ -1381,7 +1405,7 @@
   </div>
 
   <!-- ======================================================================= -->
-  <!-- MODALE 9 : NOUVEAU DOSSIER FONCIER / ACD                                -->
+    // ==================== MODALE 9 : NOUVEAU DOSSIER FONCIER / ACD                                -->
   <!-- ======================================================================= -->
   <div id="foncier-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 border border-hozy-border shadow-2xl space-y-4">
@@ -1436,6 +1460,161 @@
       }
     } catch (err) {
       console.warn('Initialisation Supabase en mode secours:', err);
+    }
+
+    // ==================== UTILITAIRES GLOBAUX & NOTIFICATIONS ====================
+    function formatFCFA(amount) {
+      const num = Math.round(Number(amount) || 0);
+      return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' FCFA';
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const toast = document.createElement('div');
+      toast.className = 'pointer-events-auto bg-hozy-charcoal text-white border border-hozy-gold/60 px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2.5 transition-all duration-300';
+      toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-hozy-gold shrink-0"></span><span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function formatPhoneForWhatsApp(rawPhone) {
+      if (!rawPhone) return '';
+      let digits = String(rawPhone).replace(/[^\d+]/g, '');
+      if (digits.startsWith('+')) {
+        digits = digits.slice(1);
+      } else if (digits.startsWith('00')) {
+        digits = digits.slice(2);
+      } else if (digits.length === 10 && digits.startsWith('0')) {
+        digits = '225' + digits;
+      }
+      return digits.replace(/\D/g, '');
+    }
+
+    function buildLeaseWhatsAppUrl(idx) {
+      const l = state.leases[idx];
+      if (!l) return 'https://wa.me/';
+      const period = state.selectedRentPeriod;
+      const periodLabel = RENT_PERIOD_LABELS[period] || period;
+      const paidDate = l.paidMonths && l.paidMonths[period];
+      const phone = formatPhoneForWhatsApp(l.phone);
+
+      const message = paidDate
+        ? `Bonjour ${l.tenant},\n\nHOZY CONSTRUCTOR (« Votre confort notre priorité ») vous confirme l'encaissement de votre loyer de *${formatFCFA(l.rent)}* pour la période de *${periodLabel}* (Bien : ${l.asset}) réglé le ${paidDate}.\n\nVotre quittance officielle signée par la Direction est disponible.\nCordialement,\nLa Direction — HOZY CONSTRUCTOR SARL`
+        : `Bonjour ${l.tenant},\n\nHOZY CONSTRUCTOR (« Votre confort notre priorité ») vous adresse un rappel amiable concernant le règlement de votre loyer de *${formatFCFA(l.rent)}* pour la période de *${periodLabel}* (Bien : ${l.asset}).\n\nMerci de nous confirmer votre règlement.\nCordialement,\nLa Direction — HOZY CONSTRUCTOR SARL`;
+
+      const encoded = encodeURIComponent(message);
+      return phone ? `https://wa.me/${phone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
+    }
+
+    function buildProjectWhatsAppUrl(idx) {
+      const prj = state.projects[idx];
+      if (!prj) return 'https://wa.me/';
+      const phone = formatPhoneForWhatsApp(prj.phone);
+      const balance = Math.max(0, prj.budgetClient - prj.paidByClient);
+      const message = `Bonjour ${prj.client},\n\nVoici le récapitulatif de votre dossier *${prj.ref}* (${prj.title}) avec *HOZY CONSTRUCTOR* :\n• Montant global : *${formatFCFA(prj.budgetClient)}*\n• Acomptes réglés : *${formatFCFA(prj.paidByClient)}*\n• Solde restant : *${formatFCFA(balance)}*\n\nNous restons à votre écoute.\n« Votre confort notre priorité »\nM. TEA OBOU LIONEL PATRICK — Gérant`;
+      const encoded = encodeURIComponent(message);
+      return phone ? `https://wa.me/${phone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
+    }
+
+    function sendProjectWhatsAppDirect(idx) {
+      const url = buildProjectWhatsAppUrl(idx);
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    function updateWhatsAppAnchorHref() {
+      const anchor = document.getElementById('proforma-whatsapp-link');
+      if (!anchor || !state.currentPreviewDoc) return;
+      if (state.currentPreviewDoc.type === 'PROFORMA') {
+        anchor.href = buildProjectWhatsAppUrl(state.currentPreviewDoc.index);
+      } else if (state.currentPreviewDoc.type === 'QUITTANCE') {
+        anchor.href = buildLeaseWhatsAppUrl(state.currentPreviewDoc.index);
+      }
+    }
+
+    function prepareWhatsAppLinkClick(e) {
+      updateWhatsAppAnchorHref();
+      return true;
+    }
+
+    function downloadCurrentDocumentAsPdf() {
+      const element = document.getElementById('print-area');
+      if (!element) return;
+      let filename = 'Document_HOZY_CONSTRUCTOR.pdf';
+      if (state.currentPreviewDoc) {
+        if (state.currentPreviewDoc.type === 'PROFORMA') {
+          const prj = state.projects[state.currentPreviewDoc.index];
+          filename = `Proforma_${prj ? prj.ref : 'HOZY'}.pdf`;
+        } else if (state.currentPreviewDoc.type === 'QUITTANCE') {
+          const lease = state.leases[state.currentPreviewDoc.index];
+          filename = `Quittance_${lease ? lease.id : 'HOZY'}_${state.selectedRentPeriod}.pdf`;
+        }
+      }
+      if (typeof html2pdf !== 'undefined') {
+        showToast('Génération du fichier PDF en cours...');
+        html2pdf().set({
+          margin: [8, 8, 8, 8],
+          filename: filename,
+          image: { type: 'jpeg', quality: 0.98 },
+          html2canvas: { scale: 2, useCORS: true },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        }).from(element).save();
+      } else {
+        window.print();
+      }
+    }
+
+    function downloadWordSpecifications() {
+      const htmlContent = `
+        <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+        <head><meta charset='utf-8'><title>Cahier des Charges HOZY CONSTRUCTOR</title></head>
+        <body style="font-family: Calibri, Arial, sans-serif; color: #232323;">
+          <h1 style="color: #71421C;">HOZY CONSTRUCTOR SARL — Cahier des Charges ERP & CRM</h1>
+          <p><strong>Slogan :</strong> « Votre confort notre priorité »</p>
+          <p><strong>Direction :</strong> M. TEA OBOU LIONEL PATRICK (Gérant)</p>
+          <p><strong>Siège :</strong> Gagnoa Sogephia, Lot 654 Îlot N° 123 — BP 192 Gagnoa | RCCM : CI-GAG-2021-B.217 | CC : 2126034F</p>
+          <hr/>
+          <h2>Synthèse des 9 Pôles Métiers & IA Intégrés</h2>
+          <ul>
+            <li><strong>Cockpit Décisionnel & Trésorerie :</strong> Suivi budgétaire temps réel et alertes de dépassement.</li>
+            <li><strong>Construction Tiers, Devis & Proformas :</strong> Double base tarifaire (Prix Fournisseur vs Prix Client) et génération PDF.</li>
+            <li><strong>Suivi de Chantier, PAC & Journal Terrain :</strong> Validation des jalons techniques et portail client mobile.</li>
+            <li><strong>Promotion Immobilière (Mini-Cité) :</strong> Plan de masse interactif VEFA et bilan d'opération.</li>
+            <li><strong>Gestion Locative & SAV :</strong> Registre des baux, encaissements, quittances signées/cachetées et SAV.</li>
+            <li><strong>Vente de Biens & Simulateur Acquéreur :</strong> Catalogue commercial et calcul d'échéanciers.</li>
+            <li><strong>CRM & Pipeline Kanban :</strong> Qualification prospects locaux/diaspora et relances WhatsApp.</li>
+            <li><strong>Stocks, Fournisseurs & Prestataires :</strong> Inventaire multi-sites et suivi des marchés sous-traitants.</li>
+            <li><strong>Suivi Foncier & ACD :</strong> Suivi étape par étape des arrêtés de concession et permis de construire.</li>
+          </ul>
+        </body>
+        </html>`;
+      const blob = new Blob(['\ufeff', htmlContent], { type: 'application/msword' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Cahier_des_Charges_HOZY_CONSTRUCTOR.doc';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Cahier des Charges Word téléchargé !');
+    }
+
+    function toggleMobileSidebar(open) {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      if (!sidebar || !backdrop) return;
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
     }
 
     // ==================== GLOBAL APPLICATION STATE ====================
@@ -1662,6 +1841,7 @@
       priceBaseViewMode: 'ALL',
       selectedQuoteIdx: 0,
       selectedRentPeriod: '2026-12',
+      currentPreviewDoc: null,
       cloudConnected: false,
       customLogoDataUrl: null,
       customStampDataUrl: null,
@@ -3014,9 +3194,10 @@
       lucide.createIcons();
     }
 
-    function openProformaPreview() {
+    function openProformaPreview(autoDownloadPdf = false) {
       const prj = state.projects[state.selectedQuoteIdx];
       if (!prj) return;
+      state.currentPreviewDoc = { type: 'PROFORMA', index: state.selectedQuoteIdx };
       const items = prj.items.length ? prj.items : [{ lot: 'Forfait', designation: prj.title, unit: 'Ens', qty: 1, priceUnit: prj.budgetClient }];
       const logoSrc = getActiveLogoDataUrl();
       const stampSrc = getActiveStampDataUrl();
@@ -3029,7 +3210,7 @@
         ? `<div class="w-56 h-28 bg-white inline-flex items-center justify-end overflow-hidden"><img src="${stampSrc}" alt="Cachet et Signature HOZY CONSTRUCTOR" class="w-full h-full object-contain" /></div>`
         : getOfficialStampSvgMarkup('w-56 h-28 inline-flex');
 
-      document.getElementById('proforma-modal-header-title').innerHTML = `<i data-lucide="file-text" class="w-4 h-4 text-hozy-gold"></i> Aperçu Proforma Officielle — ${prj.ref}`;
+      document.getElementById('proforma-modal-header-title').innerHTML = `<i data-lucide="file-text" class="w-4 h-4 text-hozy-gold"></i> Proforma Officielle — ${prj.ref}`;
       document.getElementById('print-area').innerHTML = `
         <div class="border-b-4 border-hozy-gold pb-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div class="flex items-center gap-4">
@@ -3120,8 +3301,344 @@
           </div>
         </div>
       `;
+      updateWhatsAppAnchorHref();
       document.getElementById('proforma-modal').classList.remove('hidden');
       lucide.createIcons();
+      if (autoDownloadPdf) {
+        setTimeout(() => downloadCurrentDocumentAsPdf(), 250);
+      }
+    }
+
+    async function toggleLeasePaid(idx) {
+      const l = state.leases[idx];
+      if (!l) return;
+      if (!l.paidMonths) l.paidMonths = {};
+      l.paidMonths[state.selectedRentPeriod] = new Date().toLocaleDateString('fr-FR');
+      const savedCloud = await syncLeaseToSupabase(l);
+      persistLocalState();
+      renderImmobilier();
+      renderCockpit();
+      showToast(`Loyer encaissé pour ${l.tenant}${savedCloud ? ' • Supabase Cloud ✓' : ' !'}`);
+    }
+
+    function openRentReceiptPreview(idx, autoDownloadPdf = false) {
+      const l = state.leases[idx];
+      if (!l) return;
+      state.currentPreviewDoc = { type: 'QUITTANCE', index: idx };
+      const period = state.selectedRentPeriod;
+      const periodLabel = RENT_PERIOD_LABELS[period] || period;
+      const paidDate = (l.paidMonths && l.paidMonths[period]) || new Date().toLocaleDateString('fr-FR');
+      const receiptRef = `QUIT-${l.id}-${period.replace('-', '')}`;
+
+      const logoSrc = getActiveLogoDataUrl();
+      const stampSrc = getActiveStampDataUrl();
+
+      const logoMarkup = logoSrc
+        ? `<div class="w-40 h-32 bg-white flex items-center justify-center shrink-0 overflow-hidden"><img src="${logoSrc}" alt="HOZY CONSTRUCTOR" class="w-full h-full object-contain" /></div>`
+        : getOfficialLogoSvgMarkup('w-40 h-32');
+
+      const stampMarkup = stampSrc
+        ? `<div class="w-56 h-28 bg-white inline-flex items-center justify-end overflow-hidden"><img src="${stampSrc}" alt="Cachet et Signature HOZY CONSTRUCTOR" class="w-full h-full object-contain" /></div>`
+        : getOfficialStampSvgMarkup('w-56 h-28 inline-flex');
+
+      document.getElementById('proforma-modal-header-title').innerHTML = `<i data-lucide="file-check" class="w-4 h-4 text-hozy-gold"></i> Quittance de Loyer — ${receiptRef}`;
+      document.getElementById('print-area').innerHTML = `
+        <div class="border-b-4 border-hozy-gold pb-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div class="flex items-center gap-4">
+            ${logoMarkup}
+            <div class="border-l-2 border-hozy-border pl-4">
+              <h2 class="font-display font-extrabold text-lg text-hozy-bronze tracking-tight">HOZY CONSTRUCTOR SARL</h2>
+              <p class="text-xs italic text-hozy-amber font-semibold">« Votre confort notre priorité »</p>
+              <p class="text-[11px] text-gray-600 mt-1">Gagnoa Sogephia, Lot 654 Îlot N° 123 — BP 192 Gagnoa</p>
+              <p class="text-[11px] text-gray-600">RCCM : CI-GAG-2021-B.217 | CC : 2126034F | Tél : +225 07 89 87 30 12</p>
+            </div>
+          </div>
+          <div class="text-left sm:text-right shrink-0">
+            <span class="inline-block px-3.5 py-1.5 rounded-lg bg-hozy-bronze text-white text-xs font-extrabold tracking-wide">QUITTANCE DE LOYER</span>
+            <p class="text-xs font-bold text-hozy-charcoal mt-2">N° ${receiptRef}</p>
+            <p class="text-[11px] text-gray-500">Période : ${periodLabel}</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+          <div class="p-4 rounded-xl bg-hozy-cream border border-hozy-border space-y-1">
+            <p class="font-bold text-hozy-bronze uppercase text-[10px] tracking-wider">Bailleur / Mandataire</p>
+            <p class="font-extrabold text-hozy-charcoal">HOZY CONSTRUCTOR SARL</p>
+            <p class="text-gray-600">Mandant : ${l.owner || 'HOZY CONSTRUCTOR (Patrimoine)'}</p>
+            <p class="text-gray-600">Bien loué : <strong>${l.asset}</strong></p>
+          </div>
+          <div class="p-4 rounded-xl bg-hozy-cream border border-hozy-border space-y-1">
+            <p class="font-bold text-hozy-bronze uppercase text-[10px] tracking-wider">Locataire</p>
+            <p class="font-extrabold text-sm text-hozy-charcoal">${l.tenant}</p>
+            <p class="text-gray-600">Contact : ${l.phone || 'Non renseigné'}</p>
+            <p class="text-gray-600">Réf. Bail : <strong>${l.id}</strong> (Entrée : ${l.startDate || '01/01/2026'})</p>
+          </div>
+        </div>
+
+        <div class="p-5 rounded-xl bg-hozy-goldLight/60 border border-hozy-gold text-xs space-y-3 leading-relaxed">
+          <p>
+            Je soussigné, <strong>M. TEA OBOU LIONEL PATRICK</strong>, agissant en qualité de <strong>Gérant de HOZY CONSTRUCTOR SARL</strong>, reconnais avoir reçu de <strong>${l.tenant}</strong> la somme de :
+          </p>
+          <div class="p-3.5 rounded-xl bg-white border border-hozy-gold/60 flex items-center justify-between">
+            <span class="font-bold text-hozy-charcoal">Loyer principal — Période de ${periodLabel}</span>
+            <span class="font-display font-extrabold text-base text-hozy-bronze">${formatFCFA(l.rent)}</span>
+          </div>
+          <p class="text-[11px] text-gray-600">
+            Règlement enregistré le <strong>${paidDate}</strong>. Dont quittance, sous réserve de tous droits et actions, sans préjudice des termes antérieurs ou à échoir.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-8 pt-4 border-t border-gray-200 text-xs items-start">
+          <div>
+            <p class="font-bold text-hozy-charcoal">Fait à Gagnoa, le ${paidDate}</p>
+            <p class="text-[11px] text-gray-500 mt-1">Exemplaire remis au locataire</p>
+          </div>
+          <div class="text-right">
+            <p class="font-bold text-hozy-bronze">M. TEA OBOU LIONEL PATRICK</p>
+            <p class="text-[11px] font-semibold text-gray-600 mt-0.5">Gérant — HOZY CONSTRUCTOR SARL</p>
+            <div class="mt-2 flex justify-end">
+              ${stampMarkup}
+            </div>
+          </div>
+        </div>
+      `;
+      updateWhatsAppAnchorHref();
+      document.getElementById('proforma-modal').classList.remove('hidden');
+      lucide.createIcons();
+      if (autoDownloadPdf) {
+        setTimeout(() => downloadCurrentDocumentAsPdf(), 250);
+      }
+    }
+
+    function closeSavTicket(idx) {
+      const ticket = state.savTickets[idx];
+      if (!ticket) return;
+      ticket.status = ticket.status === 'CLOTURE' ? 'EN_COURS' : 'CLOTURE';
+      persistLocalState();
+      renderImmobilier();
+      showToast(`Ticket ${ticket.id} : ${ticket.status === 'CLOTURE' ? 'Intervention clôturée ✓' : 'Réouvert'}`);
+    }
+
+    // ==================== MODULE CRM (KANBAN) ====================
+    function renderCrm() {
+      const grid = document.getElementById('crm-kanban-grid');
+      const badge = document.getElementById('badge-crm-count');
+      if (badge) badge.textContent = state.crmLeads.length;
+      if (!grid) return;
+
+      const stages = [
+        { key: 'PROSPECT', title: '1. Nouveaux Prospects', next: 'VISITE', nextLabel: 'Planifier Visite →' },
+        { key: 'VISITE', title: '2. Visite & Étude Devis', next: 'RESERVATION', nextLabel: 'Passer Réservation →' },
+        { key: 'RESERVATION', title: '3. Réservation / Financement', next: 'SIGNE', nextLabel: 'Marquer Signé ✓' },
+        { key: 'SIGNE', title: '4. Contrats Signés', next: null, nextLabel: null }
+      ];
+
+      grid.innerHTML = stages.map(st => {
+        const items = state.crmLeads
+          .map((lead, idx) => ({ ...lead, idx }))
+          .filter(lead => lead.stage === st.key);
+
+        return `
+          <div class="bg-white rounded-2xl p-4 border border-hozy-border card-shadow space-y-3">
+            <div class="flex items-center justify-between border-b border-hozy-border pb-2.5">
+              <h4 class="font-display font-bold text-xs text-hozy-charcoal">${st.title}</h4>
+              <span class="px-2 py-0.5 rounded-full bg-hozy-goldLight text-hozy-bronze text-[11px] font-extrabold">${items.length}</span>
+            </div>
+            <div class="space-y-2.5">
+              ${items.length === 0
+                ? '<p class="text-[11px] text-gray-400 text-center py-4">Aucun dossier à cette étape</p>'
+                : items.map(lead => `
+                  <div class="p-3 rounded-xl bg-hozy-cream/70 border border-hozy-border space-y-2 text-xs">
+                    <div class="flex justify-between items-start gap-1">
+                      <span class="font-bold text-hozy-charcoal">${lead.name}</span>
+                    </div>
+                    <span class="inline-block px-2 py-0.5 rounded-full bg-hozy-goldLight text-hozy-bronze text-[10px] font-bold">${lead.pole}</span>
+                    <p class="font-extrabold text-hozy-charcoal">${formatFCFA(lead.budget)}</p>
+                    <div class="pt-1.5 border-t border-hozy-border flex items-center justify-between gap-1.5">
+                      <button onclick="sendWhatsappPing('${lead.name.replace(/'/g, "\\'")}')" class="px-2 py-1 rounded-lg bg-[#25D366] text-white text-[10px] font-bold hover:opacity-90">
+                        WhatsApp
+                      </button>
+                      ${st.next
+                        ? `<button onclick="advanceCrmLead(${lead.idx}, '${st.next}')" class="px-2.5 py-1 rounded-lg bg-hozy-bronze text-white text-[10px] font-bold hover:bg-hozy-amber">${st.nextLabel}</button>`
+                        : '<span class="text-[10px] font-bold text-emerald-700">Client Actif ✓</span>'}
+                    </div>
+                  </div>
+                `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== MODULE FONCIER & ACD ====================
+    function renderFoncier() {
+      const container = document.getElementById('foncier-list-container');
+      const badge = document.getElementById('badge-foncier-count');
+      if (badge) badge.textContent = `${state.foncierFiles.length} Parcelles suivies`;
+      if (!container) return;
+
+      container.innerHTML = state.foncierFiles.map((f, fIdx) => `
+        <div class="bg-white rounded-2xl p-5 border border-hozy-border card-shadow space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-hozy-goldLight text-hozy-bronze">${f.ref} • ${f.procedure}</span>
+              <h4 class="font-display font-bold text-sm text-hozy-charcoal mt-1">${f.title}</h4>
+              <p class="text-xs text-gray-500">${f.zone} • Échéance cible : <strong>${f.deadline}</strong></p>
+            </div>
+            <span class="text-xs font-extrabold text-hozy-bronze self-start sm:self-center">Étape ${Math.min(f.currentStep + 1, f.steps.length)} / ${f.steps.length}</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+            ${f.steps.map((step, sIdx) => {
+              const done = sIdx <= f.currentStep;
+              return `
+                <button onclick="setFoncierStep(${fIdx}, ${sIdx})" class="p-2.5 rounded-xl border text-left text-[11px] transition-all ${done ? 'bg-emerald-50 border-emerald-300 text-emerald-900 font-bold' : 'bg-hozy-cream border-hozy-border text-gray-500 hover:border-hozy-gold'}">
+                  <span class="block text-[10px] uppercase">${done ? 'Validé ✓' : 'Étape ' + (sIdx + 1)}</span>
+                  <span class="line-clamp-2 mt-0.5">${step}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function setFoncierStep(fIdx, sIdx) {
+      const file = state.foncierFiles[fIdx];
+      if (!file) return;
+      file.currentStep = sIdx;
+      if (sb && state.cloudConnected && file.id) {
+        try {
+          await sb.from('land_admin_files').update({ current_step_index: sIdx }).eq('id', file.id);
+        } catch (err) {}
+      }
+      persistLocalState();
+      renderFoncier();
+      showToast(`Dossier ${file.ref} mis à jour : ${file.steps[sIdx]}`);
+    }
+
+    function openNewFoncierModal() {
+      document.getElementById('foncier-modal')?.classList.remove('hidden');
+    }
+
+    async function saveNewFoncierFile(e) {
+      e.preventDefault();
+      const title = document.getElementById('fnc-title').value.trim();
+      const zone = document.getElementById('fnc-zone').value.trim();
+      const procedure = document.getElementById('fnc-proc').value;
+      const deadline = document.getElementById('fnc-deadline').value.trim() || '30/03/2027';
+      const ref = 'FNC-2026-' + String(state.foncierFiles.length + 1).padStart(2, '0');
+      const steps = ['Attestation Villageoise', 'Dossier Technique Géomètre', 'Dépôt Guichet Unique', 'Enquête Commodo', 'Signature Finale'];
+
+      const newFile = { ref, title, zone, procedure, steps, currentStep: 0, deadline };
+      if (sb && state.cloudConnected) {
+        try {
+          const { data } = await sb.from('land_admin_files').insert({
+            organization_id: ORG_ID,
+            ref_code: ref,
+            title,
+            zone,
+            procedure_type: procedure,
+            steps,
+            current_step_index: 0
+          }).select().single();
+          if (data) newFile.id = data.id;
+        } catch (err) {}
+      }
+      state.foncierFiles.unshift(newFile);
+      persistLocalState();
+      renderFoncier();
+      closeModal('foncier-modal');
+      e.target.reset();
+      showToast(`Dossier foncier ${ref} créé !`);
+    }
+
+    // ==================== MODULE IA PRÉ-CHIFFRAGE ====================
+    function generateAiEstimate() {
+      const type = document.getElementById('ai-project-type')?.value || 'finition';
+      const surface = Math.max(20, Number(document.getElementById('ai-surface')?.value) || 140);
+      const standing = document.getElementById('ai-standing')?.value || 'confort';
+
+      const baseRates = {
+        finition: { standard: 75000, confort: 100000, luxe: 145000 },
+        construction: { standard: 220000, confort: 295000, luxe: 410000 },
+        renovation: { standard: 55000, confort: 80000, luxe: 115000 }
+      };
+
+      const rateM2 = (baseRates[type] && baseRates[type][standing]) || 100000;
+      const totalClient = surface * rateM2;
+      const totalCost = Math.round(totalClient * 0.76);
+      const margin = totalClient - totalCost;
+
+      const breakdown = [
+        { lot: 'Menuiserie', designation: `Menuiserie bois & agencement (${surface} m²)`, unit: 'Ens', qty: 1, costUnit: Math.round(totalCost * 0.25), priceUnit: Math.round(totalClient * 0.25), priceBasis: 'CLIENT' },
+        { lot: 'Carrelage', designation: `Carrelage, faïence & revêtements (${surface} m²)`, unit: 'm²', qty: surface, costUnit: Math.round((totalCost * 0.20) / surface), priceUnit: Math.round((totalClient * 0.20) / surface), priceBasis: 'CLIENT' },
+        { lot: 'Placo', designation: `Faux plafonds BA13 & enduits (${surface} m²)`, unit: 'm²', qty: surface, costUnit: Math.round((totalCost * 0.15) / surface), priceUnit: Math.round((totalClient * 0.15) / surface), priceBasis: 'CLIENT' },
+        { lot: 'Électricité', designation: 'Installation électrique complète & éclairage LED', unit: 'Ens', qty: 1, costUnit: Math.round(totalCost * 0.15), priceUnit: Math.round(totalClient * 0.15), priceBasis: 'CLIENT' },
+        { lot: 'Plomberie', designation: 'Réseaux plomberie & appareillage sanitaire', unit: 'Ens', qty: 1, costUnit: Math.round(totalCost * 0.13), priceUnit: Math.round(totalClient * 0.13), priceBasis: 'CLIENT' },
+        { lot: 'Peinture', designation: 'Peinture intérieure & extérieure complète', unit: 'Ens', qty: 1, costUnit: Math.round(totalCost * 0.12), priceUnit: Math.round(totalClient * 0.12), priceBasis: 'CLIENT' }
+      ];
+
+      state.lastAiEstimate = { type, surface, standing, rateM2, totalClient, totalCost, margin, breakdown };
+
+      const box = document.getElementById('ai-result-box');
+      if (!box) return;
+      box.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="p-4 rounded-xl bg-hozy-goldLight border border-hozy-gold/50">
+            <span class="text-[10px] font-bold uppercase text-hozy-bronze">Budget Client Estimé (${formatFCFA(rateM2)}/m²)</span>
+            <div class="font-display font-extrabold text-lg text-hozy-charcoal mt-1">${formatFCFA(totalClient)}</div>
+          </div>
+          <div class="p-4 rounded-xl bg-hozy-cream border border-hozy-border">
+            <span class="text-[10px] font-bold uppercase text-gray-500">Déboursé Fournisseur Prévisionnel</span>
+            <div class="font-display font-extrabold text-lg text-gray-700 mt-1">${formatFCFA(totalCost)}</div>
+          </div>
+          <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200">
+            <span class="text-[10px] font-bold uppercase text-emerald-800">Marge Nette Estimée (24 %)</span>
+            <div class="font-display font-extrabold text-lg text-emerald-700 mt-1">+${formatFCFA(margin)}</div>
+          </div>
+        </div>
+        <div class="flex justify-end">
+          <button onclick="convertAiEstimateToQuote()" class="px-4 py-2.5 rounded-xl gold-gradient text-white text-xs font-bold shadow-sm hover:opacity-95 flex items-center gap-2">
+            <i data-lucide="file-plus" class="w-4 h-4"></i> Convertir cette estimation en Devis Client
+          </button>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function convertAiEstimateToQuote() {
+      if (!state.lastAiEstimate) generateAiEstimate();
+      const est = state.lastAiEstimate;
+      const newRef = 'PF-' + String(state.projects.length + 1).padStart(2, '0') + '-2026';
+      const labels = { finition: 'Finition Complète', construction: 'Construction Clé en Main', renovation: 'Rénovation' };
+
+      const newPrj = {
+        id: 'loc-prj-' + Date.now(),
+        ref: newRef,
+        client: 'Nouveau Client IA',
+        phone: '+225 07 00 00 00 00',
+        title: `Estimation IA — ${labels[est.type] || 'Projet'} (${est.surface} m² • Standing ${est.standing})`,
+        location: 'Abidjan / Gagnoa',
+        budgetClient: est.totalClient,
+        costInternal: est.totalCost,
+        paidByClient: 0,
+        spentReal: 0,
+        progress: 0,
+        phases: [
+          { name: 'Phase 1 : Démarrage & Approvisionnement (40 %)', amount: Math.round(est.totalClient * 0.4), pacValidated: false },
+          { name: 'Phase 2 : Avancement Second Œuvre (40 %)', amount: Math.round(est.totalClient * 0.4), pacValidated: false },
+          { name: 'Phase 3 : Réception & Levée des réserves (20 %)', amount: Math.round(est.totalClient * 0.2), pacValidated: false }
+        ],
+        items: est.breakdown
+      };
+
+      state.projects.push(newPrj);
+      state.selectedQuoteIdx = state.projects.length - 1;
+      persistLocalState();
+      refreshAllSelectors();
+      renderAllViews();
+      switchTab('devis');
+      showToast(`Devis ${newRef} créé à partir de l'estimation IA !`);
     }
 
     // ==================== PORTAIL CLIENT DYNAMIQUE & JOURNAL CHANTIER ====================
@@ -3186,392 +3703,69 @@
       lucide.createIcons();
     }
 
-    function openSiteLogModal() {
-      document.getElementById('sitelog-modal')?.classList.remove('hidden');
-    }
+    // ==================== PORTAIL CLIENT DYNAMIQUE & JOURNAL CHANTIER ====================
+    function openClientPortalModal(pIdx = 0) {
+      const prj = state.projects[pIdx] || state.projects[0];
+      if (!prj) return;
+      const latestLog = state.siteLogs.find(l => l.client === prj.client) || state.siteLogs[0];
+      const nextPhase = (prj.phases || []).find(ph => !ph.pacValidated);
 
-    async function saveNewSiteLog(e) {
-      e.preventDefault();
-      const idx = Number(document.getElementById('log-project-idx').value) || 0;
-      const prj = state.projects[idx] || state.projects[0];
-      const workers = Number(document.getElementById('log-workers').value) || 4;
-      const lot = document.getElementById('log-lot').value.trim();
-      const summary = document.getElementById('log-summary').value.trim();
-
-      let savedCloud = false;
-      if (sb && state.cloudConnected && prj.id && !String(prj.id).startsWith('loc-')) {
-        try {
-          await sb.from('expenses').insert({
-            organization_id: ORG_ID,
-            project_id: prj.id,
-            supplier_name: 'Rapport Terrain',
-            lot_name: 'JOURNAL_CHANTIER',
-            description: `${workers}||${lot}||${summary}`,
-            amount: 0
-          });
-          savedCloud = true;
-        } catch (err) {}
-      }
-
-      state.siteLogs.unshift({
-        date: new Date().toLocaleDateString('fr-FR'),
-        projectTitle: prj.title,
-        client: prj.client,
-        workers: workers,
-        lot: lot,
-        summary: summary
-      });
-
-      persistLocalState();
-      renderSiteLogs();
-      closeModal('sitelog-modal');
-      e.target.reset();
-      showToast(`Rapport terrain publié${savedCloud ? ' dans Supabase Cloud ✓' : ' !'}`);
-    }
-
-    function renderSiteLogs() {
-      const grid = document.getElementById('site-logs-grid');
-      if (!grid) return;
-      grid.innerHTML = state.siteLogs.map(log => `
-        <div class="p-4 rounded-2xl bg-hozy-cream/70 border border-hozy-border space-y-2 text-xs">
-          <div class="flex items-center justify-between gap-2">
-            <span class="px-2.5 py-0.5 rounded-full bg-hozy-goldLight text-hozy-bronze font-bold text-[10px]">${log.date} • ${log.lot}</span>
-            <span class="text-[11px] font-semibold text-gray-500">${log.workers} ouvriers sur site</span>
+      document.getElementById('client-portal-content').innerHTML = `
+        <div class="gold-gradient text-white p-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-[10px] uppercase tracking-widest bg-black/20 px-2.5 py-0.5 rounded-full font-semibold">Espace Client Sécurisé</span>
+            <button onclick="closeModal('client-portal-modal')" class="text-white/80 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
           </div>
-          <h5 class="font-bold text-hozy-charcoal">${log.projectTitle}</h5>
-          <p class="text-gray-600 leading-relaxed">${log.summary}</p>
+          <h4 class="font-display font-bold text-base">Bonjour, ${prj.client}</h4>
+          <p class="text-xs text-white/90">${prj.title}</p>
         </div>
-      `).join('');
-    }
 
-    // ==================== OCR DÉPENSES ====================
-    function simulateOcrFill() {
-      document.getElementById('exp-label').value = 'Quincaillerie du Fromager — 30 sacs ciment CPJ 42.5 + livraison';
-      document.getElementById('exp-lot').value = 'Carrelage';
-      document.getElementById('exp-amount').value = 165000;
-      showToast('Reçu analysé par OCR : montant et fournisseur extraits automatiquement !');
-    }
+        <div class="p-4 overflow-y-auto space-y-4 text-xs">
+          <div class="bg-white p-4 rounded-2xl border border-hozy-border">
+            <div class="flex justify-between font-bold mb-1.5">
+              <span>Avancement Global Travaux</span>
+              <span class="text-hozy-bronze">${prj.progress} %</span>
+            </div>
+            <div class="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
+              <div class="h-full gold-gradient rounded-full" style="width: ${prj.progress}%"></div>
+            </div>
+            <p class="text-[11px] text-gray-500 mt-2">Localisation : ${prj.location}</p>
+          </div>
 
-    async function saveNewExpense(e) {
-      e.preventDefault();
-      const projectId = document.getElementById('exp-project').value;
-      const prj = state.projects.find(p => p.id === projectId) || state.projects[0];
-      const label = document.getElementById('exp-label').value;
-      const lot = document.getElementById('exp-lot').value;
-      const amount = Number(document.getElementById('exp-amount').value);
-      let savedCloud = false;
+          <div class="bg-white p-4 rounded-2xl border border-hozy-border space-y-2">
+            <h5 class="font-bold text-hozy-bronze uppercase text-[10px] tracking-wider">Situation Financière</h5>
+            <div class="flex justify-between">
+              <span class="text-gray-600">Budget Forfaitaire :</span>
+              <span class="font-bold">${formatFCFA(prj.budgetClient)}</span>
+            </div>
+            <div class="flex justify-between text-emerald-700">
+              <span>Acomptes réglés :</span>
+              <span class="font-bold">${formatFCFA(prj.paidByClient)}</span>
+            </div>
+            <div class="flex justify-between border-t border-hozy-border pt-1.5 font-bold">
+              <span>${nextPhase ? 'Prochain appel (' + nextPhase.name.split(':')[0].trim() + ') :' : 'Solde restant :'}</span>
+              <span class="text-hozy-bronze">${formatFCFA(nextPhase ? nextPhase.amount : Math.max(0, prj.budgetClient - prj.paidByClient))}</span>
+            </div>
+          </div>
 
-      state.expenses.unshift({
-        date: new Date().toLocaleDateString('fr-FR'),
-        project: prj ? prj.title : 'Chantier HOZY',
-        label: label,
-        lot: lot,
-        amount: amount
-      });
-
-      if (prj) {
-        prj.spentReal += amount;
-        if (sb && state.cloudConnected && prj.id && !String(prj.id).startsWith('loc-')) {
-          try {
-            await sb.from('expenses').insert({
-              organization_id: ORG_ID,
-              project_id: prj.id,
-              supplier_name: label.split('—')[0].trim(),
-              lot_name: lot,
-              description: label,
-              amount: amount,
-              ocr_extracted: true
-            });
-            await sb.from('projects').update({ spent_real: prj.spentReal }).eq('id', prj.id);
-            savedCloud = true;
-          } catch (err) {}
-        }
-      }
-
-      persistLocalState();
-      renderCockpit();
-      closeModal('ocr-modal');
-      e.target.reset();
-      showToast(`Dépense de ${formatFCFA(amount)} enregistrée${savedCloud ? ' dans Supabase Cloud ✓' : ' !'}`);
-    }
-
-    // ==================== STOCKS, CRM, PRESTATAIRES, FONCIER & IA ====================
-    function renderStocks() {
-      const tbody = document.getElementById('stocks-tbody');
-      let alertCount = 0;
-
-      tbody.innerHTML = state.stocks.map((s, idx) => {
-        const isLow = s.qty <= s.threshold;
-        if (isLow) alertCount++;
-        return `
-          <tr class="hover:bg-hozy-cream/50">
-            <td class="py-3 px-3 font-bold text-hozy-charcoal">${s.name}</td>
-            <td class="py-3 px-3 text-gray-600">${s.site}</td>
-            <td class="py-3 px-3 text-center font-extrabold ${isLow ? 'text-red-600' : 'text-hozy-charcoal'}">${s.qty} ${s.unit}</td>
-            <td class="py-3 px-3 text-center text-gray-500">${s.threshold} ${s.unit}</td>
-            <td class="py-3 px-3">
-              ${isLow
-                ? '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-red-50 text-red-700">Seuil Critique</span>'
-                : '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700">Stock Optimal</span>'}
-            </td>
-            <td class="py-3 px-3 text-right">
-              <button onclick="quickRestock(${idx})" class="px-2.5 py-1 rounded-lg bg-hozy-goldLight hover:bg-hozy-bronze hover:text-white text-hozy-bronze text-[11px] font-bold transition-all">
-                +20 ${s.unit}
-              </button>
-            </td>
-          </tr>
-        `;
-      }).join('');
-
-      document.getElementById('badge-stock-alert').textContent = alertCount;
-
-      const supGrid = document.getElementById('suppliers-grid');
-      supGrid.innerHTML = state.suppliers.map(sup => `
-        <div class="p-4 rounded-xl bg-hozy-cream/70 border border-hozy-border space-y-1.5">
-          <span class="text-[10px] font-bold uppercase text-hozy-bronze">${sup.category}</span>
-          <h5 class="font-bold text-xs text-hozy-charcoal">${sup.name}</h5>
-          <p class="text-[11px] text-gray-600">${sup.terms}</p>
-          <p class="text-[11px] font-semibold text-hozy-charcoal pt-1">Tél : ${sup.contact}</p>
-        </div>
-      `).join('');
-    }
-
-    async function quickRestock(idx) {
-      const stk = state.stocks[idx];
-      stk.qty += 20;
-      let savedCloud = false;
-      if (sb && state.cloudConnected && stk.id) {
-        try {
-          await sb.from('inventory_items').update({ current_qty: stk.qty }).eq('id', stk.id);
-          savedCloud = true;
-        } catch (err) {}
-      }
-      persistLocalState();
-      renderStocks();
-      showToast(`Réapprovisionnement (+20 ${stk.unit}) sauvegardé${savedCloud ? ' dans Supabase Cloud ✓' : '.'}`);
-    }
-
-    function openStockMovementModal() {
-      document.getElementById('stock-modal').classList.remove('hidden');
-    }
-
-    async function saveStockMovement(e) {
-      e.preventDefault();
-      const idx = Number(document.getElementById('stk-item-idx').value);
-      const type = document.getElementById('stk-type').value;
-      const qty = Number(document.getElementById('stk-qty').value);
-      const stk = state.stocks[idx];
-      if (!stk) return;
-
-      if (type === 'IN') {
-        stk.qty += qty;
-      } else {
-        stk.qty = Math.max(0, stk.qty - qty);
-      }
-      let savedCloud = false;
-      if (sb && state.cloudConnected && stk.id) {
-        try {
-          await sb.from('inventory_items').update({ current_qty: stk.qty }).eq('id', stk.id);
-          savedCloud = true;
-        } catch (err) {}
-      }
-      persistLocalState();
-      renderStocks();
-      closeModal('stock-modal');
-      showToast(`Mouvement de stock (${type === 'IN' ? '+' : '-'}${qty} ${stk.unit}) enregistré${savedCloud ? ' dans Supabase Cloud ✓' : '.'}`);
-    }
-
-    function renderPrestataires() {
-      const grid = document.getElementById('contractors-grid');
-      if (!grid) return;
-      grid.innerHTML = state.contractors.map((c, idx) => {
-        const reste = Math.max(0, c.contractAmount - c.paidAmount);
-        const pct = Math.min(100, Math.round((c.paidAmount / c.contractAmount) * 100));
-        return `
-          <div class="bg-white rounded-2xl p-5 border border-hozy-border card-shadow space-y-3">
-            <div class="flex items-start justify-between gap-2">
+          ${latestLog ? `
+          <div class="bg-white p-4 rounded-2xl border border-hozy-border space-y-2">
+            <h5 class="font-bold text-hozy-bronze uppercase text-[10px] tracking-wider">Dernier Rapport Terrain (${latestLog.date})</h5>
+            <div class="rounded-xl bg-hozy-goldLight p-3 border border-hozy-gold/30 flex items-start gap-3">
+              <i data-lucide="camera" class="w-6 h-6 text-hozy-bronze shrink-0 mt-0.5"></i>
               <div>
-                <span class="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-hozy-goldLight text-hozy-bronze">${c.specialty}</span>
-                <h4 class="font-display font-bold text-sm text-hozy-charcoal mt-1.5">${c.name}</h4>
-                <p class="text-xs text-gray-500">Affectation : ${c.site} • Note qualité : <strong class="text-hozy-bronze">${c.rating}</strong></p>
-              </div>
-              <span class="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700">${c.status}</span>
-            </div>
-            <div class="space-y-1 text-xs">
-              <div class="flex justify-between">
-                <span class="text-gray-500">Marché : <strong>${formatFCFA(c.contractAmount)}</strong></span>
-                <span class="text-emerald-700 font-bold">Versé : ${formatFCFA(c.paidAmount)} (${pct}%)</span>
-              </div>
-              <div class="w-full h-2 bg-hozy-cream rounded-full overflow-hidden">
-                <div class="h-full gold-gradient" style="width:${pct}%"></div>
-              </div>
-              <div class="flex items-center justify-between pt-1">
-                <p class="text-[11px] text-hozy-bronze font-semibold">Solde restant : ${formatFCFA(reste)}</p>
-                ${reste > 0 ? `<button onclick="payContractorInstallment(${idx})" class="px-2.5 py-1 rounded-lg bg-hozy-goldLight hover:bg-hozy-bronze hover:text-white text-hozy-bronze text-[11px] font-bold transition-all">+ Verser acompte (100k)</button>` : '<span class="text-[11px] font-bold text-emerald-700">Soldé ✓</span>'}
+                <p class="font-bold text-hozy-charcoal">${latestLog.lot} (${latestLog.workers} artisans)</p>
+                <p class="text-[11px] text-gray-600 mt-0.5">${latestLog.summary}</p>
               </div>
             </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    async function payContractorInstallment(idx) {
-      const c = state.contractors[idx];
-      if (!c) return;
-      const step = Math.min(100000, c.contractAmount - c.paidAmount);
-      c.paidAmount += step;
-      let savedCloud = false;
-
-      if (sb && state.cloudConnected) {
-        try {
-          await sb.from('contacts')
-            .update({ estimated_budget: c.paidAmount })
-            .eq('organization_id', ORG_ID)
-            .eq('contact_type', 'PRESTATAIRE')
-            .eq('full_name', c.name);
-          savedCloud = true;
-        } catch (err) {}
-      }
-      persistLocalState();
-      renderPrestataires();
-      showToast(`Acompte de ${formatFCFA(step)} versé à ${c.name}${savedCloud ? ' • Supabase ✓' : '.'}`);
-    }
-
-    async function validateProjectPac(pIdx, phIdx) {
-      const prj = state.projects[pIdx];
-      const phase = prj.phases[phIdx];
-      phase.pacValidated = true;
-      prj.progress = Math.min(100, prj.progress + 22);
-      let savedCloud = false;
-
-      if (sb && state.cloudConnected) {
-        try {
-          if (phase.id && !String(phase.id).startsWith('ph-')) {
-            await sb.from('project_phases').update({
-              pac_validated: true,
-              validated_at: new Date().toISOString()
-            }).eq('id', phase.id);
-          }
-          if (prj.id && !String(prj.id).startsWith('loc-')) {
-            await sb.from('projects').update({ progress_percent: prj.progress }).eq('id', prj.id);
-            savedCloud = true;
-          }
-        } catch (err) {}
-      }
-
-      persistLocalState();
-      renderChantiers();
-      showToast(`PAC validé sur ${prj.client}${savedCloud ? ' dans Supabase Cloud ✓' : ' !'}`);
-    }
-
-    async function advanceMiniCiteLot(idx) {
-      const lot = state.miniCiteLots[idx];
-      if (lot.status === 'DISPONIBLE') {
-        lot.status = 'OPTION';
-        lot.buyer = 'Nouvel Acquéreur VEFA';
-      } else if (lot.status === 'OPTION') {
-        lot.status = 'VENDU';
-      }
-      let savedCloud = false;
-      if (sb && state.cloudConnected && lot.id) {
-        try {
-          await sb.from('real_estate_assets').update({ status: lot.status }).eq('id', lot.id);
-          savedCloud = true;
-        } catch (err) {}
-      }
-      persistLocalState();
-      renderPromotion();
-      showToast(`Statut ${lot.code} (${lot.status}) mis à jour${savedCloud ? ' dans Supabase Cloud ✓' : '.'}`);
-    }
-
-    async function advanceCrmLead(idx, nextStage) {
-      const lead = state.crmLeads[idx];
-      lead.stage = nextStage;
-      let savedCloud = false;
-      if (sb && state.cloudConnected && lead.id) {
-        try {
-          await sb.from('contacts').update({ crm_stage: nextStage }).eq('id', lead.id);
-          savedCloud = true;
-        } catch (err) {}
-      }
-      persistLocalState();
-      renderCrm();
-      showToast(`Dossier de ${lead.name} avancé${savedCloud ? ' dans Supabase Cloud ✓' : ' !'}`);
-    }
-
-    function sendWhatsappPing(name) {
-      showToast(`Modèle de suivi WhatsApp HOZY préparé pour ${name}.`);
-    }
-
-    function openNewLeadModal() {
-      document.getElementById('crm-modal').classList.remove('hidden');
-    }
-
-    async function saveNewCrmLead(e) {
-      e.preventDefault();
-      const newLead = {
-        name: document.getElementById('crm-lead-name').value,
-        phone: document.getElementById('crm-lead-phone').value,
-        pole: document.getElementById('crm-lead-pole').value,
-        budget: Number(document.getElementById('crm-lead-budget').value),
-        stage: 'PROSPECT'
-      };
-      let savedCloud = false;
-
-      if (sb && state.cloudConnected) {
-        try {
-          const { data } = await sb.from('contacts').insert({
-            organization_id: ORG_ID,
-            contact_type: 'PROSPECT',
-            full_name: newLead.name,
-            phone_whatsapp: newLead.phone,
-            interest_pole: newLead.pole,
-            crm_stage: 'PROSPECT',
-            estimated_budget: newLead.budget
-          }).select().single();
-          if (data) {
-            newLead.id = data.id;
-            savedCloud = true;
-          }
-        } catch (err) {}
-      }
-
-      state.crmLeads.unshift(newLead);
-      persistLocalState();
-      renderCrm();
-      closeModal('crm-modal');
-      e.target.reset();
-      showToast(`Nouveau prospect enregistré${savedCloud ? ' dans Supabase Cloud ✓' : ' !'}`);
-    }
-
-    // ==================== HELPERS UI, NAVIGATION & MODALES ====================
-    function formatFCFA(val) {
-      return Math.round(Number(val) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' FCFA';
-    }
-
-    function showToast(msg) {
-      const container = document.getElementById('toast-container');
-      if (!container) return;
-      const el = document.createElement('div');
-      el.className = 'pointer-events-auto bg-hozy-charcoal text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-xl border-l-4 border-hozy-gold transition-all';
-      el.textContent = msg;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        setTimeout(() => el.remove(), 300);
-      }, 3500);
-    }
-
-    function toggleMobileSidebar(open) {
-      const sbEl = document.getElementById('sidebar');
-      const bdEl = document.getElementById('sidebar-backdrop');
-      if (!sbEl || !bdEl) return;
-      if (open) {
-        sbEl.classList.remove('-translate-x-full');
-        bdEl.classList.remove('hidden');
-      } else {
-        sbEl.classList.add('-translate-x-full');
-        bdEl.classList.add('hidden');
+          </div>` : ''}
+        </div>
+      `;
+      updateWhatsAppAnchorHref();
+      document.getElementById('proforma-modal').classList.remove('hidden');
+      lucide.createIcons();
+      if (autoDownloadPdf) {
+        setTimeout(() => downloadCurrentDocumentAsPdf(), 250);
       }
     }
 
@@ -4155,8 +4349,8 @@
                 <td class="py-3 px-3 text-right font-extrabold text-hozy-charcoal">${formatFCFA(l.rent)}</td>
                 <td class="py-3 px-3 text-center">
                   ${paidDate
-                    ? `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700">Payé (${paidDate})</span>`
-                    : '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-red-50 text-red-700">En attente</span>'}
+                    ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">Payé (${paidDate}) ✓</span>`
+                    : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold">En attente</span>`}
                 </td>
                 <td class="py-3 px-3 text-right">
                   <div class="inline-flex items-center gap-1.5">
@@ -4169,9 +4363,15 @@
                     <button onclick="openDeleteLeaseModal(${idx})" class="p-1.5 rounded-lg border border-hozy-border text-red-600 hover:bg-red-50" title="Supprimer le bail et la fiche locataire">
                       <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                     </button>
+                    <a href="${buildLeaseWhatsAppUrl(idx)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-[#25D366] hover:bg-[#1EBE5D] text-white text-[11px] font-bold flex items-center gap-1" title="Envoyer directement par WhatsApp au locataire">
+                      <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp
+                    </a>
                     ${paidDate
-                      ? `<button onclick="openRentReceiptPreview(${idx})" class="px-3 py-1.5 rounded-lg bg-hozy-bronze text-white text-[11px] font-bold hover:bg-hozy-amber flex items-center gap-1">
-                          <i data-lucide="file-check" class="w-3.5 h-3.5"></i> Quittance PDF
+                      ? `<button onclick="openRentReceiptPreview(${idx}, true)" class="px-2.5 py-1.5 rounded-lg bg-hozy-charcoal hover:bg-black text-white text-[11px] font-bold flex items-center gap-1" title="Télécharger directement le fichier PDF">
+                          <i data-lucide="download" class="w-3.5 h-3.5 text-hozy-gold"></i> PDF
+                        </button>
+                        <button onclick="openRentReceiptPreview(${idx}, false)" class="px-2.5 py-1.5 rounded-lg bg-hozy-bronze text-white text-[11px] font-bold hover:bg-hozy-amber flex items-center gap-1">
+                          <i data-lucide="file-check" class="w-3.5 h-3.5"></i> Aperçu
                         </button>`
                       : `<button onclick="toggleLeasePaid(${idx})" class="px-3 py-1.5 rounded-lg bg-hozy-goldLight text-hozy-bronze text-[11px] font-bold hover:bg-hozy-gold/30">
                           Encaisser
@@ -4202,417 +4402,314 @@
       lucide.createIcons();
     }
 
-    async function toggleLeasePaid(idx) {
-      const lease = state.leases[idx];
-      if (!lease) return;
-      if (!lease.paidMonths) lease.paidMonths = {};
-      lease.paidMonths[state.selectedRentPeriod] = new Date().toLocaleDateString('fr-FR');
-      const savedCloud = await syncLeaseToSupabase(lease);
-      persistLocalState();
-      renderImmobilier();
-      renderCockpit();
-      openRentReceiptPreview(idx);
-      showToast(`Loyer (${RENT_PERIOD_LABELS[state.selectedRentPeriod]}) encaissé${savedCloud ? ' • Supabase Cloud ✓' : '.'}`);
-    }
-
-    function openRentReceiptPreview(idx) {
-      const lease = state.leases[idx];
-      if (!lease) return;
-      const logoSrc = getActiveLogoDataUrl();
-      const stampSrc = getActiveStampDataUrl();
-
-      const logoMarkup = logoSrc
-        ? `<div class="w-40 h-32 bg-white flex items-center justify-center shrink-0 overflow-hidden"><img src="${logoSrc}" alt="HOZY CONSTRUCTOR" class="w-full h-full object-contain" /></div>`
-        : getOfficialLogoSvgMarkup('w-40 h-32');
-
-      const stampMarkup = stampSrc
-        ? `<div class="w-60 h-28 bg-white inline-flex items-center justify-end overflow-hidden"><img src="${stampSrc}" alt="Cachet et Signature M. TEA OBOU LIONEL PATRICK" class="w-full h-full object-contain" /></div>`
-        : getOfficialStampSvgMarkup('w-60 h-28 inline-flex');
-
-      const periodLabel = RENT_PERIOD_LABELS[state.selectedRentPeriod] || 'Décembre 2026';
-      const paidDate = (lease.paidMonths && lease.paidMonths[state.selectedRentPeriod]) || new Date().toLocaleDateString('fr-FR');
-      const receiptRef = `QL-${state.selectedRentPeriod.replace('-', '')}-${lease.id.replace('BAIL-', '')}`;
-
-      document.getElementById('proforma-modal-header-title').innerHTML = `<i data-lucide="file-check" class="w-4 h-4 text-hozy-gold"></i> Quittance de Loyer Officielle — ${receiptRef}`;
-      document.getElementById('print-area').innerHTML = `
-        <div class="border-b-4 border-hozy-gold pb-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div class="flex items-center gap-4">
-            ${logoMarkup}
-            <div class="border-l-2 border-hozy-border pl-4">
-              <h2 class="font-display font-extrabold text-lg text-hozy-bronze tracking-tight">HOZY CONSTRUCTOR SARL</h2>
-              <p class="text-xs italic text-hozy-amber font-semibold">« Votre confort notre priorité »</p>
-              <p class="text-[11px] text-gray-600 mt-1">Gagnoa Sogephia, Lot 654 Îlot N° 123 — BP 192 Gagnoa</p>
-              <p class="text-[11px] text-gray-600">RCCM : CI-GAG-2021-B.217 | CC : 2126034F | Tél : +225 07 89 87 30 12</p>
-            </div>
-          </div>
-          <div class="text-left sm:text-right shrink-0">
-            <span class="inline-block px-3.5 py-1.5 rounded-lg bg-hozy-bronze text-white text-xs font-extrabold tracking-wide">QUITTANCE DE LOYER N° ${receiptRef}</span>
-            <p class="text-xs text-gray-600 font-medium mt-2">Période : <strong>${periodLabel}</strong></p>
-            <p class="text-[11px] text-gray-500">Réglé le : ${paidDate}</p>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-          <div class="p-4 rounded-xl bg-hozy-cream border border-hozy-border">
-            <p class="font-bold text-hozy-bronze uppercase text-[10px] tracking-wider">Bailleur / Mandataire de Gestion</p>
-            <p class="font-extrabold text-sm text-hozy-charcoal mt-1">HOZY CONSTRUCTOR SARL</p>
-            <p class="text-gray-600 mt-0.5">Mandant : ${lease.owner || 'HOZY CONSTRUCTOR'}</p>
-            <p class="text-gray-600 mt-0.5">Réf. Contrat : ${lease.id} (Entrée : ${lease.startDate || '01/01/2026'})</p>
-          </div>
-          <div class="p-4 rounded-xl bg-hozy-cream border border-hozy-border">
-            <p class="font-bold text-hozy-bronze uppercase text-[10px] tracking-wider">Locataire</p>
-            <p class="font-extrabold text-sm text-hozy-charcoal mt-1">${lease.tenant}</p>
-            <p class="text-gray-600 mt-0.5">Bien occupé : ${lease.asset}</p>
-            <p class="text-gray-600 mt-0.5">Contact : ${lease.phone || ''} • Pièce : ${lease.idCard || 'Vérifiée'}</p>
-          </div>
-        </div>
-
-        <div class="p-5 rounded-xl bg-white border border-hozy-border text-xs space-y-3 leading-relaxed">
-          <p>Je soussigné, <strong>M. TEA OBOU LIONEL PATRICK</strong>, Gérant de la société <strong>HOZY CONSTRUCTOR SARL</strong>, reconnais avoir reçu de <strong>${lease.tenant}</strong> la somme de :</p>
-          <div class="p-4 rounded-xl bg-hozy-goldLight border border-hozy-gold text-center">
-            <span class="font-display font-extrabold text-lg text-hozy-bronze">${formatFCFA(lease.rent)}</span>
-            <span class="block text-[11px] text-gray-700 mt-0.5">Pour règlement intégral du loyer et des charges de la période de <strong>${periodLabel}</strong></span>
-          </div>
-          <p class="text-gray-600">Dépôt de garantie (caution) détenu au dossier : <strong>${formatFCFA(lease.deposit || lease.rent * 2)}</strong>. Dont quittance, sous réserve de tous mes droits et sans préjudice des termes antérieurs ou à échoir.</p>
-        </div>
-
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 pt-4 border-t border-gray-200 text-xs">
-          <div class="text-[11px] text-gray-500">
-            <p class="font-semibold text-hozy-charcoal">Fait à Gagnoa, le ${paidDate}</p>
-            <p>Document numérique authentifié par HOZY CONSTRUCTOR SARL.</p>
-          </div>
-          <div class="text-right">
-            <p class="font-extrabold text-hozy-bronze text-xs">M. TEA OBOU LIONEL PATRICK</p>
-            <p class="text-[11px] font-bold text-gray-700">Gérant</p>
-            <p class="text-[10px] text-gray-500 mb-1.5">Cachet & Signature de l'Administrateur de Biens</p>
-            <div class="flex justify-end">
-              ${stampMarkup}
-            </div>
-          </div>
-        </div>
-      `;
-      document.getElementById('proforma-modal').classList.remove('hidden');
-      lucide.createIcons();
-    }
-
-    function closeSavTicket(idx) {
-      state.savTickets[idx].status = 'CLOTURE';
-      persistLocalState();
-      renderImmobilier();
-      showToast(`Ticket ${state.savTickets[idx].id} clôturé avec succès.`);
-    }
-
-    // ==================== MODULE : CRM KANBAN ====================
-    function renderCrm() {
-      const grid = document.getElementById('crm-kanban-grid');
+    // ==================== ACTIONS TERRAIN, STOCKS, PRESTATAIRES, CRM & OCR ====================
+    function renderSiteLogs() {
+      const grid = document.getElementById('site-logs-grid');
       if (!grid) return;
-      document.getElementById('badge-crm-count').textContent = state.crmLeads.length;
+      grid.innerHTML = state.siteLogs.map(log => `
+        <div class="p-4 rounded-2xl bg-hozy-cream/70 border border-hozy-border space-y-2 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-hozy-goldLight text-hozy-bronze font-bold text-[10px]">${log.date} • ${log.lot}</span>
+            <span class="text-[11px] font-semibold text-gray-600">${log.workers} artisans</span>
+          </div>
+          <p class="font-bold text-hozy-charcoal">${log.projectTitle}</p>
+          <p class="text-gray-600 leading-relaxed">${log.summary}</p>
+        </div>
+      `).join('');
+    }
 
-      const cols = [
-        { key: 'PROSPECT', label: '1. Nouveaux Prospects', next: 'VISITE' },
-        { key: 'VISITE', label: '2. Visite & Étude Devis', next: 'RESERVATION' },
-        { key: 'RESERVATION', label: '3. Réservation / Financement', next: 'SIGNE' },
-        { key: 'SIGNE', label: '4. Contrats Signés', next: null }
-      ];
+    function openSiteLogModal() {
+      refreshAllSelectors();
+      document.getElementById('sitelog-modal')?.classList.remove('hidden');
+    }
 
-      grid.innerHTML = cols.map(col => {
-        const items = state.crmLeads.map((l, idx) => ({ ...l, idx })).filter(l => l.stage === col.key);
+    async function saveNewSiteLog(e) {
+      e.preventDefault();
+      const prjIdx = Number(document.getElementById('log-project-idx').value) || 0;
+      const prj = state.projects[prjIdx] || state.projects[0];
+      const lot = document.getElementById('log-lot').value.trim();
+      const workers = Number(document.getElementById('log-workers').value) || 1;
+      const summary = document.getElementById('log-summary').value.trim();
+      const today = new Date().toLocaleDateString('fr-FR');
+
+      const newLog = {
+        date: today,
+        projectTitle: prj ? prj.title : 'Chantier HOZY',
+        client: prj ? prj.client : 'Client',
+        workers,
+        lot,
+        summary
+      };
+
+      if (sb && state.cloudConnected && prj && prj.id && !String(prj.id).startsWith('loc-')) {
+        try {
+          await sb.from('expenses').insert({
+            organization_id: ORG_ID,
+            project_id: prj.id,
+            lot_name: 'JOURNAL_CHANTIER',
+            description: `${workers}||${lot}||${summary}`,
+            amount: 0
+          });
+        } catch (err) {}
+      }
+
+      state.siteLogs.unshift(newLog);
+      persistLocalState();
+      renderSiteLogs();
+      closeModal('sitelog-modal');
+      e.target.reset();
+      showToast('Rapport journal de chantier publié !');
+    }
+
+    async function validateProjectPac(pIdx, phIdx) {
+      const prj = state.projects[pIdx];
+      if (!prj || !prj.phases || !prj.phases[phIdx]) return;
+      const phase = prj.phases[phIdx];
+      phase.pacValidated = true;
+      const validatedCount = prj.phases.filter(p => p.pacValidated).length;
+      prj.progress = Math.min(100, Math.round((validatedCount / prj.phases.length) * 100));
+
+      if (sb && state.cloudConnected) {
+        try {
+          if (phase.id) {
+            await sb.from('project_phases').update({ pac_validated: true, validated_at: new Date().toISOString() }).eq('id', phase.id);
+          }
+          if (prj.id && !String(prj.id).startsWith('loc-')) {
+            await sb.from('projects').update({ progress_percent: prj.progress }).eq('id', prj.id);
+          }
+        } catch (err) {}
+      }
+
+      persistLocalState();
+      renderChantiers();
+      renderCockpit();
+      showToast(`PAC validé (${phase.name.split(':')[0].trim()}) — Avancement : ${prj.progress}%`);
+    }
+
+    function renderStocks() {
+      const lowCount = state.stocks.filter(s => s.qty <= s.threshold).length;
+      const badge = document.getElementById('badge-stock-alert');
+      if (badge) badge.textContent = lowCount;
+
+      const tbody = document.getElementById('stocks-tbody');
+      if (tbody) {
+        tbody.innerHTML = state.stocks.map((s, idx) => {
+          const isLow = s.qty <= s.threshold;
+          return `
+            <tr class="hover:bg-hozy-cream/50">
+              <td class="py-3 px-3 font-bold text-hozy-charcoal">${s.name}</td>
+              <td class="py-3 px-3 text-gray-600">${s.site}</td>
+              <td class="py-3 px-3 text-center font-extrabold ${isLow ? 'text-red-600' : 'text-hozy-charcoal'}">${s.qty} ${s.unit}</td>
+              <td class="py-3 px-3 text-center text-gray-500">${s.threshold} ${s.unit}</td>
+              <td class="py-3 px-3">
+                ${isLow
+                  ? '<span class="px-2.5 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-[10px] font-bold">Seuil critique</span>'
+                  : '<span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">Disponible ✓</span>'}
+              </td>
+              <td class="py-3 px-3 text-right">
+                <button onclick="openStockMovementModal(${idx})" class="px-3 py-1 rounded-lg bg-hozy-goldLight text-hozy-bronze text-[11px] font-bold hover:bg-hozy-gold/25">Mouvement</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      const supGrid = document.getElementById('suppliers-grid');
+      if (supGrid) {
+        supGrid.innerHTML = state.suppliers.map(sup => `
+          <div class="p-4 rounded-2xl bg-hozy-cream/70 border border-hozy-border space-y-1.5 text-xs">
+            <span class="text-[10px] font-bold uppercase text-hozy-bronze">${sup.category}</span>
+            <h5 class="font-bold text-sm text-hozy-charcoal">${sup.name}</h5>
+            <p class="text-gray-600">${sup.terms}</p>
+            <p class="text-[11px] font-semibold text-hozy-amber pt-1">Contact : ${sup.contact}</p>
+          </div>
+        `).join('');
+      }
+    }
+
+    function openStockMovementModal(idx = 0) {
+      refreshAllSelectors();
+      const sel = document.getElementById('stk-item-idx');
+      if (sel) sel.value = String(idx);
+      document.getElementById('stock-modal')?.classList.remove('hidden');
+    }
+
+    async function saveStockMovement(e) {
+      e.preventDefault();
+      const idx = Number(document.getElementById('stk-item-idx').value) || 0;
+      const type = document.getElementById('stk-type').value;
+      const qty = Number(document.getElementById('stk-qty').value) || 0;
+      const item = state.stocks[idx];
+      if (!item) return;
+
+      item.qty = type === 'IN' ? item.qty + qty : Math.max(0, item.qty - qty);
+
+      if (sb && state.cloudConnected && item.id) {
+        try {
+          await sb.from('inventory_items').update({ current_qty: item.qty }).eq('id', item.id);
+        } catch (err) {}
+      }
+
+      persistLocalState();
+      renderStocks();
+      renderCockpit();
+      closeModal('stock-modal');
+      showToast(`Stock mis à jour : ${item.name} (${item.qty} ${item.unit})`);
+    }
+
+    function renderPrestataires() {
+      const grid = document.getElementById('contractors-grid');
+      if (!grid) return;
+      grid.innerHTML = state.contractors.map(c => {
+        const pct = c.contractAmount > 0 ? Math.min(100, Math.round((c.paidAmount / c.contractAmount) * 100)) : 0;
         return `
-          <div class="bg-white rounded-2xl p-4 border border-hozy-border card-shadow space-y-3">
-            <div class="flex justify-between items-center border-b border-hozy-border pb-2">
-              <h4 class="font-display font-bold text-xs text-hozy-charcoal">${col.label}</h4>
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-hozy-goldLight text-hozy-bronze">${items.length}</span>
+          <div class="bg-white p-5 rounded-2xl border border-hozy-border card-shadow space-y-3 text-xs">
+            <div class="flex justify-between items-start gap-2">
+              <div>
+                <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-hozy-goldLight text-hozy-bronze">${c.specialty}</span>
+                <h4 class="font-display font-bold text-sm text-hozy-charcoal mt-1">${c.name}</h4>
+                <p class="text-[11px] text-gray-500">Chantier : ${c.site}</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-xl bg-emerald-50 text-emerald-700 font-extrabold">${c.rating} ★</span>
             </div>
-            <div class="space-y-2.5">
-              ${items.map(l => `
-                <div class="p-3 rounded-xl bg-hozy-cream/80 border border-hozy-border space-y-2 text-xs">
-                  <div class="flex justify-between items-start gap-1">
-                    <span class="font-bold text-hozy-charcoal">${l.name}</span>
-                  </div>
-                  <p class="text-[11px] text-hozy-bronze font-semibold">${l.pole} • ${formatFCFA(l.budget)}</p>
-                  <div class="flex items-center justify-between pt-1">
-                    <button onclick="sendWhatsappPing('${l.name.replace(/'/g, "\\'")}')" class="text-[11px] font-bold text-emerald-700 hover:underline">WhatsApp</button>
-                    ${col.next ? `<button onclick="advanceCrmLead(${l.idx}, '${col.next}')" class="px-2.5 py-1 rounded-lg bg-hozy-bronze text-white text-[10px] font-bold">Avancer →</button>` : '<span class="text-[10px] font-bold text-emerald-700">Client Actif ✓</span>'}
-                  </div>
-                </div>
-              `).join('')}
+            <div>
+              <div class="flex justify-between text-[11px] mb-1">
+                <span>Acomptes réglés (${pct}%)</span>
+                <span class="font-bold text-hozy-bronze">${formatFCFA(c.paidAmount)} / ${formatFCFA(c.contractAmount)}</span>
+              </div>
+              <div class="w-full h-2 bg-hozy-cream rounded-full overflow-hidden">
+                <div class="h-full gold-gradient" style="width:${pct}%"></div>
+              </div>
             </div>
           </div>
         `;
       }).join('');
     }
 
-    // ==================== MODULE : SUIVI FONCIER & ACD ====================
-    function openNewFoncierModal() {
-      document.getElementById('foncier-modal')?.classList.remove('hidden');
+    async function advanceMiniCiteLot(idx) {
+      const lot = state.miniCiteLots[idx];
+      if (!lot) return;
+      lot.status = lot.status === 'DISPONIBLE' ? 'OPTION' : 'VENDU';
+      lot.buyer = 'Acquéreur VEFA enregistré';
+
+      if (sb && state.cloudConnected && lot.id) {
+        try {
+          await sb.from('real_estate_assets').update({ status: lot.status }).eq('id', lot.id);
+        } catch (err) {}
+      }
+
+      persistLocalState();
+      renderPromotion();
+      showToast(`Statut du ${lot.code} mis à jour : ${lot.status}`);
     }
 
-    async function saveNewFoncierFile(e) {
+    function openNewLeadModal() {
+      document.getElementById('crm-modal')?.classList.remove('hidden');
+    }
+
+    async function saveNewCrmLead(e) {
       e.preventDefault();
-      const title = document.getElementById('fnc-title').value.trim();
-      const zone = document.getElementById('fnc-zone').value.trim();
-      const proc = document.getElementById('fnc-proc').value;
-      const deadline = document.getElementById('fnc-deadline').value.trim();
-      const ref = 'FNC-2026-' + String(state.foncierFiles.length + 1).padStart(2, '0');
+      const name = document.getElementById('crm-lead-name').value.trim();
+      const phone = document.getElementById('crm-lead-phone').value.trim();
+      const pole = document.getElementById('crm-lead-pole').value;
+      const budget = Number(document.getElementById('crm-lead-budget').value) || 0;
 
-      const newFnc = {
-        ref: ref,
-        title: title,
-        zone: zone,
-        procedure: proc,
-        steps: ['Dossier Initial & Bornage', 'Dossier Technique Géomètre', 'Dépôt Guichet Unique', 'Enquête Administrative', 'Arrêté / Titre Délivré'],
-        currentStep: 0,
-        deadline: deadline
-      };
-      let savedCloud = false;
+      const newLead = { name, phone, pole, budget, stage: 'PROSPECT' };
 
       if (sb && state.cloudConnected) {
         try {
-          const { data } = await sb.from('land_admin_files').insert({
+          const { data } = await sb.from('contacts').insert({
             organization_id: ORG_ID,
-            ref_code: ref,
-            title: title,
-            zone: zone,
-            procedure_type: proc,
-            steps: newFnc.steps,
-            current_step_index: 0
+            contact_type: 'PROSPECT',
+            full_name: name,
+            phone_whatsapp: phone,
+            interest_pole: pole,
+            estimated_budget: budget,
+            crm_stage: 'PROSPECT'
           }).select().single();
-          if (data) {
-            newFnc.id = data.id;
-            savedCloud = true;
-          }
+          if (data) newLead.id = data.id;
         } catch (err) {}
       }
 
-      state.foncierFiles.unshift(newFnc);
+      state.crmLeads.unshift(newLead);
       persistLocalState();
-      renderFoncier();
-      closeModal('foncier-modal');
+      renderCrm();
+      closeModal('crm-modal');
       e.target.reset();
-      showToast(`Nouveau dossier foncier ${ref} créé${savedCloud ? ' dans Supabase Cloud ✓' : ' !'}`);
+      showToast(`Prospect ${name} ajouté au pipeline CRM !`);
     }
 
-    function renderFoncier() {
-      const badge = document.getElementById('badge-foncier-count');
-      if (badge) badge.textContent = `${state.foncierFiles.length} Parcelle${state.foncierFiles.length > 1 ? 's' : ''} suivie${state.foncierFiles.length > 1 ? 's' : ''}`;
+    async function advanceCrmLead(idx, nextStage) {
+      const lead = state.crmLeads[idx];
+      if (!lead) return;
+      lead.stage = nextStage;
 
-      const container = document.getElementById('foncier-list-container');
-      if (!container) return;
-      container.innerHTML = state.foncierFiles.map((f, fIdx) => `
-        <div class="bg-white rounded-2xl p-5 border border-hozy-border card-shadow space-y-4">
-          <div class="flex flex-wrap justify-between items-center gap-2">
-            <div>
-              <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-hozy-goldLight text-hozy-bronze">${f.ref} • ${f.procedure}</span>
-              <h4 class="font-display font-bold text-sm text-hozy-charcoal mt-1">${f.title} — ${f.zone}</h4>
-            </div>
-            <span class="text-xs font-bold text-hozy-bronze">Échéance : ${f.deadline}</span>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
-            ${(f.steps || []).map((st, sIdx) => {
-              const done = sIdx <= f.currentStep;
-              return `
-                <button onclick="setFoncierStep(${fIdx}, ${sIdx})" class="p-2.5 rounded-xl border text-left text-xs transition-all ${done ? 'bg-hozy-bronze text-white border-hozy-bronze font-bold' : 'bg-hozy-cream text-gray-600 border-hozy-border hover:border-hozy-gold'}">
-                  <span class="text-[10px] block opacity-80">Étape ${sIdx + 1}</span>
-                  <span>${st}</span>
-                </button>
-              `;
-            }).join('')}
-          </div>
-        </div>
-      `).join('');
-    }
-
-    async function setFoncierStep(fIdx, sIdx) {
-      const f = state.foncierFiles[fIdx];
-      f.currentStep = sIdx;
-      let savedCloud = false;
-      if (sb && state.cloudConnected && f.id) {
+      if (sb && state.cloudConnected && lead.id) {
         try {
-          await sb.from('land_admin_files').update({ current_step_index: sIdx }).eq('id', f.id);
-          savedCloud = true;
-        } catch (err) {}
-      }
-      persistLocalState();
-      renderFoncier();
-      showToast(`Dossier foncier ${f.ref} mis à jour${savedCloud ? ' dans Supabase Cloud ✓' : '.'}`);
-    }
-
-    // ==================== MODULE : ASSISTANT IA DE PRÉ-CHIFFRAGE ====================
-    function generateAiEstimate() {
-      const type = document.getElementById('ai-project-type').value;
-      const surface = Math.max(25, Number(document.getElementById('ai-surface').value) || 140);
-      const standing = document.getElementById('ai-standing').value;
-
-      const baseRates = {
-        finition: { standard: 75000, confort: 105000, luxe: 145000 },
-        construction: { standard: 220000, confort: 295000, luxe: 390000 },
-        renovation: { standard: 55000, confort: 82000, luxe: 115000 }
-      };
-
-      const rate = baseRates[type][standing];
-      const totalEstimate = surface * rate;
-
-      const breakdown = [
-        { lot: 'Carrelage & Revêtements', pct: 0.24, amount: Math.round(totalEstimate * 0.24) },
-        { lot: 'Menuiserie Bois & Aluminium', pct: 0.28, amount: Math.round(totalEstimate * 0.28) },
-        { lot: 'Placo, Enduit & Peinture', pct: 0.20, amount: Math.round(totalEstimate * 0.20) },
-        { lot: 'Électricité & Plomberie Sanitaire', pct: 0.20, amount: Math.round(totalEstimate * 0.20) },
-        { lot: 'Suivi Technique & Logistique', pct: 0.08, amount: Math.round(totalEstimate * 0.08) }
-      ];
-
-      state.lastAiEstimate = { type, surface, standing, totalEstimate, breakdown };
-
-      document.getElementById('ai-result-box').innerHTML = `
-        <div class="p-5 rounded-2xl bg-hozy-goldLight/60 border border-hozy-gold/40 space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <span class="text-[10px] font-bold uppercase text-hozy-bronze">Estimation IA HOZY CONSTRUCTOR (${surface} m² • Ratio ${formatFCFA(rate)}/m²)</span>
-              <div class="font-display font-extrabold text-xl text-hozy-charcoal mt-0.5">${formatFCFA(totalEstimate)}</div>
-            </div>
-            <button onclick="transferAiToQuote()" class="px-4 py-2.5 rounded-xl bg-hozy-bronze text-white text-xs font-bold hover:bg-hozy-amber transition-all self-start sm:self-auto">
-              Transférer vers un Devis Client →
-            </button>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
-            ${breakdown.map(b => `
-              <div class="bg-white p-3 rounded-xl border border-hozy-border">
-                <span class="text-[10px] font-bold uppercase text-hozy-bronze block">${b.lot}</span>
-                <span class="font-display font-extrabold text-xs text-hozy-charcoal mt-1 block">${formatFCFA(b.amount)}</span>
-                <span class="text-[10px] text-gray-500">${Math.round(b.pct * 100)} % du budget</span>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-      `;
-    }
-
-    async function transferAiToQuote() {
-      if (!state.lastAiEstimate) return;
-      const est = state.lastAiEstimate;
-      const newRef = 'PF-' + String(state.projects.length + 1).padStart(2, '0') + '-2026';
-
-      const newPrj = {
-        id: 'loc-prj-' + Date.now(),
-        ref: newRef,
-        client: 'PROSPECT IA (' + est.surface + ' m²)',
-        phone: '+225 07 00 00 00 00',
-        title: `PROSPECT IA (${est.surface} m²) — ${est.type.toUpperCase()} Standing ${est.standing}`,
-        location: 'Abidjan / Gagnoa',
-        budgetClient: est.totalEstimate,
-        costInternal: Math.round(est.totalEstimate * 0.76),
-        paidByClient: 0,
-        spentReal: 0,
-        progress: 0,
-        phases: [
-          { name: 'Phase 1 : Démarrage & Approvisionnement (40 %)', amount: Math.round(est.totalEstimate * 0.4), pacValidated: false },
-          { name: 'Phase 2 : Exécution Second Œuvre (40 %)', amount: Math.round(est.totalEstimate * 0.4), pacValidated: false },
-          { name: 'Phase 3 : Finitions & Réception (20 %)', amount: Math.round(est.totalEstimate * 0.2), pacValidated: false }
-        ],
-        items: est.breakdown.map(b => ({
-          lot: b.lot.split(' ')[0],
-          designation: `${b.lot} — Estimation IA (${est.surface} m²)`,
-          unit: 'Forfait',
-          qty: 1,
-          costUnit: Math.round(b.amount * 0.76),
-          priceUnit: b.amount,
-          priceBasis: 'CLIENT'
-        }))
-      };
-      let savedCloud = false;
-
-      if (sb && state.cloudConnected) {
-        try {
-          const { data: createdPrj } = await sb.from('projects').insert({
-            organization_id: ORG_ID,
-            ref_code: newRef,
-            project_type: est.type === 'construction' ? 'CONSTRUCTION_TIERS' : 'FINITION',
-            title: newPrj.title,
-            location: newPrj.location,
-            budget_client: newPrj.budgetClient,
-            cost_internal: newPrj.costInternal,
-            paid_by_client: 0,
-            spent_real: 0,
-            progress_percent: 0,
-            status: 'EN_COURS'
-          }).select().single();
-
-          if (createdPrj) {
-            newPrj.id = createdPrj.id;
-            savedCloud = true;
-            await sb.from('quote_items').insert(
-              newPrj.items.map(it => ({
-                project_id: createdPrj.id,
-                lot_name: it.lot,
-                designation: it.designation,
-                unit: it.unit,
-                quantity: it.qty,
-                unit_cost_internal: it.costUnit,
-                unit_price_client: it.priceUnit
-              }))
-            );
-            await sb.from('project_phases').insert(
-              newPrj.phases.map((ph, idx) => ({
-                project_id: createdPrj.id,
-                phase_order: idx + 1,
-                phase_name: ph.name,
-                expected_amount: ph.amount,
-                pac_validated: false
-              }))
-            );
-          }
+          await sb.from('contacts').update({ crm_stage: nextStage }).eq('id', lead.id);
         } catch (err) {}
       }
 
-      state.projects.push(newPrj);
-      state.selectedQuoteIdx = state.projects.length - 1;
       persistLocalState();
-      refreshAllSelectors();
-      renderAllViews();
-      switchTab('devis');
-      showToast(`Nouveau devis ${newRef} créé${savedCloud ? ' dans Supabase Cloud ✓' : ' !'}`);
+      renderCrm();
+      showToast(`${lead.name} déplacé vers l'étape ${nextStage}`);
     }
 
-    // ==================== EXPORT DIRECT CAHIER DES CHARGES WORD (.DOC) ====================
-    function downloadWordSpecifications() {
-      const wordHtml = `
-        <html xmlns:o="urn:schemas-microsoft-com:office:office"
-              xmlns:w="urn:schemas-microsoft-com:office:word"
-              xmlns="http://www.w3.org/TR/REC-html40">
-        <head>
-          <meta charset="utf-8">
-          <title>Cahier des Charges - HOZY CONSTRUCTOR ERP & CRM</title>
-          <style>
-            @page Section1 { size: 21.0cm 29.7cm; margin: 2.0cm 1.8cm 2.0cm 1.8cm; }
-            div.Section1 { page: Section1; }
-            body { font-family: 'Calibri', 'Segoe UI', Arial, sans-serif; font-size: 10.5pt; color: #232323; line-height: 1.35; }
-            .banner { background-color: #71421C; color: #FFFFFF; padding: 18px 22px; border-bottom: 4px solid #B1914E; }
-            .banner h1 { margin: 0 0 4px 0; font-size: 18pt; color: #FFFFFF; }
-            h2 { color: #71421C; font-size: 13pt; border-bottom: 2px solid #B1914E; padding-bottom: 4px; margin-top: 20px; text-transform: uppercase; }
-          </style>
-        </head>
-        <body>
-          <div class="Section1">
-            <div class="banner">
-              <h1>HOZY CONSTRUCTOR SARL</h1>
-              <p><em>« Votre confort notre priorité »</em> — Dossier de Spécifications Fonctionnelles & Techniques (SRS v2.4)</p>
-            </div>
-            <h2>1. Plateforme Unifiée des 9 Pôles Métiers + IA & Cloud Supabase</h2>
-            <p>Application ERP/CRM complète synchronisée en temps réel avec Supabase Cloud : Cockpit Décisionnel avec alertes de dépassement budgétaire (>85%), Devis & Proformas double base (Prix Fournisseur vs Prix Client), Suivi de Chantier (PAC & Journal Terrain), Portail Client Mobile, Gestion Locative complète (ajout, modification, suppression de baux, fiches locataires, encaissements mensuels et Quittancement PDF signé & cacheté par M. TEA OBOU LIONEL PATRICK), Promotion Immobilière VEFA, CRM Kanban, Stocks/Fournisseurs, Prestataires, Suivi Foncier ACD et Assistant IA.</p>
-          </div>
-        </body>
-        </html>
-      `;
+    function sendWhatsappPing(clientName) {
+      const lead = state.crmLeads.find(l => l.name === clientName);
+      const phone = lead ? formatPhoneForWhatsApp(lead.phone) : '';
+      const msg = encodeURIComponent(`Bonjour ${clientName}, ici l'équipe HOZY CONSTRUCTOR (« Votre confort notre priorité »). Nous revenons vers vous concernant votre projet immobilier.`);
+      window.open(phone ? `https://wa.me/${phone}?text=${msg}` : `https://wa.me/?text=${msg}`, '_blank', 'noopener,noreferrer');
+    }
 
-      const blob = new Blob(['\ufeff', wordHtml], { type: 'application/msword;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = 'HOZY_CONSTRUCTOR_Specifications_Detaillees.doc';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-      showToast('Téléchargement du Cahier des Charges Word (.doc) lancé !');
+    function simulateOcrFill() {
+      const labelEl = document.getElementById('exp-label');
+      const lotEl = document.getElementById('exp-lot');
+      const amountEl = document.getElementById('exp-amount');
+      if (labelEl) labelEl.value = 'Quincaillerie du Fromager — 30 sacs ciment CPJ 42.5 + fer à béton';
+      if (lotEl) lotEl.value = 'Carrelage';
+      if (amountEl) amountEl.value = '245000';
+      showToast('Lecture OCR simulée avec succès !');
+    }
+
+    async function saveNewExpense(e) {
+      e.preventDefault();
+      const prjId = document.getElementById('exp-project').value;
+      const label = document.getElementById('exp-label').value.trim();
+      const lot = document.getElementById('exp-lot').value;
+      const amount = Number(document.getElementById('exp-amount').value) || 0;
+      const prj = state.projects.find(p => String(p.id) === String(prjId)) || state.projects[0];
+
+      if (prj) {
+        prj.spentReal += amount;
+        if (sb && state.cloudConnected && prj.id && !String(prj.id).startsWith('loc-')) {
+          try {
+            await sb.from('expenses').insert({
+              organization_id: ORG_ID,
+              project_id: prj.id,
+              lot_name: lot,
+              description: label,
+              amount: amount,
+              ocr_extracted: true
+            });
+            await sb.from('projects').update({ spent_real: prj.spentReal }).eq('id', prj.id);
+          } catch (err) {}
+        }
+      }
+
+      state.expenses.unshift({
+        date: new Date().toLocaleDateString('fr-FR'),
+        project: prj ? prj.title : 'Chantier HOZY',
+        label,
+        lot,
+        amount
+      });
+
+      persistLocalState();
+      renderCockpit();
+      closeModal('ocr-modal');
+      e.target.reset();
+      showToast(`Dépense de ${formatFCFA(amount)} enregistrée et imputée !`);
     }
 
     // ==================== INITIALIZATION ====================
