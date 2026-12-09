@@ -221,11 +221,11 @@
             <span>Suivi Foncier & ACD</span>
           </button>
 
-          <p class="px-3 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-gray-500">Bases de Prix & Logo</p>
+          <p class="px-3 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-gray-500">Bases de Prix & Signature</p>
           <button onclick="switchTab('parametres')" data-tab="parametres" class="nav-btn w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium text-gray-300 hover:bg-white/10 hover:text-white transition-all">
             <span class="flex items-center gap-3">
               <i data-lucide="sliders-horizontal" class="w-4 h-4 text-hozy-gold shrink-0"></i>
-              <span>Bases Prix & Logo</span>
+              <span>Bases Prix, Logo & Cachet</span>
             </span>
             <span id="badge-catalog-count" class="text-[10px] bg-hozy-gold/25 text-hozy-gold px-2 py-0.5 rounded-full font-semibold">24</span>
           </button>
@@ -618,7 +618,7 @@
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-hozy-border pb-4">
               <div>
                 <h4 class="font-display font-bold text-base text-hozy-charcoal">Registre des Baux, Fiches Locataires & Quittancement</h4>
-                <p class="text-xs text-gray-500">Ajoutez, modifiez ou supprimez vos baux et fiches locataires — synchronisé automatiquement avec Supabase Cloud</p>
+                <p class="text-xs text-gray-500">Quittances de loyer signées et cachetées officiellement par M. TEA OBOU LIONEL PATRICK (Gérant)</p>
               </div>
 
               <div class="flex flex-wrap items-center gap-2.5">
@@ -815,33 +815,56 @@
         </section>
 
         <!-- =================================================================== -->
-        <!-- MODULE : BASE DE PRIX FOURNISSEUR, BASE DE PRIX CLIENT & LOGO       -->
+        <!-- MODULE : BASE DE PRIX, LOGO OFFICIEL & CACHET SIGNATURE GÉRANT      -->
         <!-- =================================================================== -->
         <section id="tab-parametres" class="tab-content hidden space-y-6">
-          <div class="bg-white rounded-2xl p-6 border border-hozy-border card-shadow">
-            <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-              <div class="flex items-center gap-4">
-                <div class="w-40 h-32 rounded-2xl bg-white border-2 border-hozy-gold/50 p-1.5 flex items-center justify-center overflow-hidden shrink-0 shadow-xs relative">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Carte 1 : Logo Officiel -->
+            <div class="bg-white rounded-2xl p-6 border border-hozy-border card-shadow flex flex-col justify-between gap-4">
+              <div class="flex items-start gap-4">
+                <div class="w-36 h-28 rounded-2xl bg-white border-2 border-hozy-gold/50 p-1.5 flex items-center justify-center overflow-hidden shrink-0 shadow-xs relative">
                   <img id="settings-logo-preview" src="" alt="Aperçu HC_LOGO" class="w-full h-full object-contain hidden" />
                   <div id="settings-logo-placeholder" class="w-full h-full flex items-center justify-center"></div>
                 </div>
                 <div class="space-y-1.5">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <span class="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-hozy-goldLight text-hozy-bronze">Identité Visuelle Officielle</span>
-                    <span id="logo-status-badge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Rendu officiel fidèle actif ✓</span>
-                  </div>
-                  <h3 class="font-display font-bold text-base text-hozy-charcoal">Logo Officiel HOZY CONSTRUCTOR (<code class="text-hozy-bronze">HC_LOGO_2.jpeg</code>)</h3>
-                  <p class="text-xs text-gray-600 max-w-xl">Votre emblème officiel est reproduit à l'identique (toiture dorée métallisée, cheminée, fenêtre 4 carreaux, orbite dorée et cartouche <strong>HOZY CONSTRUCTOR</strong>). Vous pouvez également importer le fichier image original à tout moment.</p>
+                  <span id="logo-status-badge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Rendu officiel fidèle actif ✓</span>
+                  <h3 class="font-display font-bold text-sm text-hozy-charcoal">Logo Officiel HOZY CONSTRUCTOR</h3>
+                  <p class="text-xs text-gray-600">Apparaît en en-tête de vos Proformas, Devis et Quittances de Loyer PDF.</p>
                 </div>
               </div>
 
-              <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+              <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-hozy-border">
                 <input type="file" id="logo-file-input" accept="image/*" onchange="handleLogoUpload(event)" class="hidden" />
-                <button type="button" onclick="document.getElementById('logo-file-input').click()" class="px-4 py-2.5 rounded-xl gold-gradient text-white text-xs font-bold shadow-sm hover:opacity-95 flex items-center gap-2">
-                  <i data-lucide="upload" class="w-4 h-4"></i> Importer HC_LOGO_2.jpeg
+                <button type="button" onclick="document.getElementById('logo-file-input').click()" class="px-3.5 py-2 rounded-xl gold-gradient text-white text-xs font-bold shadow-sm hover:opacity-95 flex items-center gap-1.5">
+                  <i data-lucide="upload" class="w-3.5 h-3.5"></i> Importer HC_LOGO_2.jpeg
                 </button>
-                <button type="button" onclick="resetCustomLogo()" class="px-3.5 py-2.5 rounded-xl border border-hozy-border text-xs font-semibold text-gray-600 hover:bg-hozy-cream">
+                <button type="button" onclick="resetCustomLogo()" class="px-3 py-2 rounded-xl border border-hozy-border text-xs font-semibold text-gray-600 hover:bg-hozy-cream">
                   Logo par défaut
+                </button>
+              </div>
+            </div>
+
+            <!-- Carte 2 : Cachet & Signature Officielle du Gérant -->
+            <div class="bg-white rounded-2xl p-6 border border-hozy-border card-shadow flex flex-col justify-between gap-4">
+              <div class="flex items-start gap-4">
+                <div class="w-40 h-28 rounded-2xl bg-white border-2 border-hozy-gold/50 p-1.5 flex items-center justify-center overflow-hidden shrink-0 shadow-xs relative">
+                  <img id="settings-stamp-preview" src="" alt="Cachet & Signature Gérant" class="w-full h-full object-contain hidden" />
+                  <div id="settings-stamp-placeholder" class="w-full h-full flex items-center justify-center"></div>
+                </div>
+                <div class="space-y-1.5">
+                  <span id="stamp-status-badge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Cachet & Signature Gérant actifs ✓</span>
+                  <h3 class="font-display font-bold text-sm text-hozy-charcoal">Cachet & Signature — M. TEA OBOU LIONEL PATRICK (Gérant)</h3>
+                  <p class="text-xs text-gray-600">Apposés automatiquement sous votre nom et titre sur toutes les Quittances de Loyer PDF.</p>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-hozy-border">
+                <input type="file" id="stamp-file-input" accept="image/*" onchange="handleStampUpload(event)" class="hidden" />
+                <button type="button" onclick="document.getElementById('stamp-file-input').click()" class="px-3.5 py-2 rounded-xl gold-gradient text-white text-xs font-bold shadow-sm hover:opacity-95 flex items-center gap-1.5">
+                  <i data-lucide="stamp" class="w-3.5 h-3.5"></i> Importer scan cachet/signature
+                </button>
+                <button type="button" onclick="resetCustomStamp()" class="px-3 py-2 rounded-xl border border-hozy-border text-xs font-semibold text-gray-600 hover:bg-hozy-cream">
+                  Cachet par défaut
                 </button>
               </div>
             </div>
@@ -1641,6 +1664,7 @@
       selectedRentPeriod: '2026-12',
       cloudConnected: false,
       customLogoDataUrl: null,
+      customStampDataUrl: null,
       projects: JSON.parse(JSON.stringify(DEFAULT_OFFLINE_DATA.projects)),
       siteLogs: JSON.parse(JSON.stringify(DEFAULT_OFFLINE_DATA.siteLogs)),
       catalogItems: JSON.parse(JSON.stringify(DEFAULT_OFFLINE_DATA.catalogItems)),
@@ -1690,13 +1714,13 @@
           leases: state.leases,
           savTickets: state.savTickets
         };
-        localStorage.setItem('hozy_erp_local_cache_v6', JSON.stringify(snapshot));
+        localStorage.setItem('hozy_erp_local_cache_v7', JSON.stringify(snapshot));
       } catch (e) {}
     }
 
     function restoreLocalState() {
       try {
-        const raw = localStorage.getItem('hozy_erp_local_cache_v6') || localStorage.getItem('hozy_erp_local_cache_v5');
+        const raw = localStorage.getItem('hozy_erp_local_cache_v7') || localStorage.getItem('hozy_erp_local_cache_v6');
         if (!raw) return;
         const saved = JSON.parse(raw);
         if (saved.projects?.length) state.projects = saved.projects;
@@ -2076,6 +2100,7 @@
 
     function renderAllViews() {
       applyBrandLogo();
+      applyBrandStamp();
       renderCockpit();
       renderPromotion();
       renderQuoteModule();
@@ -2091,7 +2116,7 @@
       lucide.createIcons();
     }
 
-    // ==================== LOGO OFFICIEL HOZY CONSTRUCTOR ====================
+    // ==================== LOGO OFFICIEL & CACHET SIGNATURE DU GÉRANT ====================
     function getActiveLogoDataUrl() {
       if (state.customLogoDataUrl) return state.customLogoDataUrl;
       try {
@@ -2102,6 +2127,52 @@
         }
       } catch (e) {}
       return null;
+    }
+
+    function getActiveStampDataUrl() {
+      if (state.customStampDataUrl) return state.customStampDataUrl;
+      try {
+        const stored = localStorage.getItem('hozy_custom_stamp_dataurl');
+        if (stored) {
+          state.customStampDataUrl = stored;
+          return stored;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    // Représentation vectorielle haute fidélité du cachet bleu rectangulaire & signature manuscrite de M. TEA OBOU LIONEL PATRICK (Gérant)
+    // Représentation vectorielle haute fidélité du cachet bleu incliné & signature manuscrite de M. TEA OBOU LIONEL PATRICK (Gérant)
+    function getOfficialStampSvgMarkup(wrapperClass = 'w-56 h-28') {
+      return `
+        <div class="${wrapperClass} bg-white flex items-center justify-center shrink-0 select-none overflow-hidden">
+          <svg viewBox="0 0 440 255" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
+            <rect x="0" y="0" width="440" height="255" fill="#FFFFFF" />
+            <!-- Ensemble tampon bleu & signature incliné à -19° exactement comme le cachet officiel -->
+            <g transform="translate(215, 132) rotate(-19) translate(-215, -132)">
+              <!-- Signature manuscrite avec grande boucle supérieure arrondie -->
+              <g fill="none" stroke="#363940" stroke-linecap="round" stroke-linejoin="round">
+                <!-- Boucle supérieure haute -->
+                <path d="M 96,62 C 88,36 122,22 146,35 C 166,46 154,68 124,78 C 142,84 176,78 214,68" stroke-width="5.2" />
+                <!-- Grand ovale enveloppant -->
+                <path d="M 155,44 C 108,28 54,62 56,104 C 58,142 126,144 198,104 C 242,80 264,62 256,56 C 248,50 202,74 146,102" stroke-width="4.8" />
+                <!-- Trait diagonal traversant vers la droite -->
+                <path d="M 46,136 L 385,54" stroke-width="5.2" />
+              </g>
+
+              <!-- Texte du tampon officiel bleu encre (sans encadré) -->
+              <g fill="#1F3BA8" font-family="'Arial Narrow', 'Inter', Arial, sans-serif">
+                <text x="92" y="153" font-weight="800" font-size="23.5" letter-spacing="0.4">HOZY CONSTRUCTOR</text>
+                <text x="92" y="172" font-weight="700" font-size="13.2" letter-spacing="0.1">GAGNOA SOGEPHIA Lot 654 Ilot N°123</text>
+                <text x="92" y="189" font-weight="700" font-size="12.2" letter-spacing="0.05">Tél: 07 89 87 30 12 / 07 79 49 71 98 / +337 55 82 23 42</text>
+                <text x="108" y="206" font-weight="700" font-size="12.8" letter-spacing="0.1">E-mail: lioneltea@gmail.com</text>
+                <text x="96" y="223" font-weight="700" font-size="12.8" letter-spacing="0.1">Siège social: Gagnoa - BP 192 Gagnoa</text>
+                <text x="95" y="240" font-weight="700" font-size="12.6" letter-spacing="0.1">CC: 2126034 F  N°RCCM: CI-GAG-2021-B-217</text>
+              </g>
+            </g>
+          </svg>
+        </div>
+      `;
     }
 
     function getOfficialLogoSvgMarkup(wrapperClass = 'w-40 h-32') {
@@ -2190,7 +2261,6 @@
         }
         if (statusBadge) {
           statusBadge.textContent = 'Image originale importée active ✓';
-          statusBadge.className = 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
         }
       } else {
         if (sbImg && sbSvg) {
@@ -2207,15 +2277,41 @@
         }
         if (statusBadge) {
           statusBadge.textContent = 'Rendu officiel fidèle actif ✓';
-          statusBadge.className = 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
         }
       }
     }
 
-    function processUploadedLogoExact(img) {
+    function applyBrandStamp() {
+      const stampSrc = getActiveStampDataUrl();
+      const stImg = document.getElementById('settings-stamp-preview');
+      const stPh = document.getElementById('settings-stamp-placeholder');
+      const badge = document.getElementById('stamp-status-badge');
+
+      if (stPh) stPh.innerHTML = getOfficialStampSvgMarkup('w-full h-full');
+
+      if (stampSrc) {
+        if (stImg && stPh) {
+          stImg.src = stampSrc;
+          stImg.style.display = 'block';
+          stImg.classList.remove('hidden');
+          stPh.style.display = 'none';
+          stPh.classList.add('hidden');
+        }
+        if (badge) badge.textContent = 'Scan cachet & signature importé actif ✓';
+      } else {
+        if (stImg && stPh) {
+          stImg.style.display = 'none';
+          stImg.classList.add('hidden');
+          stPh.style.display = 'flex';
+          stPh.classList.remove('hidden');
+        }
+        if (badge) badge.textContent = 'Cachet & Signature Gérant actifs ✓';
+      }
+    }
+
+    function processUploadedImageClean(img, maxDim = 600) {
       const sw = img.width || 487;
       const sh = img.height || 480;
-      const maxDim = 600;
       const scale = Math.min(1, maxDim / Math.max(sw, sh));
       const outW = Math.round(sw * scale);
       const outH = Math.round(sh * scale);
@@ -2227,7 +2323,7 @@
       ctx.fillStyle = '#FFFFFF';
       ctx.fillRect(0, 0, outW, outH);
       ctx.drawImage(img, 0, 0, outW, outH);
-      return canvas.toDataURL('image/jpeg', 0.95);
+      return canvas.toDataURL('image/png', 0.95);
     }
 
     function handleLogoUpload(event) {
@@ -2244,7 +2340,7 @@
         const img = new Image();
         img.onload = async function() {
           try {
-            const exactDataUrl = processUploadedLogoExact(img);
+            const exactDataUrl = processUploadedImageClean(img, 600);
             state.customLogoDataUrl = exactDataUrl;
             try { localStorage.setItem('hozy_custom_logo_dataurl', exactDataUrl); } catch (err) {}
             applyBrandLogo();
@@ -2256,7 +2352,7 @@
           } catch (canvasErr) {
             try { localStorage.setItem('hozy_custom_logo_dataurl', rawDataUrl); } catch (e2) {}
           }
-          showToast(`Logo « ${file.name} » sauvegardé dans Supabase Cloud !`);
+          showToast(`Logo « ${file.name} » enregistré dans Supabase Cloud !`);
         };
         img.src = rawDataUrl;
       };
@@ -2274,6 +2370,42 @@
       }
       applyBrandLogo();
       showToast('Logo officiel HOZY CONSTRUCTOR restauré.');
+    }
+
+    function handleStampUpload(event) {
+      const inputEl = event.target;
+      const file = inputEl && inputEl.files ? inputEl.files[0] : null;
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const rawDataUrl = e.target.result;
+        state.customStampDataUrl = rawDataUrl;
+        applyBrandStamp();
+
+        const img = new Image();
+        img.onload = function() {
+          try {
+            const exactDataUrl = processUploadedImageClean(img, 650);
+            state.customStampDataUrl = exactDataUrl;
+            try { localStorage.setItem('hozy_custom_stamp_dataurl', exactDataUrl); } catch (err) {}
+            applyBrandStamp();
+          } catch (canvasErr) {
+            try { localStorage.setItem('hozy_custom_stamp_dataurl', rawDataUrl); } catch (e2) {}
+          }
+          showToast(`Cachet & signature « ${file.name} » activés sur les quittances !`);
+        };
+        img.src = rawDataUrl;
+      };
+      reader.readAsDataURL(file);
+      inputEl.value = '';
+    }
+
+    function resetCustomStamp() {
+      state.customStampDataUrl = null;
+      try { localStorage.removeItem('hozy_custom_stamp_dataurl'); } catch (e) {}
+      applyBrandStamp();
+      showToast('Cachet officiel & signature de M. TEA OBOU LIONEL PATRICK restaurés.');
     }
 
     // ==================== GESTIONNAIRE BASE PRIX FOURNISSEUR & BASE PRIX CLIENT ====================
@@ -2887,10 +3019,15 @@
       if (!prj) return;
       const items = prj.items.length ? prj.items : [{ lot: 'Forfait', designation: prj.title, unit: 'Ens', qty: 1, priceUnit: prj.budgetClient }];
       const logoSrc = getActiveLogoDataUrl();
+      const stampSrc = getActiveStampDataUrl();
 
       const logoMarkup = logoSrc
         ? `<div class="w-44 h-36 bg-white flex items-center justify-center shrink-0 overflow-hidden"><img src="${logoSrc}" alt="HOZY CONSTRUCTOR" class="w-full h-full object-contain" /></div>`
         : getOfficialLogoSvgMarkup('w-44 h-36');
+
+      const stampMarkup = stampSrc
+        ? `<div class="w-56 h-28 bg-white inline-flex items-center justify-end overflow-hidden"><img src="${stampSrc}" alt="Cachet et Signature HOZY CONSTRUCTOR" class="w-full h-full object-contain" /></div>`
+        : getOfficialStampSvgMarkup('w-56 h-28 inline-flex');
 
       document.getElementById('proforma-modal-header-title').innerHTML = `<i data-lucide="file-text" class="w-4 h-4 text-hozy-gold"></i> Aperçu Proforma Officielle — ${prj.ref}`;
       document.getElementById('print-area').innerHTML = `
@@ -2968,16 +3105,18 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-8 pt-6 border-t border-gray-200 text-xs">
+        <div class="grid grid-cols-2 gap-8 pt-6 border-t border-gray-200 text-xs items-start">
           <div>
             <p class="font-bold text-hozy-charcoal">Pour le Client (Bon pour accord)</p>
             <p class="text-[11px] text-gray-500 mt-0.5">${prj.client}</p>
-            <div class="h-14"></div>
+            <div class="h-24"></div>
           </div>
           <div class="text-right">
-            <p class="font-bold text-hozy-bronze">La Direction — HOZY CONSTRUCTOR</p>
-            <p class="text-[11px] text-gray-500 mt-0.5">M. TEA OBOU LIONEL PATRICK (Gérant)</p>
-            <div class="h-14"></div>
+            <p class="font-bold text-hozy-bronze">M. TEA OBOU LIONEL PATRICK</p>
+            <p class="text-[11px] font-semibold text-gray-600 mt-0.5">Gérant — HOZY CONSTRUCTOR SARL</p>
+            <div class="mt-2 flex justify-end">
+              ${stampMarkup}
+            </div>
           </div>
         </div>
       `;
@@ -3472,10 +3611,10 @@
         prestataires: ['Prestataires & Sous-Traitants', 'Suivi des marchés main-d’œuvre, acomptes et évaluation qualité'],
         promotion: ['Promotion Immobilière — Mini-Cité', 'Bilan d’opération VEFA et plan de masse interactif des lots'],
         ventes: ['Vente de Biens & Financement', 'Catalogue commercial et simulateur d’échéancier acquéreur'],
-        immobilier: ['Gestion Immobilière, Locative & SAV', 'Ajout, modification et suppression de baux, fiches locataires et quittances PDF'],
+        immobilier: ['Gestion Immobilière, Locative & SAV', 'Quittances de loyer signées et cachetées par M. TEA OBOU LIONEL PATRICK (Gérant)'],
         crm: ['CRM & Pipeline Commercial', 'Suivi des prospects locaux et diaspora avec relances WhatsApp'],
         foncier: ['Suivi Foncier & Coffre-fort ACD', 'Progression étape par étape des procédures administratives'],
-        parametres: ['Base Prix Fournisseur, Base Prix Client & Logo', 'Gérez vos deux grilles tarifaires BTP et le logo officiel HOZY CONSTRUCTOR']
+        parametres: ['Bases Prix, Logo & Cachet Signature', 'Gérez vos grilles tarifaires BTP, votre logo et votre cachet/signature officiel']
       };
       if (titles[tabId]) {
         document.getElementById('page-title').textContent = titles[tabId][0];
@@ -4080,9 +4219,15 @@
       const lease = state.leases[idx];
       if (!lease) return;
       const logoSrc = getActiveLogoDataUrl();
+      const stampSrc = getActiveStampDataUrl();
+
       const logoMarkup = logoSrc
         ? `<div class="w-40 h-32 bg-white flex items-center justify-center shrink-0 overflow-hidden"><img src="${logoSrc}" alt="HOZY CONSTRUCTOR" class="w-full h-full object-contain" /></div>`
         : getOfficialLogoSvgMarkup('w-40 h-32');
+
+      const stampMarkup = stampSrc
+        ? `<div class="w-60 h-28 bg-white inline-flex items-center justify-end overflow-hidden"><img src="${stampSrc}" alt="Cachet et Signature M. TEA OBOU LIONEL PATRICK" class="w-full h-full object-contain" /></div>`
+        : getOfficialStampSvgMarkup('w-60 h-28 inline-flex');
 
       const periodLabel = RENT_PERIOD_LABELS[state.selectedRentPeriod] || 'Décembre 2026';
       const paidDate = (lease.paidMonths && lease.paidMonths[state.selectedRentPeriod]) || new Date().toLocaleDateString('fr-FR');
@@ -4131,11 +4276,18 @@
           <p class="text-gray-600">Dépôt de garantie (caution) détenu au dossier : <strong>${formatFCFA(lease.deposit || lease.rent * 2)}</strong>. Dont quittance, sous réserve de tous mes droits et sans préjudice des termes antérieurs ou à échoir.</p>
         </div>
 
-        <div class="flex justify-end pt-4 border-t border-gray-200 text-xs">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 pt-4 border-t border-gray-200 text-xs">
+          <div class="text-[11px] text-gray-500">
+            <p class="font-semibold text-hozy-charcoal">Fait à Gagnoa, le ${paidDate}</p>
+            <p>Document numérique authentifié par HOZY CONSTRUCTOR SARL.</p>
+          </div>
           <div class="text-right">
-            <p class="font-bold text-hozy-bronze">Cachet & Signature de l'Administrateur de Biens</p>
-            <p class="text-[11px] text-gray-500 mt-0.5">HOZY CONSTRUCTOR SARL — Gagnoa</p>
-            <div class="h-14"></div>
+            <p class="font-extrabold text-hozy-bronze text-xs">M. TEA OBOU LIONEL PATRICK</p>
+            <p class="text-[11px] font-bold text-gray-700">Gérant</p>
+            <p class="text-[10px] text-gray-500 mb-1.5">Cachet & Signature de l'Administrateur de Biens</p>
+            <div class="flex justify-end">
+              ${stampMarkup}
+            </div>
           </div>
         </div>
       `;
@@ -4445,7 +4597,7 @@
               <p><em>« Votre confort notre priorité »</em> — Dossier de Spécifications Fonctionnelles & Techniques (SRS v2.4)</p>
             </div>
             <h2>1. Plateforme Unifiée des 9 Pôles Métiers + IA & Cloud Supabase</h2>
-            <p>Application ERP/CRM complète synchronisée en temps réel avec Supabase Cloud : Cockpit Décisionnel avec alertes de dépassement budgétaire (>85%), Devis & Proformas double base (Prix Fournisseur vs Prix Client), Suivi de Chantier (PAC & Journal Terrain), Portail Client Mobile, Gestion Locative complète (ajout, modification, suppression de baux, fiches locataires, encaissements mensuels et Quittancement PDF), Promotion Immobilière VEFA, CRM Kanban, Stocks/Fournisseurs, Prestataires, Suivi Foncier ACD et Assistant IA.</p>
+            <p>Application ERP/CRM complète synchronisée en temps réel avec Supabase Cloud : Cockpit Décisionnel avec alertes de dépassement budgétaire (>85%), Devis & Proformas double base (Prix Fournisseur vs Prix Client), Suivi de Chantier (PAC & Journal Terrain), Portail Client Mobile, Gestion Locative complète (ajout, modification, suppression de baux, fiches locataires, encaissements mensuels et Quittancement PDF signé & cacheté par M. TEA OBOU LIONEL PATRICK), Promotion Immobilière VEFA, CRM Kanban, Stocks/Fournisseurs, Prestataires, Suivi Foncier ACD et Assistant IA.</p>
           </div>
         </body>
         </html>
@@ -4466,6 +4618,7 @@
     // ==================== INITIALIZATION ====================
     window.addEventListener('DOMContentLoaded', async () => {
       applyBrandLogo();
+      applyBrandStamp();
       await syncAllFromSupabase(false);
       generateAiEstimate();
       lucide.createIcons();
