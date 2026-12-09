@@ -1536,8 +1536,86 @@
       }
     }
 
+    function buildPdfOptions(filename) {
+      return {
+        margin: [8, 8, 8, 8],
+        filename: filename,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+    }
+
+    async function sendRentReceiptWhatsAppWithPdf(idx, event) {
+      if (event) event.preventDefault();
+      const l = state.leases[idx];
+      if (!l) return false;
+
+      // Assurer que l'aperçu de la quittance est rendu dans #print-area pour générer le PDF exact
+      const modal = document.getElementById('proforma-modal');
+      const wasHidden = modal && modal.classList.contains('hidden');
+      if (wasHidden) {
+        openRentReceiptPreview(idx, false);
+      }
+
+      const period = state.selectedRentPeriod;
+      const periodLabel = RENT_PERIOD_LABELS[period] || period;
+      const paidDate = (l.paidMonths && l.paidMonths[period]) || new Date().toLocaleDateString('fr-FR');
+      const receiptRef = `QUIT-${l.id}-${period.replace('-', '')}`;
+      const filename = `${receiptRef}_${l.tenant.replace(/[^a-zA-Z0-9_-]/g, '_')}.pdf`;
+      const waUrl = buildLeaseWhatsAppUrl(idx);
+
+      const messageText = (l.paidMonths && l.paidMonths[period])
+        ? `Bonjour ${l.tenant},\n\nVeuillez trouver ci-joint votre *Quittance de Loyer officielle (${receiptRef})* d'un montant de *${formatFCFA(l.rent)}* pour la période de *${periodLabel}* (Bien : ${l.asset}), réglé le ${paidDate}.\n\nCordialement,\nM. TEA OBOU LIONEL PATRICK — Gérant\nHOZY CONSTRUCTOR SARL (« Votre confort notre priorité »)`
+        : `Bonjour ${l.tenant},\n\nVeuillez trouver ci-joint le relevé de loyer (*${receiptRef}*) d'un montant de *${formatFCFA(l.rent)}* pour la période de *${periodLabel}* (Bien : ${l.asset}).\n\nCordialement,\nM. TEA OBOU LIONEL PATRICK — Gérant\nHOZY CONSTRUCTOR SARL`;
+
+      const element = document.getElementById('print-area');
+      if (typeof html2pdf !== 'undefined' && element) {
+        try {
+          showToast('Génération de la quittance PDF pour WhatsApp...');
+          await new Promise(resolve => setTimeout(resolve, 180));
+          const pdfBlob = await html2pdf().set(buildPdfOptions(filename)).from(element).outputPdf('blob');
+          const pdfFile = new File([pdfBlob], filename, { type: 'application/pdf' });
+
+          // 1. Sur mobile / tablette (Web Share API avec pièce jointe PDF) : joint le fichier PDF directement à WhatsApp
+          if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+            await navigator.share({
+              files: [pdfFile],
+              title: `Quittance de Loyer ${receiptRef}`,
+              text: messageText
+            });
+            showToast('Quittance PDF partagée avec le message WhatsApp ✓');
+            return false;
+          }
+
+          // 2. Sur ordinateur : télécharge automatiquement la quittance PDF et ouvre WhatsApp avec le message
+          const blobUrl = URL.createObjectURL(pdfBlob);
+          const dlLink = document.createElement('a');
+          dlLink.href = blobUrl;
+          dlLink.download = filename;
+          document.body.appendChild(dlLink);
+          dlLink.click();
+          document.body.removeChild(dlLink);
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+
+          window.open(waUrl, '_blank', 'noopener,noreferrer');
+          showToast(`Quittance PDF « ${filename} » téléchargée — joignez-la dans WhatsApp !`);
+          return false;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return false;
+          console.warn('Partage PDF WhatsApp repli:', err);
+        }
+      }
+
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+      return false;
+    }
+
     function prepareWhatsAppLinkClick(e) {
       updateWhatsAppAnchorHref();
+      if (state.currentPreviewDoc && state.currentPreviewDoc.type === 'QUITTANCE') {
+        return sendRentReceiptWhatsAppWithPdf(state.currentPreviewDoc.index, e);
+      }
       return true;
     }
 
@@ -4363,8 +4441,8 @@
                     <button onclick="openDeleteLeaseModal(${idx})" class="p-1.5 rounded-lg border border-hozy-border text-red-600 hover:bg-red-50" title="Supprimer le bail et la fiche locataire">
                       <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                     </button>
-                    <a href="${buildLeaseWhatsAppUrl(idx)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-[#25D366] hover:bg-[#1EBE5D] text-white text-[11px] font-bold flex items-center gap-1" title="Envoyer directement par WhatsApp au locataire">
-                      <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp
+                    <a href="${buildLeaseWhatsAppUrl(idx)}" onclick="return sendRentReceiptWhatsAppWithPdf(${idx}, event)" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-[#25D366] hover:bg-[#1EBE5D] text-white text-[11px] font-bold flex items-center gap-1 cursor-pointer" title="Générer la quittance PDF et l'envoyer par WhatsApp au locataire">
+                      <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp + PDF
                     </a>
                     ${paidDate
                       ? `<button onclick="openRentReceiptPreview(${idx}, true)" class="px-2.5 py-1.5 rounded-lg bg-hozy-charcoal hover:bg-black text-white text-[11px] font-bold flex items-center gap-1" title="Télécharger directement le fichier PDF">
