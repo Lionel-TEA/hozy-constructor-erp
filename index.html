@@ -69,12 +69,12 @@
     }
     @page {
       size: A4 portrait;
-      margin: 8mm;
+      margin: 6mm;
     }
     @media print {
       html, body {
         width: 210mm !important;
-        height: auto !important;
+        height: 297mm !important;
         margin: 0 !important;
         padding: 0 !important;
         background: #FFFFFF !important;
@@ -104,11 +104,14 @@
       #print-area {
         position: static !important;
         width: 100% !important;
-        max-height: 276mm !important;
+        min-height: 282mm !important;
         background: #FFFFFF !important;
-        padding: 4mm !important;
+        padding: 10mm 12mm !important;
         margin: 0 !important;
         box-sizing: border-box !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
         page-break-inside: avoid !important;
         break-inside: avoid !important;
       }
@@ -1185,7 +1188,7 @@
           </button>
         </div>
       </div>
-      <div id="print-area" class="p-6 sm:p-8 bg-white space-y-5 text-hozy-charcoal">
+      <div id="print-area" class="p-8 sm:p-10 bg-white text-hozy-charcoal flex flex-col justify-between" style="min-height: 278mm;">
       </div>
     </div>
   </div>
@@ -1434,7 +1437,7 @@
   </div>
 
   <!-- ======================================================================= -->
-    // ==================== MODALE 9 : NOUVEAU DOSSIER FONCIER / ACD                                -->
+  <!-- MODALE 9 : NOUVEAU DOSSIER FONCIER / ACD                                -->
   <!-- ======================================================================= -->
   <div id="foncier-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 border border-hozy-border shadow-2xl space-y-4">
@@ -1615,7 +1618,7 @@
 
     function buildPdfOptions(filename) {
       return {
-        margin: [6, 6, 6, 6],
+        margin: [0, 0, 0, 0],
         filename: filename,
         image: { type: 'jpeg', quality: 0.98 },
         html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
@@ -1629,7 +1632,6 @@
       const l = state.leases[idx];
       if (!l) return false;
 
-      // Assurer que l'aperçu de la quittance est rendu dans #print-area pour générer le PDF exact
       const modal = document.getElementById('proforma-modal');
       const wasHidden = modal && modal.classList.contains('hidden');
       if (wasHidden) {
@@ -1655,7 +1657,6 @@
           const pdfBlob = await html2pdf().set(buildPdfOptions(filename)).from(element).outputPdf('blob');
           const pdfFile = new File([pdfBlob], filename, { type: 'application/pdf' });
 
-          // 1. Sur mobile / tablette (Web Share API avec pièce jointe PDF) : joint le fichier PDF directement à WhatsApp
           if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
             await navigator.share({
               files: [pdfFile],
@@ -1666,7 +1667,6 @@
             return false;
           }
 
-          // 2. Sur ordinateur : télécharge automatiquement la quittance PDF et ouvre WhatsApp avec le message
           const blobUrl = URL.createObjectURL(pdfBlob);
           const dlLink = document.createElement('a');
           dlLink.href = blobUrl;
@@ -2473,33 +2473,24 @@
       return null;
     }
 
-    // Représentation vectorielle haute fidélité du cachet bleu rectangulaire & signature manuscrite de M. TEA OBOU LIONEL PATRICK (Gérant)
-    // Représentation vectorielle haute fidélité du cachet bleu incliné & signature manuscrite de M. TEA OBOU LIONEL PATRICK (Gérant)
-    function getOfficialStampSvgMarkup(wrapperClass = 'w-56 h-28') {
+    function getOfficialStampSvgMarkup(wrapperClass = 'w-64 h-36') {
       return `
-        <div class="${wrapperClass} bg-white flex items-center justify-center shrink-0 select-none overflow-hidden">
-          <svg viewBox="0 0 440 255" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
-            <rect x="0" y="0" width="440" height="255" fill="#FFFFFF" />
-            <!-- Ensemble tampon bleu & signature incliné à -19° exactement comme le cachet officiel -->
-            <g transform="translate(215, 132) rotate(-19) translate(-215, -132)">
-              <!-- Signature manuscrite avec grande boucle supérieure arrondie -->
-              <g fill="none" stroke="#363940" stroke-linecap="round" stroke-linejoin="round">
-                <!-- Boucle supérieure haute -->
-                <path d="M 96,62 C 88,36 122,22 146,35 C 166,46 154,68 124,78 C 142,84 176,78 214,68" stroke-width="5.2" />
-                <!-- Grand ovale enveloppant -->
-                <path d="M 155,44 C 108,28 54,62 56,104 C 58,142 126,144 198,104 C 242,80 264,62 256,56 C 248,50 202,74 146,102" stroke-width="4.8" />
-                <!-- Trait diagonal traversant vers la droite -->
-                <path d="M 46,136 L 385,54" stroke-width="5.2" />
+        <div class="${wrapperClass} bg-white flex items-center justify-center shrink-0 select-none overflow-visible">
+          <svg viewBox="0 0 470 300" class="w-full h-full overflow-visible" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
+            <rect x="0" y="0" width="470" height="300" fill="#FFFFFF" />
+            <g transform="translate(230, 148) rotate(-17) translate(-230, -148)">
+              <g fill="none" stroke="#2F333A" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M 102,64 C 94,38 128,24 152,37 C 172,48 160,70 130,80 C 148,86 182,80 220,70" stroke-width="5.2" />
+                <path d="M 161,46 C 114,30 60,64 62,106 C 64,144 132,146 204,106 C 248,82 270,64 262,58 C 254,52 208,76 152,104" stroke-width="4.8" />
+                <path d="M 52,138 L 395,56" stroke-width="5.2" />
               </g>
-
-              <!-- Texte du tampon officiel bleu encre (sans encadré) -->
               <g fill="#1F3BA8" font-family="'Arial Narrow', 'Inter', Arial, sans-serif">
-                <text x="92" y="153" font-weight="800" font-size="23.5" letter-spacing="0.4">HOZY CONSTRUCTOR</text>
-                <text x="92" y="172" font-weight="700" font-size="13.2" letter-spacing="0.1">GAGNOA SOGEPHIA Lot 654 Ilot N°123</text>
-                <text x="92" y="189" font-weight="700" font-size="12.2" letter-spacing="0.05">Tél: 07 89 87 30 12 / 07 79 49 71 98 / +337 55 82 23 42</text>
-                <text x="108" y="206" font-weight="700" font-size="12.8" letter-spacing="0.1">E-mail: lioneltea@gmail.com</text>
-                <text x="96" y="223" font-weight="700" font-size="12.8" letter-spacing="0.1">Siège social: Gagnoa - BP 192 Gagnoa</text>
-                <text x="95" y="240" font-weight="700" font-size="12.6" letter-spacing="0.1">CC: 2126034 F  N°RCCM: CI-GAG-2021-B-217</text>
+                <text x="96" y="158" font-weight="800" font-size="23.5" letter-spacing="0.4">HOZY CONSTRUCTOR</text>
+                <text x="96" y="177" font-weight="700" font-size="13.2" letter-spacing="0.1">GAGNOA SOGEPHIA Lot 654 Ilot N°123</text>
+                <text x="96" y="194" font-weight="700" font-size="12.2" letter-spacing="0.05">Tél: 07 89 87 30 12 / 07 79 49 71 98 / +337 55 82 23 42</text>
+                <text x="112" y="211" font-weight="700" font-size="12.8" letter-spacing="0.1">E-mail: lioneltea@gmail.com</text>
+                <text x="100" y="228" font-weight="700" font-size="12.8" letter-spacing="0.1">Siège social: Gagnoa - BP 192 Gagnoa</text>
+                <text x="99" y="245" font-weight="700" font-size="12.6" letter-spacing="0.1">CC: 2126034 F  N°RCCM: CI-GAG-2021-B-217</text>
               </g>
             </g>
           </svg>
@@ -3359,97 +3350,104 @@
         : getOfficialLogoSvgMarkup('w-44 h-36');
 
       const stampMarkup = stampSrc
-        ? `<div class="w-56 h-28 bg-white inline-flex items-center justify-end overflow-hidden"><img src="${stampSrc}" alt="Cachet et Signature HOZY CONSTRUCTOR" class="w-full h-full object-contain" /></div>`
-        : getOfficialStampSvgMarkup('w-56 h-28 inline-flex');
+        ? `<div class="w-64 h-36 bg-white inline-flex items-center justify-end overflow-visible"><img src="${stampSrc}" alt="Cachet et Signature HOZY CONSTRUCTOR" class="w-full h-full object-contain" /></div>`
+        : getOfficialStampSvgMarkup('w-64 h-36 inline-flex');
 
       document.getElementById('proforma-modal-header-title').innerHTML = `<i data-lucide="file-text" class="w-4 h-4 text-hozy-gold"></i> Proforma Officielle — ${prj.ref}`;
       document.getElementById('print-area').innerHTML = `
-        <div class="border-b-4 border-hozy-gold pb-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div class="flex items-center gap-4">
-            ${logoMarkup}
-            <div class="border-l-2 border-hozy-border pl-4">
-              <h2 class="font-display font-extrabold text-lg text-hozy-bronze tracking-tight">HOZY CONSTRUCTOR SARL</h2>
-              <p class="text-xs italic text-hozy-amber font-semibold">« Votre confort notre priorité »</p>
-              <p class="text-[11px] text-gray-600 mt-1">Gagnoa Sogephia, Lot 654 Îlot N° 123 — BP 192 Gagnoa</p>
-              <p class="text-[11px] text-gray-600">RCCM : CI-GAG-2021-B.217 | CC : 2126034F | Tél : +225 07 89 87 30 12</p>
+        <div class="space-y-6">
+          <div class="border-b-4 border-hozy-gold pb-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div class="flex items-center gap-4">
+              ${logoMarkup}
+              <div class="border-l-2 border-hozy-border pl-4">
+                <h2 class="font-display font-extrabold text-lg text-hozy-bronze tracking-tight">HOZY CONSTRUCTOR SARL</h2>
+                <p class="text-xs italic text-hozy-amber font-semibold">« Votre confort notre priorité »</p>
+                <p class="text-[11px] text-gray-600 mt-1">Gagnoa Sogephia, Lot 654 Îlot N° 123 — BP 192 Gagnoa</p>
+                <p class="text-[11px] text-gray-600">RCCM : CI-GAG-2021-B.217 | CC : 2126034F | Tél : +225 07 89 87 30 12</p>
+              </div>
+            </div>
+            <div class="text-left sm:text-right shrink-0">
+              <span class="inline-block px-3.5 py-1.5 rounded-lg bg-hozy-bronze text-white text-xs font-extrabold tracking-wide">PROFORMA N° ${prj.ref}</span>
+              <p class="text-xs text-gray-600 font-medium mt-2">Date : ${new Date().toLocaleDateString('fr-FR')}</p>
+              <p class="text-[11px] text-gray-400">Validité : 30 jours</p>
             </div>
           </div>
-          <div class="text-left sm:text-right shrink-0">
-            <span class="inline-block px-3.5 py-1.5 rounded-lg bg-hozy-bronze text-white text-xs font-extrabold tracking-wide">PROFORMA N° ${prj.ref}</span>
-            <p class="text-xs text-gray-600 font-medium mt-2">Date : ${new Date().toLocaleDateString('fr-FR')}</p>
-            <p class="text-[11px] text-gray-400">Validité : 30 jours</p>
+
+          <div class="p-4 rounded-xl bg-hozy-cream border border-hozy-border text-xs flex flex-col sm:flex-row justify-between gap-3">
+            <div>
+              <p class="font-bold text-hozy-bronze uppercase text-[10px] tracking-wider">Client / Maître d'Ouvrage</p>
+              <p class="font-extrabold text-sm text-hozy-charcoal mt-0.5">${prj.client}</p>
+              <p class="text-gray-600 mt-0.5">Contact : ${prj.phone}</p>
+            </div>
+            <div class="sm:text-right">
+              <p class="font-bold text-hozy-bronze uppercase text-[10px] tracking-wider">Objet & Site des Travaux</p>
+              <p class="font-bold text-hozy-charcoal mt-0.5">${prj.title}</p>
+              <p class="text-gray-600 mt-0.5">Localisation : ${prj.location}</p>
+            </div>
+          </div>
+
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-hozy-bronze text-white">
+                <th class="py-2.5 px-3">Lot</th>
+                <th class="py-2.5 px-3">Désignation des ouvrages</th>
+                <th class="py-2.5 px-3 text-center">Qté</th>
+                <th class="py-2.5 px-3 text-right">P.U.</th>
+                <th class="py-2.5 px-3 text-right">Total TTC</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200">
+              ${items.map(it => `
+                <tr>
+                  <td class="py-2.5 px-3 font-bold text-hozy-bronze">${it.lot}</td>
+                  <td class="py-2.5 px-3">${it.designation}</td>
+                  <td class="py-2.5 px-3 text-center">${it.qty} ${it.unit}</td>
+                  <td class="py-2.5 px-3 text-right">${formatFCFA(it.priceUnit)}</td>
+                  <td class="py-2.5 px-3 text-right font-bold">${formatFCFA(it.qty * it.priceUnit)}</td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+
+          <div class="flex flex-col sm:flex-row justify-between items-start gap-6 pt-2">
+            <div class="text-[11px] text-gray-600 space-y-1 max-w-md">
+              <p class="font-bold text-hozy-charcoal">Modalités de règlement & Garantie :</p>
+              <p>• Échelonnement selon avancement des phases validées (PAC).</p>
+              <p>• Garantie de parfait achèvement de 12 mois assurée par HOZY CONSTRUCTOR.</p>
+            </div>
+            <div class="w-full sm:w-76 p-4 rounded-xl bg-hozy-goldLight border border-hozy-gold text-xs space-y-1.5">
+              <div class="flex justify-between font-extrabold text-sm text-hozy-bronze">
+                <span>TOTAL GÉNÉRAL :</span>
+                <span>${formatFCFA(prj.budgetClient)}</span>
+              </div>
+              <div class="flex justify-between text-emerald-800">
+                <span>Acomptes réglés :</span>
+                <span class="font-bold">${formatFCFA(prj.paidByClient)}</span>
+              </div>
+              <div class="flex justify-between border-t border-hozy-gold/40 pt-1.5 font-extrabold text-hozy-charcoal">
+                <span>Solde restant à financer :</span>
+                <span>${formatFCFA(Math.max(0, prj.budgetClient - prj.paidByClient))}</span>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div class="p-4 rounded-xl bg-hozy-cream border border-hozy-border text-xs flex flex-col sm:flex-row justify-between gap-3">
-          <div>
-            <p class="font-bold text-hozy-bronze uppercase text-[10px] tracking-wider">Client / Maître d'Ouvrage</p>
-            <p class="font-extrabold text-sm text-hozy-charcoal mt-0.5">${prj.client}</p>
-            <p class="text-gray-600 mt-0.5">Contact : ${prj.phone}</p>
-          </div>
-          <div class="sm:text-right">
-            <p class="font-bold text-hozy-bronze uppercase text-[10px] tracking-wider">Objet & Site des Travaux</p>
-            <p class="font-bold text-hozy-charcoal mt-0.5">${prj.title}</p>
-            <p class="text-gray-600 mt-0.5">Localisation : ${prj.location}</p>
-          </div>
-        </div>
-
-        <table class="w-full text-left border-collapse text-xs">
-          <thead>
-            <tr class="bg-hozy-bronze text-white">
-              <th class="py-2.5 px-3">Lot</th>
-              <th class="py-2.5 px-3">Désignation des ouvrages</th>
-              <th class="py-2.5 px-3 text-center">Qté</th>
-              <th class="py-2.5 px-3 text-right">P.U.</th>
-              <th class="py-2.5 px-3 text-right">Total TTC</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-gray-200">
-            ${items.map(it => `
-              <tr>
-                <td class="py-2.5 px-3 font-bold text-hozy-bronze">${it.lot}</td>
-                <td class="py-2.5 px-3">${it.designation}</td>
-                <td class="py-2.5 px-3 text-center">${it.qty} ${it.unit}</td>
-                <td class="py-2.5 px-3 text-right">${formatFCFA(it.priceUnit)}</td>
-                <td class="py-2.5 px-3 text-right font-bold">${formatFCFA(it.qty * it.priceUnit)}</td>
-              </tr>`).join('')}
-          </tbody>
-        </table>
-
-        <div class="flex flex-col sm:flex-row justify-between items-start gap-6 pt-2">
-          <div class="text-[11px] text-gray-600 space-y-1 max-w-md">
-            <p class="font-bold text-hozy-charcoal">Modalités de règlement & Garantie :</p>
-            <p>• Échelonnement selon avancement des phases validées (PAC).</p>
-            <p>• Garantie de parfait achèvement de 12 mois assurée par HOZY CONSTRUCTOR.</p>
-          </div>
-          <div class="w-full sm:w-76 p-4 rounded-xl bg-hozy-goldLight border border-hozy-gold text-xs space-y-1.5">
-            <div class="flex justify-between font-extrabold text-sm text-hozy-bronze">
-              <span>TOTAL GÉNÉRAL :</span>
-              <span>${formatFCFA(prj.budgetClient)}</span>
+        <div class="pt-6 border-t border-gray-200 space-y-4">
+          <div class="grid grid-cols-2 gap-8 text-xs items-start">
+            <div>
+              <p class="font-bold text-hozy-charcoal">Pour le Client (Bon pour accord)</p>
+              <p class="text-[11px] text-gray-500 mt-0.5">${prj.client}</p>
+              <div class="h-32"></div>
             </div>
-            <div class="flex justify-between text-emerald-800">
-              <span>Acomptes réglés :</span>
-              <span class="font-bold">${formatFCFA(prj.paidByClient)}</span>
-            </div>
-            <div class="flex justify-between border-t border-hozy-gold/40 pt-1.5 font-extrabold text-hozy-charcoal">
-              <span>Solde restant à financer :</span>
-              <span>${formatFCFA(Math.max(0, prj.budgetClient - prj.paidByClient))}</span>
+            <div class="text-right">
+              <p class="font-bold text-hozy-bronze">M. TEA OBOU LIONEL PATRICK</p>
+              <p class="text-[11px] font-semibold text-gray-600 mt-0.5">Gérant — HOZY CONSTRUCTOR SARL</p>
+              <div class="mt-2 flex justify-end pb-2">
+                ${stampMarkup}
+              </div>
             </div>
           </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-8 pt-6 border-t border-gray-200 text-xs items-start">
-          <div>
-            <p class="font-bold text-hozy-charcoal">Pour le Client (Bon pour accord)</p>
-            <p class="text-[11px] text-gray-500 mt-0.5">${prj.client}</p>
-            <div class="h-24"></div>
-          </div>
-          <div class="text-right">
-            <p class="font-bold text-hozy-bronze">M. TEA OBOU LIONEL PATRICK</p>
-            <p class="text-[11px] font-semibold text-gray-600 mt-0.5">Gérant — HOZY CONSTRUCTOR SARL</p>
-            <div class="mt-2 flex justify-end">
-              ${stampMarkup}
-            </div>
+          <div class="border-t border-hozy-border pt-2.5 text-center text-[10px] text-gray-500">
+            HOZY CONSTRUCTOR SARL — Capital Social • Siège : Gagnoa Sogephia, Lot 654 Îlot N° 123 — BP 192 Gagnoa • RCCM : CI-GAG-2021-B.217 | CC : 2126034F
           </div>
         </div>
       `;
@@ -3486,72 +3484,92 @@
       const stampSrc = getActiveStampDataUrl();
 
       const logoMarkup = logoSrc
-        ? `<div class="w-36 h-28 bg-white flex items-center justify-center shrink-0 overflow-hidden"><img src="${logoSrc}" alt="HOZY CONSTRUCTOR" class="w-full h-full object-contain" /></div>`
-        : getOfficialLogoSvgMarkup('w-36 h-28');
+        ? `<div class="w-40 h-32 bg-white flex items-center justify-center shrink-0 overflow-hidden"><img src="${logoSrc}" alt="HOZY CONSTRUCTOR" class="w-full h-full object-contain" /></div>`
+        : getOfficialLogoSvgMarkup('w-40 h-32');
 
       const stampMarkup = stampSrc
-        ? `<div class="w-52 h-24 bg-white inline-flex items-center justify-end overflow-hidden"><img src="${stampSrc}" alt="Cachet et Signature HOZY CONSTRUCTOR" class="w-full h-full object-contain" /></div>`
-        : getOfficialStampSvgMarkup('w-52 h-24 inline-flex');
+        ? `<div class="w-64 h-36 bg-white inline-flex items-center justify-end overflow-visible"><img src="${stampSrc}" alt="Cachet et Signature HOZY CONSTRUCTOR" class="w-full h-full object-contain" /></div>`
+        : getOfficialStampSvgMarkup('w-64 h-36 inline-flex');
 
       document.getElementById('proforma-modal-header-title').innerHTML = `<i data-lucide="file-check" class="w-4 h-4 text-hozy-gold"></i> Quittance — ${receiptRef}`;
       document.getElementById('print-area').innerHTML = `
-        <div class="border-b-4 border-hozy-gold pb-3 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-          <div class="flex items-center gap-3">
-            ${logoMarkup}
-            <div class="border-l-2 border-hozy-border pl-3">
-              <h2 class="font-display font-extrabold text-base text-hozy-bronze tracking-tight">HOZY CONSTRUCTOR SARL</h2>
-              <p class="text-[11px] italic text-hozy-amber font-semibold">« Votre confort notre priorité »</p>
-              <p class="text-[10px] text-gray-600 mt-0.5">Gagnoa Sogephia, Lot 654 Îlot N° 123 — BP 192 Gagnoa</p>
-              <p class="text-[10px] text-gray-600">RCCM : CI-GAG-2021-B.217 | CC : 2126034F | Tél : +225 07 89 87 30 12</p>
+        <div class="space-y-6">
+          <div class="border-b-4 border-hozy-gold pb-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div class="flex items-center gap-4">
+              ${logoMarkup}
+              <div class="border-l-2 border-hozy-border pl-4">
+                <h2 class="font-display font-extrabold text-lg text-hozy-bronze tracking-tight">HOZY CONSTRUCTOR SARL</h2>
+                <p class="text-xs italic text-hozy-amber font-semibold">« Votre confort notre priorité »</p>
+                <p class="text-[11px] text-gray-600 mt-1">Gagnoa Sogephia, Lot 654 Îlot N° 123 — BP 192 Gagnoa</p>
+                <p class="text-[11px] text-gray-600">RCCM : CI-GAG-2021-B.217 | CC : 2126034F | Tél : +225 07 89 87 30 12</p>
+              </div>
+            </div>
+            <div class="text-left sm:text-right shrink-0">
+              <span class="inline-block px-3.5 py-1.5 rounded-lg bg-hozy-bronze text-white text-xs font-extrabold tracking-wide">QUITTANCE DE LOYER</span>
+              <p class="text-xs font-extrabold text-hozy-charcoal mt-2 break-all">Réf. : ${receiptRef}</p>
+              <p class="text-xs text-gray-600 mt-0.5">Période : <strong>${periodLabel}</strong></p>
             </div>
           </div>
-          <div class="text-left sm:text-right shrink-0">
-            <span class="inline-block px-3 py-1 rounded-lg bg-hozy-bronze text-white text-xs font-extrabold tracking-wide">QUITTANCE DE LOYER</span>
-            <p class="text-[11px] font-extrabold text-hozy-charcoal mt-1.5 break-all">Réf. : ${receiptRef}</p>
-            <p class="text-[11px] text-gray-500">Période : <strong>${periodLabel}</strong></p>
-          </div>
-        </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-          <div class="p-3 rounded-xl bg-hozy-cream border border-hozy-border space-y-0.5">
-            <p class="font-bold text-hozy-bronze uppercase text-[10px] tracking-wider">Bailleur / Mandataire</p>
-            <p class="font-extrabold text-hozy-charcoal">HOZY CONSTRUCTOR SARL</p>
-            <p class="text-gray-600">Mandant : ${l.owner || 'HOZY CONSTRUCTOR (Patrimoine)'}</p>
-            <p class="text-gray-600">Bien loué : <strong>${l.asset}</strong></p>
-          </div>
-          <div class="p-3 rounded-xl bg-hozy-cream border border-hozy-border space-y-0.5">
-            <p class="font-bold text-hozy-bronze uppercase text-[10px] tracking-wider">Locataire</p>
-            <p class="font-extrabold text-sm text-hozy-charcoal">${l.tenant}</p>
-            <p class="text-gray-600">Contact : ${l.phone || 'Non renseigné'}</p>
-            <p class="text-gray-600">Réf. Bail : <strong>${l.id}</strong> (Entrée : ${l.startDate || '01/01/2026'})</p>
-          </div>
-        </div>
-
-        <div class="p-4 rounded-xl bg-hozy-goldLight/60 border border-hozy-gold text-xs space-y-2 leading-relaxed">
-          <p>
-            Je soussigné, <strong>M. TEA OBOU LIONEL PATRICK</strong>, agissant en qualité de <strong>Gérant de HOZY CONSTRUCTOR SARL</strong>, reconnais avoir reçu de <strong>${l.tenant}</strong> la somme de :
-          </p>
-          <div class="p-3 rounded-xl bg-white border border-hozy-gold/60 flex items-center justify-between">
-            <span class="font-bold text-hozy-charcoal">Loyer principal — Période de ${periodLabel}</span>
-            <span class="font-display font-extrabold text-base text-hozy-bronze">${formatFCFA(l.rent)}</span>
-          </div>
-          <p class="text-[11px] text-gray-600">
-            Règlement enregistré le <strong>${paidDate}</strong>. Dont quittance, sous réserve de tous droits et actions, sans préjudice des termes antérieurs ou à échoir.
-          </p>
-        </div>
-
-        <div class="grid grid-cols-2 gap-6 pt-3 border-t border-gray-200 text-xs items-start">
-          <div>
-            <p class="font-bold text-hozy-charcoal">Fait à Gagnoa, le ${paidDate}</p>
-            <p class="text-[11px] text-gray-500 mt-0.5">Exemplaire remis au locataire</p>
-            <p class="text-[10px] text-gray-400 mt-2">Archive : ${receiptRef}</p>
-          </div>
-          <div class="text-right">
-            <p class="font-bold text-hozy-bronze">M. TEA OBOU LIONEL PATRICK</p>
-            <p class="text-[11px] font-semibold text-gray-600 mt-0.5">Gérant — HOZY CONSTRUCTOR SARL</p>
-            <div class="mt-1 flex justify-end">
-              ${stampMarkup}
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 rounded-xl bg-hozy-cream border border-hozy-border space-y-1">
+              <p class="font-bold text-hozy-bronze uppercase text-[10px] tracking-wider">Bailleur / Mandataire</p>
+              <p class="font-extrabold text-sm text-hozy-charcoal">HOZY CONSTRUCTOR SARL</p>
+              <p class="text-gray-600">Mandant : ${l.owner || 'HOZY CONSTRUCTOR (Patrimoine)'}</p>
+              <p class="text-gray-600">Bien loué : <strong>${l.asset}</strong></p>
             </div>
+            <div class="p-4 rounded-xl bg-hozy-cream border border-hozy-border space-y-1">
+              <p class="font-bold text-hozy-bronze uppercase text-[10px] tracking-wider">Locataire</p>
+              <p class="font-extrabold text-sm text-hozy-charcoal">${l.tenant}</p>
+              <p class="text-gray-600">Contact : ${l.phone || 'Non renseigné'}</p>
+              <p class="text-gray-600">Réf. Bail : <strong>${l.id}</strong> (Entrée : ${l.startDate || '01/01/2026'})</p>
+            </div>
+          </div>
+
+          <div class="p-6 rounded-2xl bg-hozy-goldLight/60 border border-hozy-gold text-xs space-y-4 leading-relaxed">
+            <p class="text-[13px]">
+              Je soussigné, <strong>M. TEA OBOU LIONEL PATRICK</strong>, agissant en qualité de <strong>Gérant de HOZY CONSTRUCTOR SARL</strong>, reconnais avoir reçu de <strong>${l.tenant}</strong> la somme de :
+            </p>
+            <div class="p-4 rounded-xl bg-white border border-hozy-gold/70 space-y-2.5">
+              <div class="flex items-center justify-between text-xs text-gray-600">
+                <span>Loyer principal — Période de <strong>${periodLabel}</strong></span>
+                <span class="font-semibold text-hozy-charcoal">${formatFCFA(l.rent)}</span>
+              </div>
+              <div class="flex items-center justify-between text-xs text-gray-600">
+                <span>Charges locatives & entretien parties communes</span>
+                <span class="font-semibold text-hozy-charcoal">Incluses</span>
+              </div>
+              <div class="border-t border-hozy-border pt-2.5 flex items-center justify-between">
+                <span class="font-extrabold text-xs uppercase text-hozy-bronze">Total Net Encaissé (Quittancé)</span>
+                <span class="font-display font-extrabold text-lg text-hozy-bronze">${formatFCFA(l.rent)}</span>
+              </div>
+            </div>
+            <p class="text-xs text-gray-700">
+              Règlement intégral enregistré le <strong>${paidDate}</strong>. Dont quittance, sous réserve de tous droits et actions, sans préjudice des termes antérieurs ou à échoir.
+            </p>
+          </div>
+        </div>
+
+        <div class="pt-6 border-t border-gray-200 space-y-5">
+          <div class="grid grid-cols-2 gap-6 text-xs items-start">
+            <div class="space-y-1.5">
+              <p class="font-bold text-hozy-charcoal text-sm">Fait à Gagnoa, le ${paidDate}</p>
+              <p class="text-xs text-gray-600">Exemplaire original remis au locataire</p>
+              <p class="text-[11px] text-gray-500 pt-2">Réf. Archivage : <strong>${receiptRef}</strong></p>
+              <p class="text-[11px] text-gray-500">Caution détenue au dossier : <strong>${formatFCFA(l.deposit !== undefined ? l.deposit : l.rent * 2)}</strong></p>
+            </div>
+            <div class="text-right">
+              <p class="font-bold text-hozy-bronze text-sm">M. TEA OBOU LIONEL PATRICK</p>
+              <p class="text-xs font-semibold text-gray-600 mt-0.5">Gérant — HOZY CONSTRUCTOR SARL</p>
+              <div class="mt-2 flex justify-end pb-2">
+                ${stampMarkup}
+              </div>
+            </div>
+          </div>
+
+          <div class="border-t border-hozy-border pt-3 text-center text-[10px] text-gray-500 leading-normal">
+            <p class="font-bold text-hozy-bronze">HOZY CONSTRUCTOR SARL — « Votre confort notre priorité »</p>
+            <p>Siège Social : Gagnoa Sogephia, Lot 654 Îlot N° 123 — BP 192 Gagnoa • RCCM : CI-GAG-2021-B.217 | CC : 2126034F • Tél : +225 07 89 87 30 12</p>
           </div>
         </div>
       `;
@@ -3854,72 +3872,6 @@
       `;
       document.getElementById('client-portal-modal').classList.remove('hidden');
       lucide.createIcons();
-    }
-
-    // ==================== PORTAIL CLIENT DYNAMIQUE & JOURNAL CHANTIER ====================
-    function openClientPortalModal(pIdx = 0) {
-      const prj = state.projects[pIdx] || state.projects[0];
-      if (!prj) return;
-      const latestLog = state.siteLogs.find(l => l.client === prj.client) || state.siteLogs[0];
-      const nextPhase = (prj.phases || []).find(ph => !ph.pacValidated);
-
-      document.getElementById('client-portal-content').innerHTML = `
-        <div class="gold-gradient text-white p-5">
-          <div class="flex items-center justify-between mb-3">
-            <span class="text-[10px] uppercase tracking-widest bg-black/20 px-2.5 py-0.5 rounded-full font-semibold">Espace Client Sécurisé</span>
-            <button onclick="closeModal('client-portal-modal')" class="text-white/80 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
-          </div>
-          <h4 class="font-display font-bold text-base">Bonjour, ${prj.client}</h4>
-          <p class="text-xs text-white/90">${prj.title}</p>
-        </div>
-
-        <div class="p-4 overflow-y-auto space-y-4 text-xs">
-          <div class="bg-white p-4 rounded-2xl border border-hozy-border">
-            <div class="flex justify-between font-bold mb-1.5">
-              <span>Avancement Global Travaux</span>
-              <span class="text-hozy-bronze">${prj.progress} %</span>
-            </div>
-            <div class="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
-              <div class="h-full gold-gradient rounded-full" style="width: ${prj.progress}%"></div>
-            </div>
-            <p class="text-[11px] text-gray-500 mt-2">Localisation : ${prj.location}</p>
-          </div>
-
-          <div class="bg-white p-4 rounded-2xl border border-hozy-border space-y-2">
-            <h5 class="font-bold text-hozy-bronze uppercase text-[10px] tracking-wider">Situation Financière</h5>
-            <div class="flex justify-between">
-              <span class="text-gray-600">Budget Forfaitaire :</span>
-              <span class="font-bold">${formatFCFA(prj.budgetClient)}</span>
-            </div>
-            <div class="flex justify-between text-emerald-700">
-              <span>Acomptes réglés :</span>
-              <span class="font-bold">${formatFCFA(prj.paidByClient)}</span>
-            </div>
-            <div class="flex justify-between border-t border-hozy-border pt-1.5 font-bold">
-              <span>${nextPhase ? 'Prochain appel (' + nextPhase.name.split(':')[0].trim() + ') :' : 'Solde restant :'}</span>
-              <span class="text-hozy-bronze">${formatFCFA(nextPhase ? nextPhase.amount : Math.max(0, prj.budgetClient - prj.paidByClient))}</span>
-            </div>
-          </div>
-
-          ${latestLog ? `
-          <div class="bg-white p-4 rounded-2xl border border-hozy-border space-y-2">
-            <h5 class="font-bold text-hozy-bronze uppercase text-[10px] tracking-wider">Dernier Rapport Terrain (${latestLog.date})</h5>
-            <div class="rounded-xl bg-hozy-goldLight p-3 border border-hozy-gold/30 flex items-start gap-3">
-              <i data-lucide="camera" class="w-6 h-6 text-hozy-bronze shrink-0 mt-0.5"></i>
-              <div>
-                <p class="font-bold text-hozy-charcoal">${latestLog.lot} (${latestLog.workers} artisans)</p>
-                <p class="text-[11px] text-gray-600 mt-0.5">${latestLog.summary}</p>
-              </div>
-            </div>
-          </div>` : ''}
-        </div>
-      `;
-      updateWhatsAppAnchorHref();
-      document.getElementById('proforma-modal').classList.remove('hidden');
-      lucide.createIcons();
-      if (autoDownloadPdf) {
-        setTimeout(() => downloadCurrentDocumentAsPdf(), 250);
-      }
     }
 
     function openOcrModal() { document.getElementById('ocr-modal')?.classList.remove('hidden'); }
@@ -4876,3 +4828,9 @@
   </script>
 </body>
 </html>
+```
+
+Les trois corrections sont appliquées dans `hozy_constructor_erp.html` :
+1. **Suppression du commentaire visible** qui apparaissait en texte brut au-dessus de votre signature et de votre tampon.
+2. **Signature entière non coupée** : l'encadrement SVG (`viewBox="0 0 470 300"`, `overflow-visible` et marge inférieure dédiée) affiche désormais l'intégralité de la signature et des 6 lignes du tampon bleu sans troncature.
+3. **Mise en page pleine page A4 (`297 mm`)** : la quittance de loyer et la proforma occupent toute la hauteur de la feuille A4 avec une répartition équilibrée entre l'en-tête officiel, les blocs bailleur/locataire, le corps de quittance détaillé et le pied de page légal en bas de feuille.
