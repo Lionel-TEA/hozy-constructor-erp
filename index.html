@@ -67,21 +67,50 @@
     .card-shadow {
       box-shadow: 0 4px 20px -2px rgba(113, 66, 28, 0.06), 0 1px 3px 0 rgba(35, 35, 35, 0.04);
     }
+    @page {
+      size: A4 portrait;
+      margin: 8mm;
+    }
     @media print {
-      body * {
-        visibility: hidden;
+      html, body {
+        width: 210mm !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #FFFFFF !important;
+        overflow: visible !important;
       }
-      #print-area, #print-area * {
-        visibility: visible;
+      body > *:not(#proforma-modal) {
+        display: none !important;
       }
-      #print-area {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-        background: white !important;
+      #proforma-modal {
+        position: static !important;
+        inset: auto !important;
+        display: block !important;
+        background: #FFFFFF !important;
         padding: 0 !important;
         margin: 0 !important;
+        overflow: visible !important;
+        width: 100% !important;
+      }
+      #proforma-modal > div {
+        box-shadow: none !important;
+        border: none !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        border-radius: 0 !important;
+      }
+      #print-area {
+        position: static !important;
+        width: 100% !important;
+        max-height: 276mm !important;
+        background: #FFFFFF !important;
+        padding: 4mm !important;
+        margin: 0 !important;
+        box-sizing: border-box !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
       }
       .no-print {
         display: none !important;
@@ -1495,16 +1524,64 @@
       return digits.replace(/\D/g, '');
     }
 
+    function sanitizeNomenclatureSegment(str) {
+      if (!str) return 'NA';
+      return String(str)
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-zA-Z0-9]+/g, '_')
+        .replace(/^_+|_+$/g, '')
+        .toUpperCase() || 'NA';
+    }
+
+    function extractHousingNumber(assetStr, fallbackId) {
+      if (!assetStr) return sanitizeNomenclatureSegment(fallbackId || 'LOG');
+      const parts = String(assetStr).split(/[-–—]/).map(s => s.trim()).filter(Boolean);
+      if (parts.length > 1) {
+        const lastPart = parts[parts.length - 1];
+        if (lastPart.length <= 15) {
+          return sanitizeNomenclatureSegment(lastPart);
+        }
+      }
+      const match = String(assetStr).match(/(?:lot|appt|appartement|porte|n°|no|villa|studio|magasin)?\s*([A-Z]?\d+[A-Z0-9]*)/i);
+      if (match && match[1]) {
+        return sanitizeNomenclatureSegment(match[1]);
+      }
+      return sanitizeNomenclatureSegment(parts[parts.length - 1] || fallbackId || 'LOG');
+    }
+
+    function parseFrDateToYYYYMMDD(dateStr) {
+      if (!dateStr) {
+        const d = new Date();
+        return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+      }
+      const m = String(dateStr).match(/(\d{2})\/(\d{2})\/(\d{4})/);
+      if (m) return `${m[3]}${m[2]}${m[1]}`;
+      const iso = String(dateStr).match(/(\d{4})-(\d{2})-(\d{2})/);
+      if (iso) return `${iso[1]}${iso[2]}${iso[3]}`;
+      const d = new Date();
+      return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function buildRentReceiptNomenclature(lease, periodKey) {
+      const paidDateStr = (lease.paidMonths && lease.paidMonths[periodKey]) || new Date().toLocaleDateString('fr-FR');
+      const yyyymmdd = parseFrDateToYYYYMMDD(paidDateStr);
+      const numLogement = extractHousingNumber(lease.asset, lease.id);
+      const nomPrenom = sanitizeNomenclatureSegment(lease.tenant);
+      return `HC_${yyyymmdd}_${numLogement}_${nomPrenom}`;
+    }
+
     function buildLeaseWhatsAppUrl(idx) {
       const l = state.leases[idx];
       if (!l) return 'https://wa.me/';
       const period = state.selectedRentPeriod;
       const periodLabel = RENT_PERIOD_LABELS[period] || period;
       const paidDate = l.paidMonths && l.paidMonths[period];
+      const receiptRef = buildRentReceiptNomenclature(l, period);
       const phone = formatPhoneForWhatsApp(l.phone);
 
       const message = paidDate
-        ? `Bonjour ${l.tenant},\n\nHOZY CONSTRUCTOR (« Votre confort notre priorité ») vous confirme l'encaissement de votre loyer de *${formatFCFA(l.rent)}* pour la période de *${periodLabel}* (Bien : ${l.asset}) réglé le ${paidDate}.\n\nVotre quittance officielle signée par la Direction est disponible.\nCordialement,\nLa Direction — HOZY CONSTRUCTOR SARL`
+        ? `Bonjour ${l.tenant},\n\nHOZY CONSTRUCTOR (« Votre confort notre priorité ») vous confirme l'encaissement de votre loyer de *${formatFCFA(l.rent)}* pour la période de *${periodLabel}* (Bien : ${l.asset}) réglé le ${paidDate}.\n\nRéférence quittance : *${receiptRef}*\nCordialement,\nLa Direction — HOZY CONSTRUCTOR SARL`
         : `Bonjour ${l.tenant},\n\nHOZY CONSTRUCTOR (« Votre confort notre priorité ») vous adresse un rappel amiable concernant le règlement de votre loyer de *${formatFCFA(l.rent)}* pour la période de *${periodLabel}* (Bien : ${l.asset}).\n\nMerci de nous confirmer votre règlement.\nCordialement,\nLa Direction — HOZY CONSTRUCTOR SARL`;
 
       const encoded = encodeURIComponent(message);
@@ -1538,11 +1615,12 @@
 
     function buildPdfOptions(filename) {
       return {
-        margin: [8, 8, 8, 8],
+        margin: [6, 6, 6, 6],
         filename: filename,
         image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
       };
     }
 
@@ -1561,8 +1639,8 @@
       const period = state.selectedRentPeriod;
       const periodLabel = RENT_PERIOD_LABELS[period] || period;
       const paidDate = (l.paidMonths && l.paidMonths[period]) || new Date().toLocaleDateString('fr-FR');
-      const receiptRef = `QUIT-${l.id}-${period.replace('-', '')}`;
-      const filename = `${receiptRef}_${l.tenant.replace(/[^a-zA-Z0-9_-]/g, '_')}.pdf`;
+      const receiptRef = buildRentReceiptNomenclature(l, period);
+      const filename = `${receiptRef}.pdf`;
       const waUrl = buildLeaseWhatsAppUrl(idx);
 
       const messageText = (l.paidMonths && l.paidMonths[period])
@@ -1629,18 +1707,14 @@
           filename = `Proforma_${prj ? prj.ref : 'HOZY'}.pdf`;
         } else if (state.currentPreviewDoc.type === 'QUITTANCE') {
           const lease = state.leases[state.currentPreviewDoc.index];
-          filename = `Quittance_${lease ? lease.id : 'HOZY'}_${state.selectedRentPeriod}.pdf`;
+          filename = lease
+            ? `${buildRentReceiptNomenclature(lease, state.selectedRentPeriod)}.pdf`
+            : `HC_QUITTANCE_${state.selectedRentPeriod}.pdf`;
         }
       }
       if (typeof html2pdf !== 'undefined') {
-        showToast('Génération du fichier PDF en cours...');
-        html2pdf().set({
-          margin: [8, 8, 8, 8],
-          filename: filename,
-          image: { type: 'jpeg', quality: 0.98 },
-          html2canvas: { scale: 2, useCORS: true },
-          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-        }).from(element).save();
+        showToast(`Génération du PDF « ${filename} » en cours...`);
+        html2pdf().set(buildPdfOptions(filename)).from(element).save();
       } else {
         window.print();
       }
@@ -3406,46 +3480,46 @@
       const period = state.selectedRentPeriod;
       const periodLabel = RENT_PERIOD_LABELS[period] || period;
       const paidDate = (l.paidMonths && l.paidMonths[period]) || new Date().toLocaleDateString('fr-FR');
-      const receiptRef = `QUIT-${l.id}-${period.replace('-', '')}`;
+      const receiptRef = buildRentReceiptNomenclature(l, period);
 
       const logoSrc = getActiveLogoDataUrl();
       const stampSrc = getActiveStampDataUrl();
 
       const logoMarkup = logoSrc
-        ? `<div class="w-40 h-32 bg-white flex items-center justify-center shrink-0 overflow-hidden"><img src="${logoSrc}" alt="HOZY CONSTRUCTOR" class="w-full h-full object-contain" /></div>`
-        : getOfficialLogoSvgMarkup('w-40 h-32');
+        ? `<div class="w-36 h-28 bg-white flex items-center justify-center shrink-0 overflow-hidden"><img src="${logoSrc}" alt="HOZY CONSTRUCTOR" class="w-full h-full object-contain" /></div>`
+        : getOfficialLogoSvgMarkup('w-36 h-28');
 
       const stampMarkup = stampSrc
-        ? `<div class="w-56 h-28 bg-white inline-flex items-center justify-end overflow-hidden"><img src="${stampSrc}" alt="Cachet et Signature HOZY CONSTRUCTOR" class="w-full h-full object-contain" /></div>`
-        : getOfficialStampSvgMarkup('w-56 h-28 inline-flex');
+        ? `<div class="w-52 h-24 bg-white inline-flex items-center justify-end overflow-hidden"><img src="${stampSrc}" alt="Cachet et Signature HOZY CONSTRUCTOR" class="w-full h-full object-contain" /></div>`
+        : getOfficialStampSvgMarkup('w-52 h-24 inline-flex');
 
-      document.getElementById('proforma-modal-header-title').innerHTML = `<i data-lucide="file-check" class="w-4 h-4 text-hozy-gold"></i> Quittance de Loyer — ${receiptRef}`;
+      document.getElementById('proforma-modal-header-title').innerHTML = `<i data-lucide="file-check" class="w-4 h-4 text-hozy-gold"></i> Quittance — ${receiptRef}`;
       document.getElementById('print-area').innerHTML = `
-        <div class="border-b-4 border-hozy-gold pb-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div class="flex items-center gap-4">
+        <div class="border-b-4 border-hozy-gold pb-3 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+          <div class="flex items-center gap-3">
             ${logoMarkup}
-            <div class="border-l-2 border-hozy-border pl-4">
-              <h2 class="font-display font-extrabold text-lg text-hozy-bronze tracking-tight">HOZY CONSTRUCTOR SARL</h2>
-              <p class="text-xs italic text-hozy-amber font-semibold">« Votre confort notre priorité »</p>
-              <p class="text-[11px] text-gray-600 mt-1">Gagnoa Sogephia, Lot 654 Îlot N° 123 — BP 192 Gagnoa</p>
-              <p class="text-[11px] text-gray-600">RCCM : CI-GAG-2021-B.217 | CC : 2126034F | Tél : +225 07 89 87 30 12</p>
+            <div class="border-l-2 border-hozy-border pl-3">
+              <h2 class="font-display font-extrabold text-base text-hozy-bronze tracking-tight">HOZY CONSTRUCTOR SARL</h2>
+              <p class="text-[11px] italic text-hozy-amber font-semibold">« Votre confort notre priorité »</p>
+              <p class="text-[10px] text-gray-600 mt-0.5">Gagnoa Sogephia, Lot 654 Îlot N° 123 — BP 192 Gagnoa</p>
+              <p class="text-[10px] text-gray-600">RCCM : CI-GAG-2021-B.217 | CC : 2126034F | Tél : +225 07 89 87 30 12</p>
             </div>
           </div>
           <div class="text-left sm:text-right shrink-0">
-            <span class="inline-block px-3.5 py-1.5 rounded-lg bg-hozy-bronze text-white text-xs font-extrabold tracking-wide">QUITTANCE DE LOYER</span>
-            <p class="text-xs font-bold text-hozy-charcoal mt-2">N° ${receiptRef}</p>
-            <p class="text-[11px] text-gray-500">Période : ${periodLabel}</p>
+            <span class="inline-block px-3 py-1 rounded-lg bg-hozy-bronze text-white text-xs font-extrabold tracking-wide">QUITTANCE DE LOYER</span>
+            <p class="text-[11px] font-extrabold text-hozy-charcoal mt-1.5 break-all">Réf. : ${receiptRef}</p>
+            <p class="text-[11px] text-gray-500">Période : <strong>${periodLabel}</strong></p>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-          <div class="p-4 rounded-xl bg-hozy-cream border border-hozy-border space-y-1">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div class="p-3 rounded-xl bg-hozy-cream border border-hozy-border space-y-0.5">
             <p class="font-bold text-hozy-bronze uppercase text-[10px] tracking-wider">Bailleur / Mandataire</p>
             <p class="font-extrabold text-hozy-charcoal">HOZY CONSTRUCTOR SARL</p>
             <p class="text-gray-600">Mandant : ${l.owner || 'HOZY CONSTRUCTOR (Patrimoine)'}</p>
             <p class="text-gray-600">Bien loué : <strong>${l.asset}</strong></p>
           </div>
-          <div class="p-4 rounded-xl bg-hozy-cream border border-hozy-border space-y-1">
+          <div class="p-3 rounded-xl bg-hozy-cream border border-hozy-border space-y-0.5">
             <p class="font-bold text-hozy-bronze uppercase text-[10px] tracking-wider">Locataire</p>
             <p class="font-extrabold text-sm text-hozy-charcoal">${l.tenant}</p>
             <p class="text-gray-600">Contact : ${l.phone || 'Non renseigné'}</p>
@@ -3453,11 +3527,11 @@
           </div>
         </div>
 
-        <div class="p-5 rounded-xl bg-hozy-goldLight/60 border border-hozy-gold text-xs space-y-3 leading-relaxed">
+        <div class="p-4 rounded-xl bg-hozy-goldLight/60 border border-hozy-gold text-xs space-y-2 leading-relaxed">
           <p>
             Je soussigné, <strong>M. TEA OBOU LIONEL PATRICK</strong>, agissant en qualité de <strong>Gérant de HOZY CONSTRUCTOR SARL</strong>, reconnais avoir reçu de <strong>${l.tenant}</strong> la somme de :
           </p>
-          <div class="p-3.5 rounded-xl bg-white border border-hozy-gold/60 flex items-center justify-between">
+          <div class="p-3 rounded-xl bg-white border border-hozy-gold/60 flex items-center justify-between">
             <span class="font-bold text-hozy-charcoal">Loyer principal — Période de ${periodLabel}</span>
             <span class="font-display font-extrabold text-base text-hozy-bronze">${formatFCFA(l.rent)}</span>
           </div>
@@ -3466,15 +3540,16 @@
           </p>
         </div>
 
-        <div class="grid grid-cols-2 gap-8 pt-4 border-t border-gray-200 text-xs items-start">
+        <div class="grid grid-cols-2 gap-6 pt-3 border-t border-gray-200 text-xs items-start">
           <div>
             <p class="font-bold text-hozy-charcoal">Fait à Gagnoa, le ${paidDate}</p>
-            <p class="text-[11px] text-gray-500 mt-1">Exemplaire remis au locataire</p>
+            <p class="text-[11px] text-gray-500 mt-0.5">Exemplaire remis au locataire</p>
+            <p class="text-[10px] text-gray-400 mt-2">Archive : ${receiptRef}</p>
           </div>
           <div class="text-right">
             <p class="font-bold text-hozy-bronze">M. TEA OBOU LIONEL PATRICK</p>
             <p class="text-[11px] font-semibold text-gray-600 mt-0.5">Gérant — HOZY CONSTRUCTOR SARL</p>
-            <div class="mt-2 flex justify-end">
+            <div class="mt-1 flex justify-end">
               ${stampMarkup}
             </div>
           </div>
