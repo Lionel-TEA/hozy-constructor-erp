@@ -325,6 +325,10 @@
         <!-- MODULE 0 : COCKPIT DÉCISIONNEL & TRÉSORERIE                         -->
         <!-- =================================================================== -->
         <section id="tab-cockpit" class="tab-content space-y-6">
+          <!-- Barre de sélection multi-chantiers (1, plusieurs ou tous) -->
+          <div id="cockpit-project-filter-bar" class="bg-white rounded-2xl p-4 sm:p-5 border border-hozy-border card-shadow space-y-3">
+          </div>
+
           <div id="cockpit-kpis" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           </div>
 
@@ -387,9 +391,12 @@
             <div class="flex flex-col sm:flex-row sm:items-center gap-3">
               <div>
                 <label class="text-[10px] font-bold uppercase text-gray-500 block mb-1">Dossier Client / Chantier</label>
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
                   <select id="quote-project-select" onchange="selectQuoteProject(this.value)" class="bg-hozy-cream border border-hozy-border rounded-xl px-3.5 py-2 text-xs font-bold text-hozy-charcoal">
                   </select>
+                  <button onclick="openEditProjectModal(state.selectedQuoteIdx)" class="px-3 py-2 rounded-xl bg-white border border-hozy-border text-hozy-charcoal text-xs font-bold hover:bg-hozy-cream flex items-center gap-1.5 shrink-0" title="Modifier la fiche de ce chantier">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5 text-hozy-bronze"></i> Modifier Fiche
+                  </button>
                   <button onclick="openNewProjectModal()" class="px-3 py-2 rounded-xl bg-hozy-goldLight text-hozy-bronze text-xs font-bold hover:bg-hozy-gold/20 shrink-0" title="Créer un nouveau devis client">
                     + Nouveau
                   </button>
@@ -493,9 +500,12 @@
           <div class="bg-white rounded-2xl p-5 border border-hozy-border card-shadow flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h3 class="font-display font-bold text-base text-hozy-charcoal">Pilotage Opérationnel des Chantiers & Points d'Arrêt (PAC)</h3>
-              <p class="text-xs text-gray-500">Validez les jalons techniques pour déclencher les appels de fonds et publiez vos rapports hebdomadaires</p>
+              <p class="text-xs text-gray-500">Sélectionnez un, plusieurs ou tous les chantiers à afficher, éditez leurs fiches ou validez les jalons techniques</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
+              <button onclick="openNewProjectModal()" class="px-3.5 py-2.5 rounded-xl bg-white text-hozy-charcoal border border-hozy-border text-xs font-bold hover:bg-hozy-cream flex items-center gap-1.5">
+                <i data-lucide="plus-circle" class="w-4 h-4 text-hozy-bronze"></i> + Nouveau Chantier
+              </button>
               <button onclick="openSiteLogModal()" class="px-3.5 py-2.5 rounded-xl bg-hozy-goldLight text-hozy-bronze border border-hozy-gold/40 text-xs font-bold hover:bg-hozy-gold/20 flex items-center gap-2">
                 <i data-lucide="clipboard-check" class="w-4 h-4"></i> + Rapport Journal Chantier
               </button>
@@ -503,6 +513,10 @@
                 <i data-lucide="smartphone" class="w-4 h-4"></i> Aperçu Portail Client Mobile
               </button>
             </div>
+          </div>
+
+          <!-- Barre de sélection multi-chantiers (1, plusieurs ou tous) -->
+          <div id="chantiers-project-filter-bar" class="bg-white rounded-2xl p-4 sm:p-5 border border-hozy-border card-shadow space-y-3">
           </div>
 
           <div id="chantiers-cards-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -1300,6 +1314,81 @@
   </div>
 
   <!-- ======================================================================= -->
+  <!-- MODALE 13 : ÉDITION COMPLÈTE DE LA FICHE CHANTIER & PHASES PAC           -->
+  <!-- ======================================================================= -->
+  <div id="edit-project-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 border border-hozy-border shadow-2xl space-y-4 my-6">
+      <div class="flex items-center justify-between border-b border-hozy-border pb-3">
+        <div>
+          <h3 id="edit-prj-modal-title" class="font-display font-bold text-base text-hozy-charcoal flex items-center gap-2">
+            <i data-lucide="hard-hat" class="w-4 h-4 text-hozy-bronze"></i>
+            Édition de la Fiche Chantier & Jalons PAC
+          </h3>
+          <p class="text-[11px] text-gray-500">Modifiez les informations du chantier, l'avancement ou les étapes PAC (sauvegarde Supabase Cloud)</p>
+        </div>
+        <button type="button" onclick="closeModal('edit-project-modal')" class="text-gray-400 hover:text-gray-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <form onsubmit="saveEditedProject(event)" class="space-y-3.5 text-xs">
+        <input type="hidden" id="edit-prj-idx" value="" />
+
+        <div class="p-3.5 rounded-xl bg-hozy-cream/80 border border-hozy-border space-y-2.5">
+          <p class="text-[10px] font-extrabold uppercase tracking-wider text-hozy-bronze">1. Identification & Maître d'Ouvrage</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="text-[11px] font-semibold text-gray-600 block mb-1">Référence *</label>
+              <input id="edit-prj-ref" type="text" required class="w-full bg-white border border-hozy-border rounded-xl px-3 py-2 text-xs font-extrabold text-hozy-bronze" />
+            </div>
+            <div>
+              <label class="text-[11px] font-semibold text-gray-600 block mb-1">Client / Maître d'Ouvrage *</label>
+              <input id="edit-prj-client" type="text" required class="w-full bg-white border border-hozy-border rounded-xl px-3 py-2 text-xs font-semibold" />
+            </div>
+            <div>
+              <label class="text-[11px] font-semibold text-gray-600 block mb-1">Téléphone / WhatsApp</label>
+              <input id="edit-prj-phone" type="text" class="w-full bg-white border border-hozy-border rounded-xl px-3 py-2 text-xs" />
+            </div>
+          </div>
+
+          <div>
+            <label class="text-[11px] font-semibold text-gray-600 block mb-1">Intitulé complet du chantier *</label>
+            <input id="edit-prj-title" type="text" required class="w-full bg-white border border-hozy-border rounded-xl px-3 py-2 text-xs font-bold" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="text-[11px] font-semibold text-gray-600 block mb-1">Localisation du site *</label>
+              <input id="edit-prj-loc" type="text" required class="w-full bg-white border border-hozy-border rounded-xl px-3 py-2 text-xs" />
+            </div>
+            <div>
+              <label class="text-[11px] font-semibold text-gray-600 block mb-1">Avancement physique global (%)</label>
+              <div class="flex items-center gap-2">
+                <input id="edit-prj-progress" type="range" min="0" max="100" step="1" oninput="document.getElementById('edit-prj-progress-val').textContent = this.value + ' %'" class="flex-1 accent-hozy-bronze" />
+                <span id="edit-prj-progress-val" class="w-12 text-right font-extrabold text-hozy-bronze">0 %</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-hozy-goldLight/50 border border-hozy-gold/40 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-hozy-bronze">2. Phases Techniques & Appels de Fonds (PAC)</p>
+            <button type="button" onclick="addPhaseRowInEditModal()" class="px-2.5 py-1 rounded-lg bg-hozy-bronze text-white text-[10px] font-bold hover:bg-hozy-amber">
+              + Ajouter une phase
+            </button>
+          </div>
+          <div id="edit-prj-phases-list" class="space-y-2 max-h-48 overflow-y-auto pr-1">
+          </div>
+        </div>
+
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('edit-project-modal')" class="px-4 py-2 rounded-xl border border-hozy-border text-xs font-semibold text-gray-600">Annuler</button>
+          <button type="submit" class="px-4 py-2 rounded-xl gold-gradient text-white text-xs font-bold shadow-sm hover:opacity-95">Enregistrer la Fiche Chantier</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
   <!-- MODALE 4 : ENCAISSER UN ACOMPTE CLIENT SUR DEVIS                        -->
   <!-- ======================================================================= -->
   <div id="payment-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
@@ -1503,7 +1592,6 @@
     }
 
     // ==================== GÉNÉRATEURS RASTER PNG HAUTE DÉFINITION (LOGO & CACHET) ====================
-    // Garantit un rendu 100% net dans html2pdf.js (qui ignore souvent les SVG complexes)
     let cachedDefaultLogoPng = null;
     let cachedDefaultStampPng = null;
 
@@ -1518,7 +1606,6 @@
         ctx.fillStyle = '#FFFFFF';
         ctx.fillRect(0, 0, 487, 480);
 
-        // Cheminée
         const gChim = ctx.createLinearGradient(294, 69, 329, 122);
         gChim.addColorStop(0, '#8D6328');
         gChim.addColorStop(1, '#6D431A');
@@ -1527,7 +1614,6 @@
         ctx.moveTo(294, 69); ctx.lineTo(329, 82); ctx.lineTo(329, 122); ctx.lineTo(294, 104);
         ctx.closePath(); ctx.fill();
 
-        // Toiture principale
         const gRoof = ctx.createLinearGradient(0, 140, 470, 260);
         gRoof.addColorStop(0, '#9A7134');
         gRoof.addColorStop(0.28, '#875D25');
@@ -1541,7 +1627,6 @@
         ctx.lineTo(469, 274); ctx.lineTo(345, 274); ctx.lineTo(178, 67); ctx.lineTo(57, 274);
         ctx.closePath(); ctx.fill();
 
-        // Pan gauche intérieur
         const gLeft = ctx.createLinearGradient(148, 244, 281, 98);
         gLeft.addColorStop(0, '#9C7336');
         gLeft.addColorStop(0.45, '#6E441A');
@@ -1552,7 +1637,6 @@
         ctx.moveTo(148, 149); ctx.lineTo(175, 98); ctx.lineTo(281, 244); ctx.lineTo(176, 120);
         ctx.closePath(); ctx.fill();
 
-        // Fenêtre 4 carreaux
         const gWin = ctx.createLinearGradient(149, 192, 188, 192);
         gWin.addColorStop(0, '#7B4E20');
         gWin.addColorStop(0.5, '#C8A24B');
@@ -1563,7 +1647,6 @@
         ctx.fillRect(149, 218, 17, 17);
         ctx.fillRect(171, 218, 17, 17);
 
-        // Ellipse dorée orbitale
         const gOrbit = ctx.createLinearGradient(60, 440, 430, 50);
         gOrbit.addColorStop(0, '#7B4E20');
         gOrbit.addColorStop(0.26, '#865924');
@@ -1579,7 +1662,6 @@
         ctx.bezierCurveTo(216, 374, 52, 378, 73, 273);
         ctx.closePath(); ctx.fill();
 
-        // Bandeau inférieur HOZY CONSTRUCTOR
         const gBan = ctx.createLinearGradient(0, 420, 487, 420);
         gBan.addColorStop(0, '#9B7235');
         gBan.addColorStop(0.30, '#6E4419');
@@ -1624,7 +1706,6 @@
         ctx.rotate(-17 * Math.PI / 180);
         ctx.translate(-235, -148);
 
-        // Signature manuscrite noire
         ctx.strokeStyle = '#2F333A';
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
@@ -1651,7 +1732,6 @@
         ctx.lineTo(395, 56);
         ctx.stroke();
 
-        // Texte officiel du cachet bleu
         ctx.fillStyle = '#1F3BA8';
         ctx.textAlign = 'left';
         ctx.textBaseline = 'alphabetic';
@@ -2057,10 +2137,10 @@
         { lot: 'Clôture', designation: 'Ciment CPJ 42.5 (Tonne — 20 sacs)', unit: 'Tonne', costUnit: 100000, priceUnit: 125000 }
       ],
       expenses: [
-        { date: '05/12/2026', project: 'DR KONAN — Finition Duplex Contemporain', label: 'Abidjan Céramique — Achat 45 m² carreaux grès cérame 60x60', lot: 'Carrelage', amount: 382500 },
-        { date: '03/12/2026', project: 'M. KUYO NAIRAI — Finition Appt 3P', label: 'Quincaillerie Angré — 20 sacs ciment colle Carrocol', lot: 'Carrelage', amount: 80000 },
-        { date: '01/12/2026', project: 'M. OBODOU Franck — Menuiserie Alu & Peinture', label: 'Ivoiralu Pro — Profilés coulissants & joints vitrerie', lot: 'Aluminium', amount: 420000 },
-        { date: '28/11/2026', project: 'DR KONAN — Finition Duplex Contemporain', label: 'Transport Gagnoa — Camion plateau Abidjan - Lakota', lot: 'Logistique', amount: 110000 }
+        { date: '05/12/2026', project: 'DR KONAN — Finition Duplex Contemporain (257,68 m²)', label: 'Abidjan Céramique — Achat 45 m² carreaux grès cérame 60x60', lot: 'Carrelage', amount: 382500 },
+        { date: '03/12/2026', project: 'M. KUYO NAIRAI — Finition Appartement 3 Pièces (Angré Soleil 3)', label: 'Quincaillerie Angré — 20 sacs ciment colle Carrocol', lot: 'Carrelage', amount: 80000 },
+        { date: '01/12/2026', project: 'M. OBODOU Franck — Menuiserie Aluminium & Peinture (2 Appts 3P & 4P)', label: 'Ivoiralu Pro — Profilés coulissants & joints vitrerie', lot: 'Aluminium', amount: 420000 },
+        { date: '28/11/2026', project: 'DR KONAN — Finition Duplex Contemporain (257,68 m²)', label: 'Transport Gagnoa — Camion plateau Abidjan - Lakota', lot: 'Logistique', amount: 110000 }
       ],
       miniCiteLots: [
         { code: 'LOT-01', name: 'Villa Duplex Standing + Piscine Collective', surface: '240 m²', features: '4 chambres • Accès direct piscine & espace détente', price: 52000000, status: 'VENDU', buyer: 'Acquéreur VEFA enregistré' },
@@ -2179,6 +2259,7 @@
       quoteViewMode: 'INTERNE',
       priceBaseViewMode: 'ALL',
       selectedQuoteIdx: 0,
+      selectedProjectFilterIds: [], // [] signifie "Tous les chantiers" ; sinon liste des IDs sélectionnés
       selectedRentPeriod: '2026-12',
       currentPreviewDoc: null,
       cloudConnected: false,
@@ -2218,6 +2299,282 @@
       ],
       lastAiEstimate: null
     };
+
+    // ==================== SÉLECTION MULTI-CHANTIERS (1, PLUSIEURS OU TOUS) ====================
+    function getFilteredProjectsWithIndex() {
+      const allWithIdx = state.projects.map((p, idx) => ({ ...p, originalIdx: idx }));
+      if (!state.selectedProjectFilterIds || state.selectedProjectFilterIds.length === 0) {
+        return allWithIdx;
+      }
+      const validIds = new Set(state.projects.map(p => String(p.id)));
+      const activeIds = state.selectedProjectFilterIds.filter(id => validIds.has(String(id)));
+      if (activeIds.length === 0) {
+        return allWithIdx;
+      }
+      return allWithIdx.filter(p => activeIds.includes(String(p.id)));
+    }
+
+    function selectAllProjectsFilter() {
+      state.selectedProjectFilterIds = [];
+      renderCockpit();
+      renderChantiers();
+      renderSiteLogs();
+      lucide.createIcons();
+    }
+
+    function selectSingleProjectFilter(projectId) {
+      state.selectedProjectFilterIds = [String(projectId)];
+      renderCockpit();
+      renderChantiers();
+      renderSiteLogs();
+      lucide.createIcons();
+    }
+
+    function toggleMultiProjectFilter(projectId) {
+      const idStr = String(projectId);
+      const allIds = state.projects.map(p => String(p.id));
+      let current = state.selectedProjectFilterIds.length === 0
+        ? [...allIds]
+        : [...state.selectedProjectFilterIds];
+
+      if (current.includes(idStr)) {
+        current = current.filter(id => id !== idStr);
+        if (current.length === 0) {
+          state.selectedProjectFilterIds = [];
+        } else {
+          state.selectedProjectFilterIds = current;
+        }
+      } else {
+        current.push(idStr);
+        if (current.length >= allIds.length) {
+          state.selectedProjectFilterIds = [];
+        } else {
+          state.selectedProjectFilterIds = current;
+        }
+      }
+
+      renderCockpit();
+      renderChantiers();
+      renderSiteLogs();
+      lucide.createIcons();
+    }
+
+    function renderProjectSelectionBar(containerId) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+
+      const totalCount = state.projects.length;
+      const isAllSelected = !state.selectedProjectFilterIds || state.selectedProjectFilterIds.length === 0;
+      const selectedCount = isAllSelected ? totalCount : state.selectedProjectFilterIds.length;
+
+      const summaryLabel = isAllSelected
+        ? `Tous les chantiers sélectionnés (${totalCount}/${totalCount})`
+        : selectedCount === 1
+          ? `1 chantier sélectionné sur ${totalCount}`
+          : `${selectedCount} chantiers sélectionnés sur ${totalCount}`;
+
+      container.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-xl bg-hozy-goldLight text-hozy-bronze flex items-center justify-center shrink-0">
+              <i data-lucide="filter" class="w-3.5 h-3.5"></i>
+            </span>
+            <div>
+              <p class="font-display font-bold text-xs text-hozy-charcoal">Sélection des Chantiers (${summaryLabel})</p>
+              <p class="text-[11px] text-gray-500">Cochez un ou plusieurs chantiers pour cumuler leurs indicateurs, cliquez sur « Uniquement » pour isoler un chantier ou sur « Tous ».</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="selectAllProjectsFilter()"
+              class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${isAllSelected ? 'bg-hozy-bronze text-white shadow-2xs' : 'bg-hozy-cream text-hozy-charcoal border border-hozy-border hover:bg-hozy-goldLight'}">
+              Tous les chantiers (${totalCount})
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          ${state.projects.map((p, idx) => {
+            const isChecked = isAllSelected || state.selectedProjectFilterIds.includes(String(p.id));
+            const isOnlyThis = !isAllSelected && state.selectedProjectFilterIds.length === 1 && state.selectedProjectFilterIds[0] === String(p.id);
+            return `
+              <div class="inline-flex items-center rounded-xl border transition-all text-xs overflow-hidden ${isChecked ? 'bg-hozy-goldLight/80 border-hozy-gold text-hozy-charcoal font-bold' : 'bg-hozy-cream/60 border-hozy-border text-gray-500'}">
+                <label class="flex items-center gap-2 px-3 py-1.5 cursor-pointer select-none">
+                  <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleMultiProjectFilter('${p.id}')" class="rounded text-hozy-bronze focus:ring-hozy-gold cursor-pointer" />
+                  <span>${p.ref} — ${p.client}</span>
+                </label>
+                <button type="button" onclick="selectSingleProjectFilter('${p.id}')" title="Afficher uniquement ce chantier"
+                  class="px-2 py-1.5 border-l ${isChecked ? 'border-hozy-gold/40 hover:bg-hozy-gold/25 text-hozy-bronze' : 'border-hozy-border hover:bg-gray-200 text-gray-500'} text-[10px] font-extrabold uppercase">
+                  ${isOnlyThis ? 'Isolé ✓' : 'Seul'}
+                </button>
+                <button type="button" onclick="openEditProjectModal(${idx})" title="Éditer la fiche chantier (${p.ref})"
+                  class="px-2 py-1.5 border-l ${isChecked ? 'border-hozy-gold/40 hover:bg-hozy-gold/25 text-hozy-bronze' : 'border-hozy-border hover:bg-gray-200 text-gray-500'}" >
+                  <i data-lucide="pencil" class="w-3 h-3"></i>
+                </button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    // ==================== ÉDITION COMPLÈTE DE LA FICHE CHANTIER ====================
+    let tempEditPhases = [];
+
+    function openEditProjectModal(idx) {
+      const prj = state.projects[idx];
+      if (!prj) return;
+
+      document.getElementById('edit-prj-idx').value = String(idx);
+      document.getElementById('edit-prj-modal-title').innerHTML = `<i data-lucide="hard-hat" class="w-4 h-4 text-hozy-bronze"></i> Édition Fiche Chantier — ${prj.ref}`;
+      document.getElementById('edit-prj-ref').value = prj.ref || '';
+      document.getElementById('edit-prj-client').value = prj.client || '';
+      document.getElementById('edit-prj-phone').value = prj.phone || '';
+      document.getElementById('edit-prj-title').value = prj.title || '';
+      document.getElementById('edit-prj-loc').value = prj.location || '';
+      document.getElementById('edit-prj-progress').value = prj.progress || 0;
+      document.getElementById('edit-prj-progress-val').textContent = `${prj.progress || 0} %`;
+
+      tempEditPhases = JSON.parse(JSON.stringify(prj.phases || []));
+      renderEditModalPhasesList();
+
+      document.getElementById('edit-project-modal')?.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function renderEditModalPhasesList() {
+      const listEl = document.getElementById('edit-prj-phases-list');
+      if (!listEl) return;
+
+      if (tempEditPhases.length === 0) {
+        listEl.innerHTML = `<p class="text-[11px] text-gray-500 text-center py-2">Aucune phase définie. Cliquez sur « + Ajouter une phase ».</p>`;
+        return;
+      }
+
+      listEl.innerHTML = tempEditPhases.map((ph, pIdx) => `
+        <div class="p-2.5 rounded-xl bg-white border border-hozy-border grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+          <div class="sm:col-span-6">
+            <input type="text" value="${(ph.name || '').replace(/"/g, '&quot;')}" onchange="tempEditPhases[${pIdx}].name = this.value"
+              placeholder="Intitulé de la phase" class="w-full bg-hozy-cream border border-hozy-border rounded-lg px-2.5 py-1.5 text-[11px] font-semibold" />
+          </div>
+          <div class="sm:col-span-3">
+            <input type="number" value="${ph.amount || 0}" min="0" step="1000" onchange="tempEditPhases[${pIdx}].amount = Number(this.value) || 0"
+              placeholder="Montant FCFA" class="w-full bg-hozy-cream border border-hozy-border rounded-lg px-2.5 py-1.5 text-[11px] font-bold text-right" />
+          </div>
+          <div class="sm:col-span-2 flex items-center justify-center">
+            <label class="flex items-center gap-1 text-[10px] font-bold text-emerald-800 cursor-pointer">
+              <input type="checkbox" ${ph.pacValidated ? 'checked' : ''} onchange="tempEditPhases[${pIdx}].pacValidated = this.checked" class="rounded text-emerald-600" />
+              <span>PAC OK</span>
+            </label>
+          </div>
+          <div class="sm:col-span-1 text-right">
+            <button type="button" onclick="removePhaseRowInEditModal(${pIdx})" class="p-1 text-gray-400 hover:text-red-600" title="Supprimer cette phase">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function addPhaseRowInEditModal() {
+      const nextNum = tempEditPhases.length + 1;
+      tempEditPhases.push({
+        name: `Phase ${nextNum} : Nouvelle étape technique`,
+        amount: 0,
+        pacValidated: false
+      });
+      renderEditModalPhasesList();
+    }
+
+    function removePhaseRowInEditModal(pIdx) {
+      tempEditPhases.splice(pIdx, 1);
+      renderEditModalPhasesList();
+    }
+
+    async function saveEditedProject(e) {
+      e.preventDefault();
+      const idx = Number(document.getElementById('edit-prj-idx').value);
+      const prj = state.projects[idx];
+      if (!prj) return;
+
+      const oldTitle = prj.title;
+      const newRef = document.getElementById('edit-prj-ref').value.trim();
+      const newClient = document.getElementById('edit-prj-client').value.trim();
+      const newPhone = document.getElementById('edit-prj-phone').value.trim();
+      const newTitle = document.getElementById('edit-prj-title').value.trim();
+      const newLoc = document.getElementById('edit-prj-loc').value.trim();
+      const newProgress = Math.min(100, Math.max(0, Number(document.getElementById('edit-prj-progress').value) || 0));
+
+      prj.ref = newRef;
+      prj.client = newClient;
+      prj.phone = newPhone;
+      prj.title = newTitle;
+      prj.location = newLoc;
+      prj.progress = newProgress;
+      prj.phases = tempEditPhases.map(ph => ({
+        id: ph.id,
+        name: ph.name.trim() || 'Phase chantier',
+        amount: Number(ph.amount) || 0,
+        pacValidated: Boolean(ph.pacValidated)
+      }));
+
+      // Mettre à jour l'intitulé dans les dépenses et journaux locaux associés
+      if (oldTitle && oldTitle !== newTitle) {
+        state.expenses.forEach(exp => {
+          if (exp.project === oldTitle) exp.project = newTitle;
+        });
+        state.siteLogs.forEach(log => {
+          if (log.projectTitle === oldTitle) {
+            log.projectTitle = newTitle;
+            log.client = newClient;
+          }
+        });
+      }
+
+      let savedCloud = false;
+      if (sb && state.cloudConnected && prj.id && !String(prj.id).startsWith('loc-')) {
+        try {
+          await sb.from('projects').update({
+            ref_code: prj.ref,
+            title: prj.title,
+            location: prj.location,
+            progress_percent: prj.progress
+          }).eq('id', prj.id);
+
+          // Synchroniser les phases PAC
+          await sb.from('project_phases').delete().eq('project_id', prj.id);
+          if (prj.phases.length > 0) {
+            const { data: insertedPhases } = await sb.from('project_phases').insert(
+              prj.phases.map((ph, pIdx) => ({
+                project_id: prj.id,
+                phase_order: pIdx + 1,
+                phase_name: ph.name,
+                expected_amount: ph.amount,
+                pac_validated: ph.pacValidated
+              }))
+            ).select();
+            if (insertedPhases) {
+              prj.phases = insertedPhases.map(ph => ({
+                id: ph.id,
+                name: ph.phase_name,
+                amount: Number(ph.expected_amount),
+                pacValidated: Boolean(ph.pac_validated)
+              }));
+            }
+          }
+          savedCloud = true;
+        } catch (err) {
+          console.warn('Mise à jour fiche chantier Supabase:', err);
+        }
+      }
+
+      persistLocalState();
+      refreshAllSelectors();
+      renderAllViews();
+      closeModal('edit-project-modal');
+      showToast(`Fiche chantier ${prj.ref} mise à jour${savedCloud ? ' dans Supabase Cloud ✓' : ' !'}`);
+    }
 
     function persistLocalState() {
       try {
@@ -2260,7 +2617,7 @@
       } catch (e) {}
     }
 
-    // ==================== SYNCHRONISATION SUPABASE TEMPS RÉEL (LECTURE & ÉCRITURE) ====================
+    // ==================== SYNCHRONISATION SUPABASE TEMPS RÉEL ====================
     function serializeLeaseDescription(lease) {
       const payload = {
         assetType: lease.assetType || 'Villa / Duplex',
@@ -3993,10 +4350,20 @@
 
     // ==================== MODULE 0 : COCKPIT & ALERTES DÉPASSEMENT ====================
     function renderCockpit() {
-      const totalSigned = state.projects.reduce((s, p) => s + p.budgetClient, 0);
-      const totalCollected = state.projects.reduce((s, p) => s + p.paidByClient, 0);
-      const totalSpent = state.projects.reduce((s, p) => s + p.spentReal, 0);
+      renderProjectSelectionBar('cockpit-project-filter-bar');
+
+      const visibleProjects = getFilteredProjectsWithIndex();
+      const isAllSelected = !state.selectedProjectFilterIds || state.selectedProjectFilterIds.length === 0;
+      const visibleTitles = new Set(visibleProjects.map(p => p.title));
+
+      const totalSigned = visibleProjects.reduce((s, p) => s + p.budgetClient, 0);
+      const totalCollected = visibleProjects.reduce((s, p) => s + p.paidByClient, 0);
+      const totalSpent = visibleProjects.reduce((s, p) => s + p.spentReal, 0);
       const netCash = totalCollected - totalSpent;
+
+      const scopeBadge = isAllSelected
+        ? `${visibleProjects.length} chantiers actifs en base`
+        : `${visibleProjects.length} chantier${visibleProjects.length > 1 ? 's' : ''} sélectionné${visibleProjects.length > 1 ? 's' : ''}`;
 
       const kpisEl = document.getElementById('cockpit-kpis');
       if (kpisEl) {
@@ -4004,7 +4371,7 @@
           <div class="bg-white p-5 rounded-2xl border border-hozy-border card-shadow">
             <span class="text-[11px] font-bold uppercase text-gray-500">Portefeuille Travaux Signé</span>
             <div class="font-display font-extrabold text-xl text-hozy-charcoal mt-1">${formatFCFA(totalSigned)}</div>
-            <span class="text-[11px] text-hozy-bronze font-semibold">${state.projects.length} chantiers actifs en base</span>
+            <span class="text-[11px] text-hozy-bronze font-semibold">${scopeBadge}</span>
           </div>
           <div class="bg-white p-5 rounded-2xl border border-hozy-border card-shadow">
             <span class="text-[11px] font-bold uppercase text-gray-500">Acomptes Clients Encaissés</span>
@@ -4019,7 +4386,7 @@
           <div class="bg-hozy-goldLight p-5 rounded-2xl border border-hozy-gold/40 card-shadow">
             <span class="text-[11px] font-bold uppercase text-hozy-bronze">Trésorerie Disponible</span>
             <div class="font-display font-extrabold text-xl text-hozy-charcoal mt-1">${formatFCFA(netCash)}</div>
-            <span class="text-[11px] text-hozy-amber font-semibold">Solde net chantiers</span>
+            <span class="text-[11px] text-hozy-amber font-semibold">Solde net sélection</span>
           </div>
         `;
       }
@@ -4028,7 +4395,7 @@
       const budgetDriftAlerts = [];
 
       if (barsEl) {
-        barsEl.innerHTML = state.projects.map(p => {
+        barsEl.innerHTML = visibleProjects.map(p => {
           const pctPaid = p.budgetClient > 0 ? Math.min(100, Math.round((p.paidByClient / p.budgetClient) * 100)) : 0;
           const pctSpent = p.budgetClient > 0 ? Math.min(100, Math.round((p.spentReal / p.budgetClient) * 100)) : 0;
           const isOverrunRisk = pctSpent > 85 && p.progress < 70;
@@ -4043,7 +4410,12 @@
                   ${p.ref} — ${p.title}
                   ${isOverrunRisk ? '<span class="px-2 py-0.5 rounded-full bg-red-100 text-red-700 text-[10px] font-extrabold">Alerte Budget (>85%)</span>' : ''}
                 </span>
-                <span class="font-extrabold text-hozy-bronze">${formatFCFA(p.budgetClient)}</span>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="openEditProjectModal(${p.originalIdx})" class="px-2 py-0.5 rounded-lg bg-white border border-hozy-border text-[10px] font-bold text-hozy-bronze hover:bg-hozy-goldLight flex items-center gap-1" title="Éditer la fiche de ce chantier">
+                    <i data-lucide="pencil" class="w-3 h-3"></i> Fiche
+                  </button>
+                  <span class="font-extrabold text-hozy-bronze">${formatFCFA(p.budgetClient)}</span>
+                </div>
               </div>
               <div class="grid grid-cols-2 gap-3 text-[11px]">
                 <div>
@@ -4092,7 +4464,12 @@
 
       const expBody = document.getElementById('cockpit-expenses-tbody');
       if (expBody) {
-        expBody.innerHTML = state.expenses.map(e => `
+        const filteredExpenses = isAllSelected
+          ? state.expenses
+          : state.expenses.filter(e => visibleTitles.has(e.project) || visibleProjects.some(vp => e.project && e.project.includes(vp.client)));
+        expBody.innerHTML = filteredExpenses.length === 0
+          ? `<tr><td colspan="5" class="py-6 text-center text-gray-400">Aucune dépense enregistrée pour la sélection de chantiers active.</td></tr>`
+          : filteredExpenses.map(e => `
           <tr class="hover:bg-hozy-cream/50">
             <td class="py-2.5 px-3 text-gray-500">${e.date}</td>
             <td class="py-2.5 px-3 font-semibold text-hozy-charcoal">${e.project}</td>
@@ -4106,20 +4483,28 @@
 
     // ==================== MODULE 2 : CHANTIERS & PAC ====================
     function renderChantiers() {
+      renderProjectSelectionBar('chantiers-project-filter-bar');
+
       const grid = document.getElementById('chantiers-cards-grid');
       if (!grid) return;
-      grid.innerHTML = state.projects.map((p, pIdx) => `
+
+      const visibleProjects = getFilteredProjectsWithIndex();
+      grid.innerHTML = visibleProjects.map(p => `
         <div class="bg-white rounded-2xl p-5 border border-hozy-border card-shadow space-y-4">
           <div class="flex justify-between items-start gap-2">
             <div>
               <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-hozy-goldLight text-hozy-bronze">${p.ref} • ${p.location}</span>
               <h4 class="font-display font-bold text-sm text-hozy-charcoal mt-1">${p.title}</h4>
+              <p class="text-[11px] text-gray-500 mt-0.5">Maître d'ouvrage : <strong>${p.client}</strong> (${p.phone || 'Contact non renseigné'})</p>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <button onclick="openClientPortalModal(${pIdx})" class="px-2.5 py-1 rounded-lg bg-hozy-cream border border-hozy-border text-[10px] font-bold text-hozy-bronze hover:bg-hozy-goldLight" title="Voir le portail mobile de ce client">
+            <div class="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
+              <button onclick="openEditProjectModal(${p.originalIdx})" class="px-2.5 py-1 rounded-lg bg-white border border-hozy-border text-[10px] font-bold text-hozy-charcoal hover:bg-hozy-cream flex items-center gap-1" title="Éditer la fiche de ce chantier">
+                <i data-lucide="pencil" class="w-3 h-3 text-hozy-bronze"></i> Éditer Fiche
+              </button>
+              <button onclick="openClientPortalModal(${p.originalIdx})" class="px-2.5 py-1 rounded-lg bg-hozy-cream border border-hozy-border text-[10px] font-bold text-hozy-bronze hover:bg-hozy-goldLight" title="Voir le portail mobile de ce client">
                 Portail Client
               </button>
-              <span class="font-display font-extrabold text-sm text-hozy-bronze">${p.progress} %</span>
+              <span class="font-display font-extrabold text-sm text-hozy-bronze ml-1">${p.progress} %</span>
             </div>
           </div>
           <div class="w-full h-2.5 bg-hozy-cream rounded-full overflow-hidden border border-hozy-border">
@@ -4134,7 +4519,7 @@
                 </div>
                 ${ph.pacValidated
                   ? '<span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-bold shrink-0">PAC Validé ✓</span>'
-                  : `<button onclick="validateProjectPac(${pIdx}, ${phIdx})" class="px-3 py-1.5 rounded-lg bg-hozy-bronze text-white text-[11px] font-bold hover:bg-hozy-amber shrink-0">Valider PAC</button>`}
+                  : `<button onclick="validateProjectPac(${p.originalIdx}, ${phIdx})" class="px-3 py-1.5 rounded-lg bg-hozy-bronze text-white text-[11px] font-bold hover:bg-hozy-amber shrink-0">Valider PAC</button>`}
               </div>
             `).join('')}
           </div>
@@ -4580,7 +4965,22 @@
     function renderSiteLogs() {
       const grid = document.getElementById('site-logs-grid');
       if (!grid) return;
-      grid.innerHTML = state.siteLogs.map(log => `
+
+      const visibleProjects = getFilteredProjectsWithIndex();
+      const isAllSelected = !state.selectedProjectFilterIds || state.selectedProjectFilterIds.length === 0;
+      const visibleTitles = new Set(visibleProjects.map(p => p.title));
+      const visibleClients = new Set(visibleProjects.map(p => p.client));
+
+      const filteredLogs = isAllSelected
+        ? state.siteLogs
+        : state.siteLogs.filter(log => visibleTitles.has(log.projectTitle) || visibleClients.has(log.client));
+
+      if (filteredLogs.length === 0) {
+        grid.innerHTML = `<div class="col-span-full py-6 text-center text-xs text-gray-400">Aucun compte-rendu terrain enregistré pour les chantiers sélectionnés.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filteredLogs.map(log => `
         <div class="p-4 rounded-2xl bg-hozy-cream/70 border border-hozy-border space-y-2 text-xs">
           <div class="flex items-center justify-between gap-2">
             <span class="px-2.5 py-0.5 rounded-full bg-hozy-goldLight text-hozy-bronze font-bold text-[10px]">${log.date} • ${log.lot}</span>
