@@ -93,13 +93,19 @@
         overflow: visible !important;
         width: 100% !important;
       }
-      #proforma-modal > div {
+      #proforma-modal-card {
         box-shadow: none !important;
         border: none !important;
         margin: 0 !important;
         max-width: 100% !important;
         width: 100% !important;
         border-radius: 0 !important;
+        max-height: none !important;
+        overflow: visible !important;
+      }
+      #proforma-scroll-body {
+        overflow: visible !important;
+        max-height: none !important;
       }
       #print-area {
         position: static !important;
@@ -1157,11 +1163,11 @@
   <!-- ======================================================================= -->
   <!-- MODALE 1 : APERÇU IMPRESSION PROFORMA DEVIS & QUITTANCE DE LOYER PDF    -->
   <!-- ======================================================================= -->
-  <div id="proforma-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl max-w-4xl w-full border border-hozy-border shadow-2xl overflow-hidden my-6">
-      <div class="no-print bg-hozy-charcoal text-white px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+  <div id="proforma-modal" class="fixed inset-0 z-50 hidden bg-black/65 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4">
+    <div id="proforma-modal-card" class="bg-white rounded-2xl max-w-4xl w-full border border-hozy-border shadow-2xl flex flex-col max-h-[94vh] overflow-hidden">
+      <div class="no-print sticky top-0 z-20 shrink-0 bg-hozy-charcoal text-white px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-2.5 border-b border-hozy-gold/30 shadow-md">
         <div class="flex items-center gap-3 min-w-0">
-          <button type="button" onclick="closeModal('proforma-modal')" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold flex items-center gap-1.5 transition-all shrink-0" title="Revenir à l'écran précédent">
+          <button type="button" onclick="closeModal('proforma-modal')" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold flex items-center gap-1.5 transition-all shrink-0" title="Revenir à l'écran précédent">
             <i data-lucide="arrow-left" class="w-4 h-4 text-hozy-gold"></i>
             <span>Retour</span>
           </button>
@@ -1183,12 +1189,14 @@
             <i data-lucide="printer" class="w-4 h-4"></i>
             <span class="hidden sm:inline">Imprimer</span>
           </button>
-          <button type="button" onclick="closeModal('proforma-modal')" class="p-1.5 rounded-lg text-gray-400 hover:text-white" title="Fermer">
+          <button type="button" onclick="closeModal('proforma-modal')" class="p-1.5 rounded-lg text-gray-300 hover:text-white hover:bg-white/10" title="Fermer">
             <i data-lucide="x" class="w-5 h-5"></i>
           </button>
         </div>
       </div>
-      <div id="print-area" class="p-8 sm:p-10 bg-white text-hozy-charcoal flex flex-col justify-between" style="min-height: 278mm;">
+      <div id="proforma-scroll-body" class="flex-1 overflow-y-auto bg-gray-100/70">
+        <div id="print-area" class="p-6 sm:p-10 bg-white text-hozy-charcoal flex flex-col justify-between mx-auto" style="min-height: 278mm;">
+        </div>
       </div>
     </div>
   </div>
@@ -1494,6 +1502,185 @@
       console.warn('Initialisation Supabase en mode secours:', err);
     }
 
+    // ==================== GÉNÉRATEURS RASTER PNG HAUTE DÉFINITION (LOGO & CACHET) ====================
+    // Garantit un rendu 100% net dans html2pdf.js (qui ignore souvent les SVG complexes)
+    let cachedDefaultLogoPng = null;
+    let cachedDefaultStampPng = null;
+
+    function getDefaultLogoPngDataUrl() {
+      if (cachedDefaultLogoPng) return cachedDefaultLogoPng;
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 487;
+        canvas.height = 480;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, 487, 480);
+
+        // Cheminée
+        const gChim = ctx.createLinearGradient(294, 69, 329, 122);
+        gChim.addColorStop(0, '#8D6328');
+        gChim.addColorStop(1, '#6D431A');
+        ctx.fillStyle = gChim;
+        ctx.beginPath();
+        ctx.moveTo(294, 69); ctx.lineTo(329, 82); ctx.lineTo(329, 122); ctx.lineTo(294, 104);
+        ctx.closePath(); ctx.fill();
+
+        // Toiture principale
+        const gRoof = ctx.createLinearGradient(0, 140, 470, 260);
+        gRoof.addColorStop(0, '#9A7134');
+        gRoof.addColorStop(0.28, '#875D25');
+        gRoof.addColorStop(0.47, '#F6E183');
+        gRoof.addColorStop(0.68, '#6F451A');
+        gRoof.addColorStop(0.86, '#F3DD7D');
+        gRoof.addColorStop(1, '#B88E3F');
+        ctx.fillStyle = gRoof;
+        ctx.beginPath();
+        ctx.moveTo(0, 274); ctx.lineTo(37, 255); ctx.lineTo(164, 46); ctx.lineTo(376, 133);
+        ctx.lineTo(469, 274); ctx.lineTo(345, 274); ctx.lineTo(178, 67); ctx.lineTo(57, 274);
+        ctx.closePath(); ctx.fill();
+
+        // Pan gauche intérieur
+        const gLeft = ctx.createLinearGradient(148, 244, 281, 98);
+        gLeft.addColorStop(0, '#9C7336');
+        gLeft.addColorStop(0.45, '#6E441A');
+        gLeft.addColorStop(0.80, '#A87F3D');
+        gLeft.addColorStop(1, '#7B4E20');
+        ctx.fillStyle = gLeft;
+        ctx.beginPath();
+        ctx.moveTo(148, 149); ctx.lineTo(175, 98); ctx.lineTo(281, 244); ctx.lineTo(176, 120);
+        ctx.closePath(); ctx.fill();
+
+        // Fenêtre 4 carreaux
+        const gWin = ctx.createLinearGradient(149, 192, 188, 192);
+        gWin.addColorStop(0, '#7B4E20');
+        gWin.addColorStop(0.5, '#C8A24B');
+        gWin.addColorStop(1, '#7B4E20');
+        ctx.fillStyle = gWin;
+        ctx.fillRect(149, 192, 17, 17);
+        ctx.fillRect(171, 192, 17, 17);
+        ctx.fillRect(149, 218, 17, 17);
+        ctx.fillRect(171, 218, 17, 17);
+
+        // Ellipse dorée orbitale
+        const gOrbit = ctx.createLinearGradient(60, 440, 430, 50);
+        gOrbit.addColorStop(0, '#7B4E20');
+        gOrbit.addColorStop(0.26, '#865924');
+        gOrbit.addColorStop(0.52, '#F9E78E');
+        gOrbit.addColorStop(0.76, '#B0873B');
+        gOrbit.addColorStop(1, '#C7A049');
+        ctx.fillStyle = gOrbit;
+        ctx.beginPath();
+        ctx.moveTo(73, 273);
+        ctx.bezierCurveTo(42, 390, 220, 425, 344, 274);
+        ctx.bezierCurveTo(422, 175, 433, 48, 351, 35);
+        ctx.bezierCurveTo(406, 57, 411, 165, 327, 255);
+        ctx.bezierCurveTo(216, 374, 52, 378, 73, 273);
+        ctx.closePath(); ctx.fill();
+
+        // Bandeau inférieur HOZY CONSTRUCTOR
+        const gBan = ctx.createLinearGradient(0, 420, 487, 420);
+        gBan.addColorStop(0, '#9B7235');
+        gBan.addColorStop(0.30, '#6E4419');
+        gBan.addColorStop(0.68, '#B88E3F');
+        gBan.addColorStop(1, '#9D7436');
+        ctx.fillStyle = gBan;
+        ctx.beginPath();
+        ctx.moveTo(0, 404);
+        ctx.quadraticCurveTo(0, 381, 23, 381);
+        ctx.lineTo(464, 381);
+        ctx.quadraticCurveTo(487, 381, 487, 404);
+        ctx.lineTo(487, 470);
+        ctx.lineTo(0, 470);
+        ctx.closePath(); ctx.fill();
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = "800 41px 'Inter', Arial, Helvetica, sans-serif";
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('HOZY CONSTRUCTOR', 243.5, 428);
+
+        cachedDefaultLogoPng = canvas.toDataURL('image/png');
+        return cachedDefaultLogoPng;
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function getDefaultStampPngDataUrl() {
+      if (cachedDefaultStampPng) return cachedDefaultStampPng;
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 500;
+        canvas.height = 320;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, 500, 320);
+
+        ctx.save();
+        ctx.translate(250, 160);
+        ctx.rotate(-17 * Math.PI / 180);
+        ctx.translate(-235, -148);
+
+        // Signature manuscrite noire
+        ctx.strokeStyle = '#2F333A';
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = 5.2;
+        ctx.beginPath();
+        ctx.moveTo(102, 64);
+        ctx.bezierCurveTo(94, 38, 128, 24, 152, 37);
+        ctx.bezierCurveTo(172, 48, 160, 70, 130, 80);
+        ctx.bezierCurveTo(148, 86, 182, 80, 220, 70);
+        ctx.stroke();
+
+        ctx.lineWidth = 4.8;
+        ctx.beginPath();
+        ctx.moveTo(161, 46);
+        ctx.bezierCurveTo(114, 30, 60, 64, 62, 106);
+        ctx.bezierCurveTo(64, 144, 132, 146, 204, 106);
+        ctx.bezierCurveTo(248, 82, 270, 64, 262, 58);
+        ctx.bezierCurveTo(254, 52, 208, 76, 152, 104);
+        ctx.stroke();
+
+        ctx.lineWidth = 5.2;
+        ctx.beginPath();
+        ctx.moveTo(52, 138);
+        ctx.lineTo(395, 56);
+        ctx.stroke();
+
+        // Texte officiel du cachet bleu
+        ctx.fillStyle = '#1F3BA8';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+
+        ctx.font = "800 23.5px 'Arial Narrow', Arial, sans-serif";
+        ctx.fillText('HOZY CONSTRUCTOR', 96, 158);
+
+        ctx.font = "700 13.2px 'Arial Narrow', Arial, sans-serif";
+        ctx.fillText('GAGNOA SOGEPHIA Lot 654 Ilot N°123', 96, 177);
+
+        ctx.font = "700 12.2px 'Arial Narrow', Arial, sans-serif";
+        ctx.fillText('Tél: 07 89 87 30 12 / 07 79 49 71 98 / +337 55 82 23 42', 96, 194);
+
+        ctx.font = "700 12.8px 'Arial Narrow', Arial, sans-serif";
+        ctx.fillText('E-mail: lioneltea@gmail.com', 112, 211);
+        ctx.fillText('Siège social: Gagnoa - BP 192 Gagnoa', 100, 228);
+
+        ctx.font = "700 12.6px 'Arial Narrow', Arial, sans-serif";
+        ctx.fillText('CC: 2126034 F  N°RCCM: CI-GAG-2021-B-217', 99, 245);
+
+        ctx.restore();
+
+        cachedDefaultStampPng = canvas.toDataURL('image/png');
+        return cachedDefaultStampPng;
+      } catch (e) {
+        return '';
+      }
+    }
+
     // ==================== UTILITAIRES GLOBAUX & NOTIFICATIONS ====================
     function formatFCFA(amount) {
       const num = Math.round(Number(amount) || 0);
@@ -1620,8 +1807,8 @@
       return {
         margin: [0, 0, 0, 0],
         filename: filename,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
+        image: { type: 'png', quality: 1.0 },
+        html2canvas: { scale: 2, useCORS: true, allowTaint: true, scrollY: 0, backgroundColor: '#FFFFFF' },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
         pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
       };
@@ -1653,7 +1840,7 @@
       if (typeof html2pdf !== 'undefined' && element) {
         try {
           showToast('Génération de la quittance PDF pour WhatsApp...');
-          await new Promise(resolve => setTimeout(resolve, 180));
+          await new Promise(resolve => setTimeout(resolve, 220));
           const pdfBlob = await html2pdf().set(buildPdfOptions(filename)).from(element).outputPdf('blob');
           const pdfFile = new File([pdfBlob], filename, { type: 'application/pdf' });
 
@@ -2458,7 +2645,7 @@
           return stored;
         }
       } catch (e) {}
-      return null;
+      return getDefaultLogoPngDataUrl();
     }
 
     function getActiveStampDataUrl() {
@@ -2470,165 +2657,53 @@
           return stored;
         }
       } catch (e) {}
-      return null;
-    }
-
-    function getOfficialStampSvgMarkup(wrapperClass = 'w-64 h-36') {
-      return `
-        <div class="${wrapperClass} bg-white flex items-center justify-center shrink-0 select-none overflow-visible">
-          <svg viewBox="0 0 470 300" class="w-full h-full overflow-visible" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
-            <rect x="0" y="0" width="470" height="300" fill="#FFFFFF" />
-            <g transform="translate(230, 148) rotate(-17) translate(-230, -148)">
-              <g fill="none" stroke="#2F333A" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M 102,64 C 94,38 128,24 152,37 C 172,48 160,70 130,80 C 148,86 182,80 220,70" stroke-width="5.2" />
-                <path d="M 161,46 C 114,30 60,64 62,106 C 64,144 132,146 204,106 C 248,82 270,64 262,58 C 254,52 208,76 152,104" stroke-width="4.8" />
-                <path d="M 52,138 L 395,56" stroke-width="5.2" />
-              </g>
-              <g fill="#1F3BA8" font-family="'Arial Narrow', 'Inter', Arial, sans-serif">
-                <text x="96" y="158" font-weight="800" font-size="23.5" letter-spacing="0.4">HOZY CONSTRUCTOR</text>
-                <text x="96" y="177" font-weight="700" font-size="13.2" letter-spacing="0.1">GAGNOA SOGEPHIA Lot 654 Ilot N°123</text>
-                <text x="96" y="194" font-weight="700" font-size="12.2" letter-spacing="0.05">Tél: 07 89 87 30 12 / 07 79 49 71 98 / +337 55 82 23 42</text>
-                <text x="112" y="211" font-weight="700" font-size="12.8" letter-spacing="0.1">E-mail: lioneltea@gmail.com</text>
-                <text x="100" y="228" font-weight="700" font-size="12.8" letter-spacing="0.1">Siège social: Gagnoa - BP 192 Gagnoa</text>
-                <text x="99" y="245" font-weight="700" font-size="12.6" letter-spacing="0.1">CC: 2126034 F  N°RCCM: CI-GAG-2021-B-217</text>
-              </g>
-            </g>
-          </svg>
-        </div>
-      `;
-    }
-
-    function getOfficialLogoSvgMarkup(wrapperClass = 'w-40 h-32') {
-      const uid = 'hz_' + Math.random().toString(36).slice(2, 8);
-      return `
-        <div class="${wrapperClass} bg-white flex items-center justify-center shrink-0 select-none overflow-hidden">
-          <svg viewBox="0 0 487 480" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
-            <defs>
-              <linearGradient id="${uid}_roof" x1="0%" y1="30%" x2="100%" y2="55%">
-                <stop offset="0%" stop-color="#9A7134" />
-                <stop offset="28%" stop-color="#875D25" />
-                <stop offset="47%" stop-color="#F6E183" />
-                <stop offset="68%" stop-color="#6F451A" />
-                <stop offset="86%" stop-color="#F3DD7D" />
-                <stop offset="100%" stop-color="#B88E3F" />
-              </linearGradient>
-              <linearGradient id="${uid}_left" x1="0%" y1="100%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#9C7336" />
-                <stop offset="45%" stop-color="#6E441A" />
-                <stop offset="80%" stop-color="#A87F3D" />
-                <stop offset="100%" stop-color="#7B4E20" />
-              </linearGradient>
-              <linearGradient id="${uid}_chimney" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#8D6328" />
-                <stop offset="100%" stop-color="#6D431A" />
-              </linearGradient>
-              <linearGradient id="${uid}_win" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#7B4E20" />
-                <stop offset="50%" stop-color="#C8A24B" />
-                <stop offset="100%" stop-color="#7B4E20" />
-              </linearGradient>
-              <linearGradient id="${uid}_orbit" x1="12%" y1="92%" x2="90%" y2="12%">
-                <stop offset="0%" stop-color="#7B4E20" />
-                <stop offset="26%" stop-color="#865924" />
-                <stop offset="52%" stop-color="#F9E78E" />
-                <stop offset="76%" stop-color="#B0873B" />
-                <stop offset="100%" stop-color="#C7A049" />
-              </linearGradient>
-              <linearGradient id="${uid}_banner" x1="0%" y1="50%" x2="100%" y2="50%">
-                <stop offset="0%" stop-color="#9B7235" />
-                <stop offset="30%" stop-color="#6E4419" />
-                <stop offset="68%" stop-color="#B88E3F" />
-                <stop offset="100%" stop-color="#9D7436" />
-              </linearGradient>
-            </defs>
-            <rect x="0" y="0" width="487" height="480" fill="#FFFFFF" />
-            <polygon points="294,69 329,82 329,122 294,104" fill="url(#${uid}_chimney)" />
-            <polygon points="0,274 37,255 164,46 376,133 469,274 345,274 178,67 57,274" fill="url(#${uid}_roof)" />
-            <polygon points="148,149 175,98 281,244 176,120" fill="url(#${uid}_left)" />
-            <rect x="149" y="192" width="17" height="17" fill="url(#${uid}_win)" />
-            <rect x="171" y="192" width="17" height="17" fill="url(#${uid}_win)" />
-            <rect x="149" y="218" width="17" height="17" fill="url(#${uid}_win)" />
-            <rect x="171" y="218" width="17" height="17" fill="url(#${uid}_win)" />
-            <path d="M 73,273 C 42,390 220,425 344,274 C 422,175 433,48 351,35 C 406,57 411,165 327,255 C 216,374 52,378 73,273 Z" fill="url(#${uid}_orbit)" />
-            <path d="M 0,404 Q 0,381 23,381 L 464,381 Q 487,381 487,404 L 487,470 L 0,470 Z" fill="url(#${uid}_banner)" />
-            <text x="243.5" y="443" text-anchor="middle" fill="#FFFFFF" font-family="'Inter', 'Arial', 'Helvetica Neue', sans-serif" font-weight="800" font-size="43.5" letter-spacing="0.4">HOZY CONSTRUCTOR</text>
-          </svg>
-        </div>`;
+      return getDefaultStampPngDataUrl();
     }
 
     function applyBrandLogo() {
       const logoSrc = getActiveLogoDataUrl();
+      const isCustom = Boolean(state.customLogoDataUrl);
       const sbImg = document.getElementById('sidebar-logo-img');
       const sbSvg = document.getElementById('sidebar-logo-svg');
       const setImg = document.getElementById('settings-logo-preview');
       const setPh = document.getElementById('settings-logo-placeholder');
       const statusBadge = document.getElementById('logo-status-badge');
 
-      if (sbSvg) sbSvg.innerHTML = getOfficialLogoSvgMarkup('w-full h-full');
-      if (setPh) setPh.innerHTML = getOfficialLogoSvgMarkup('w-full h-full');
-
-      if (logoSrc) {
-        if (sbImg && sbSvg) {
-          sbImg.src = logoSrc;
-          sbImg.style.display = 'block';
-          sbImg.classList.remove('hidden');
-          sbSvg.style.display = 'none';
-          sbSvg.classList.add('hidden');
-        }
-        if (setImg && setPh) {
-          setImg.src = logoSrc;
-          setImg.style.display = 'block';
-          setImg.classList.remove('hidden');
-          setPh.style.display = 'none';
-          setPh.classList.add('hidden');
-        }
-        if (statusBadge) {
-          statusBadge.textContent = 'Image originale importée active ✓';
-        }
-      } else {
-        if (sbImg && sbSvg) {
-          sbImg.style.display = 'none';
-          sbImg.classList.add('hidden');
-          sbSvg.style.display = 'flex';
-          sbSvg.classList.remove('hidden');
-        }
-        if (setImg && setPh) {
-          setImg.style.display = 'none';
-          setImg.classList.add('hidden');
-          setPh.style.display = 'flex';
-          setPh.classList.remove('hidden');
-        }
-        if (statusBadge) {
-          statusBadge.textContent = 'Rendu officiel fidèle actif ✓';
-        }
+      if (sbImg && sbSvg && logoSrc) {
+        sbImg.src = logoSrc;
+        sbImg.style.display = 'block';
+        sbImg.classList.remove('hidden');
+        sbSvg.style.display = 'none';
+        sbSvg.classList.add('hidden');
+      }
+      if (setImg && setPh && logoSrc) {
+        setImg.src = logoSrc;
+        setImg.style.display = 'block';
+        setImg.classList.remove('hidden');
+        setPh.style.display = 'none';
+        setPh.classList.add('hidden');
+      }
+      if (statusBadge) {
+        statusBadge.textContent = isCustom ? 'Image originale importée active ✓' : 'Rendu officiel fidèle actif ✓';
       }
     }
 
     function applyBrandStamp() {
       const stampSrc = getActiveStampDataUrl();
+      const isCustom = Boolean(state.customStampDataUrl);
       const stImg = document.getElementById('settings-stamp-preview');
       const stPh = document.getElementById('settings-stamp-placeholder');
       const badge = document.getElementById('stamp-status-badge');
 
-      if (stPh) stPh.innerHTML = getOfficialStampSvgMarkup('w-full h-full');
-
-      if (stampSrc) {
-        if (stImg && stPh) {
-          stImg.src = stampSrc;
-          stImg.style.display = 'block';
-          stImg.classList.remove('hidden');
-          stPh.style.display = 'none';
-          stPh.classList.add('hidden');
-        }
-        if (badge) badge.textContent = 'Scan cachet & signature importé actif ✓';
-      } else {
-        if (stImg && stPh) {
-          stImg.style.display = 'none';
-          stImg.classList.add('hidden');
-          stPh.style.display = 'flex';
-          stPh.classList.remove('hidden');
-        }
-        if (badge) badge.textContent = 'Cachet & Signature Gérant actifs ✓';
+      if (stImg && stPh && stampSrc) {
+        stImg.src = stampSrc;
+        stImg.style.display = 'block';
+        stImg.classList.remove('hidden');
+        stPh.style.display = 'none';
+        stPh.classList.add('hidden');
+      }
+      if (badge) {
+        badge.textContent = isCustom ? 'Scan cachet & signature importé actif ✓' : 'Cachet & Signature Gérant actifs ✓';
       }
     }
 
@@ -3345,15 +3420,10 @@
       const logoSrc = getActiveLogoDataUrl();
       const stampSrc = getActiveStampDataUrl();
 
-      const logoMarkup = logoSrc
-        ? `<div class="w-44 h-36 bg-white flex items-center justify-center shrink-0 overflow-hidden"><img src="${logoSrc}" alt="HOZY CONSTRUCTOR" class="w-full h-full object-contain" /></div>`
-        : getOfficialLogoSvgMarkup('w-44 h-36');
+      const logoMarkup = `<div class="w-40 h-32 bg-white flex items-center justify-center shrink-0 overflow-hidden"><img src="${logoSrc}" alt="HOZY CONSTRUCTOR" class="w-full h-full object-contain" /></div>`;
+      const stampMarkup = `<div class="w-64 h-36 bg-white inline-flex items-center justify-end overflow-visible"><img src="${stampSrc}" alt="Cachet et Signature HOZY CONSTRUCTOR" class="w-full h-full object-contain" /></div>`;
 
-      const stampMarkup = stampSrc
-        ? `<div class="w-64 h-36 bg-white inline-flex items-center justify-end overflow-visible"><img src="${stampSrc}" alt="Cachet et Signature HOZY CONSTRUCTOR" class="w-full h-full object-contain" /></div>`
-        : getOfficialStampSvgMarkup('w-64 h-36 inline-flex');
-
-      document.getElementById('proforma-modal-header-title').innerHTML = `<i data-lucide="file-text" class="w-4 h-4 text-hozy-gold"></i> Proforma Officielle — ${prj.ref}`;
+      document.getElementById('proforma-modal-header-title').innerHTML = `<i data-lucide="file-text" class="w-4 h-4 text-hozy-gold shrink-0"></i> <span class="truncate">Proforma Officielle — ${prj.ref}</span>`;
       document.getElementById('print-area').innerHTML = `
         <div class="space-y-6">
           <div class="border-b-4 border-hozy-gold pb-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -3452,6 +3522,8 @@
         </div>
       `;
       updateWhatsAppAnchorHref();
+      const scrollBody = document.getElementById('proforma-scroll-body');
+      if (scrollBody) scrollBody.scrollTop = 0;
       document.getElementById('proforma-modal').classList.remove('hidden');
       lucide.createIcons();
       if (autoDownloadPdf) {
@@ -3483,15 +3555,10 @@
       const logoSrc = getActiveLogoDataUrl();
       const stampSrc = getActiveStampDataUrl();
 
-      const logoMarkup = logoSrc
-        ? `<div class="w-40 h-32 bg-white flex items-center justify-center shrink-0 overflow-hidden"><img src="${logoSrc}" alt="HOZY CONSTRUCTOR" class="w-full h-full object-contain" /></div>`
-        : getOfficialLogoSvgMarkup('w-40 h-32');
+      const logoMarkup = `<div class="w-40 h-32 bg-white flex items-center justify-center shrink-0 overflow-hidden"><img src="${logoSrc}" alt="HOZY CONSTRUCTOR" class="w-full h-full object-contain" /></div>`;
+      const stampMarkup = `<div class="w-64 h-36 bg-white inline-flex items-center justify-end overflow-visible"><img src="${stampSrc}" alt="Cachet et Signature HOZY CONSTRUCTOR" class="w-full h-full object-contain" /></div>`;
 
-      const stampMarkup = stampSrc
-        ? `<div class="w-64 h-36 bg-white inline-flex items-center justify-end overflow-visible"><img src="${stampSrc}" alt="Cachet et Signature HOZY CONSTRUCTOR" class="w-full h-full object-contain" /></div>`
-        : getOfficialStampSvgMarkup('w-64 h-36 inline-flex');
-
-      document.getElementById('proforma-modal-header-title').innerHTML = `<i data-lucide="file-check" class="w-4 h-4 text-hozy-gold"></i> Quittance — ${receiptRef}`;
+      document.getElementById('proforma-modal-header-title').innerHTML = `<i data-lucide="file-check" class="w-4 h-4 text-hozy-gold shrink-0"></i> <span class="truncate">Quittance — ${receiptRef}</span>`;
       document.getElementById('print-area').innerHTML = `
         <div class="space-y-6">
           <div class="border-b-4 border-hozy-gold pb-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -3574,6 +3641,8 @@
         </div>
       `;
       updateWhatsAppAnchorHref();
+      const scrollBody = document.getElementById('proforma-scroll-body');
+      if (scrollBody) scrollBody.scrollTop = 0;
       document.getElementById('proforma-modal').classList.remove('hidden');
       lucide.createIcons();
       if (autoDownloadPdf) {
@@ -4828,9 +4897,3 @@
   </script>
 </body>
 </html>
-```
-
-Les trois corrections sont appliquées dans `hozy_constructor_erp.html` :
-1. **Suppression du commentaire visible** qui apparaissait en texte brut au-dessus de votre signature et de votre tampon.
-2. **Signature entière non coupée** : l'encadrement SVG (`viewBox="0 0 470 300"`, `overflow-visible` et marge inférieure dédiée) affiche désormais l'intégralité de la signature et des 6 lignes du tampon bleu sans troncature.
-3. **Mise en page pleine page A4 (`297 mm`)** : la quittance de loyer et la proforma occupent toute la hauteur de la feuille A4 avec une répartition équilibrée entre l'en-tête officiel, les blocs bailleur/locataire, le corps de quittance détaillé et le pied de page légal en bas de feuille.
