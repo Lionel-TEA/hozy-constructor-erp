@@ -354,6 +354,24 @@
           <div id="cockpit-kpis" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           </div>
 
+          <!-- NOUVEAU BLOC 4.6 : TRÉSORERIE MULTI-COMPTES (CAISSE / BANQUE / MOBILE MONEY) & RATIOS M² / ROI -->
+          <div class="bg-white rounded-2xl p-5 sm:p-6 border border-hozy-border card-shadow space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-hozy-border pb-3">
+              <div>
+                <h3 class="font-display font-bold text-base text-hozy-charcoal flex items-center gap-2">
+                  <i data-lucide="wallet" class="w-4 h-4 text-hozy-bronze"></i>
+                  Trésorerie Multi-Comptes & Ratios Analytiques (Règle 4.6)
+                </h3>
+                <p class="text-xs text-gray-500">Ventilation des liquidités par support financier et calcul automatique du Coût réel au m² et du ROI</p>
+              </div>
+              <span class="text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Rapprochement Actif</span>
+            </div>
+            <div id="cockpit-treasury-accounts" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            </div>
+            <div id="cockpit-analytics-ratios" class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-hozy-border/60">
+            </div>
+          </div>
+
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div class="lg:col-span-2 bg-white rounded-2xl p-5 sm:p-6 border border-hozy-border card-shadow space-y-4">
               <div class="flex items-center justify-between">
@@ -455,9 +473,14 @@
                 <h4 class="font-display font-bold text-xs uppercase tracking-wider text-hozy-bronze">Ajouter un ouvrage au devis depuis vos bases de prix</h4>
                 <p class="text-[11px] text-gray-500">Choisissez quelle base tarifaire appliquer sur le devis client (le Prix Fournisseur reste toujours utilisé pour calculer votre marge).</p>
               </div>
-              <button onclick="switchTab('parametres')" class="text-[11px] font-bold text-hozy-bronze hover:underline self-start sm:self-auto">
-                Gérer les bases Prix Fournisseur / Prix Client →
-              </button>
+              <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                <button type="button" onclick="openCustomQuoteLineModal()" class="px-3 py-1.5 rounded-xl bg-hozy-charcoal text-white text-[11px] font-bold hover:bg-black flex items-center gap-1.5 shadow-2xs">
+                  <i data-lucide="ruler" class="w-3.5 h-3.5 text-hozy-gold"></i> + Ligne Libre / Calcul L×H (Vitrier, Alu, etc.)
+                </button>
+                <button onclick="switchTab('parametres')" class="text-[11px] font-bold text-hozy-bronze hover:underline">
+                  Gérer les bases Prix →
+                </button>
+              </div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
@@ -1078,621 +1101,98 @@
   </div>
 
   <!-- ======================================================================= -->
-  <!-- MODALE 14 : AJOUT OU ÉDITION D'UN PRESTATAIRE / SOUS-TRAITANT           -->
+  <!-- MODALE 15 : SAISIE LIGNE LIBRE / DEVIS SOUS-TRAITANT & CALCUL L×H (m²)  -->
   <!-- ======================================================================= -->
-  <div id="contractor-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+  <div id="custom-quote-line-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 border border-hozy-border shadow-2xl space-y-4 my-6">
       <div class="flex items-center justify-between border-b border-hozy-border pb-3">
         <div>
-          <h3 id="contractor-modal-title" class="font-display font-bold text-base text-hozy-charcoal flex items-center gap-2">
-            <i data-lucide="users-round" class="w-4 h-4 text-hozy-bronze"></i>
-            Éditer le Prestataire / Sous-Traitant
+          <h3 class="font-display font-bold text-base text-hozy-charcoal flex items-center gap-2">
+            <i data-lucide="ruler" class="w-4 h-4 text-hozy-bronze"></i>
+            Nouvelle Ligne Libre / Devis Sous-Traitant (L × H)
           </h3>
-          <p class="text-[11px] text-gray-500">Gérez l'affectation chantier, le montant du marché, les acomptes versés et la note qualité</p>
+          <p class="text-[11px] text-gray-500">Idéal pour retranscrire un devis manuscrit (ex. : Vitrerie, Alu, Carrelage) avec calcul automatique de la surface et de votre marge.</p>
         </div>
-        <button type="button" onclick="closeModal('contractor-modal')" class="text-gray-400 hover:text-gray-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button type="button" onclick="closeModal('custom-quote-line-modal')" class="text-gray-400 hover:text-gray-700"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
 
-      <form onsubmit="saveContractorForm(event)" class="space-y-3 text-xs">
-        <input type="hidden" id="ctr-edit-idx" value="" />
+      <form onsubmit="saveCustomQuoteLine(event)" class="space-y-3 text-xs">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="text-[11px] font-semibold text-gray-600 block mb-1">Nom de l'équipe / Artisan *</label>
-            <input id="ctr-name" type="text" required placeholder="Ex: Équipe Maçonnerie KOFFI" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs font-bold" />
-          </div>
-          <div>
-            <label class="text-[11px] font-semibold text-gray-600 block mb-1">Corps d'État / Spécialité *</label>
-            <input id="ctr-specialty" type="text" required placeholder="Ex: Maçonnerie & Clôture" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs font-semibold" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="text-[11px] font-semibold text-gray-600 block mb-1">Chantier affecté *</label>
-            <select id="ctr-site-select" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs font-semibold"></select>
-          </div>
-          <div>
-            <label class="text-[11px] font-semibold text-gray-600 block mb-1">Téléphone / WhatsApp</label>
-            <input id="ctr-phone" type="text" placeholder="+225 07 00 00 00 00" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="text-[11px] font-semibold text-gray-600 block mb-1">Montant Contrat Main-d'Œuvre (FCFA) *</label>
-            <input id="ctr-contract" type="number" required min="0" step="5000" value="1000000" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs font-extrabold" />
-          </div>
-          <div>
-            <label class="text-[11px] font-semibold text-gray-600 block mb-1">Acomptes déjà versés (FCFA) *</label>
-            <input id="ctr-paid" type="number" required min="0" step="5000" value="500000" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs font-bold text-emerald-800" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="text-[11px] font-semibold text-gray-600 block mb-1">Statut d'intervention</label>
-            <select id="ctr-status" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs font-semibold">
-              <option value="Actif sur site">Actif sur site</option>
-              <option value="Fabrication atelier">Fabrication atelier</option>
-              <option value="En attente démarrage">En attente démarrage</option>
-              <option value="Contrôle qualité / Réception">Contrôle qualité / Réception</option>
-              <option value="Solde réglé — Terminé">Solde réglé — Terminé</option>
+            <label class="text-[11px] font-semibold text-gray-600 block mb-1">Corps d'État / Lot *</label>
+            <select id="cql-lot" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs font-bold text-hozy-charcoal">
+              <option value="Aluminium">Aluminium & Vitrerie</option>
+              <option value="Carrelage">Carrelage & Granite</option>
+              <option value="Placo">Placo / Faux plafonds</option>
+              <option value="Peinture">Peinture & Enduit</option>
+              <option value="Menuiserie">Menuiserie Bois</option>
+              <option value="Électricité">Électricité & CIE</option>
+              <option value="Plomberie">Plomberie & Sanitaire</option>
+              <option value="Étanchéité">Étanchéité</option>
+              <option value="Clôture">Maçonnerie & Clôture</option>
+              <option value="Logistique">Logistique & Suivi</option>
             </select>
           </div>
           <div>
-            <label class="text-[11px] font-semibold text-gray-600 block mb-1">Évaluation Qualité (/5)</label>
-            <select id="ctr-rating" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs font-bold">
-              <option value="5.0/5">5.0/5 — Excellence</option>
-              <option value="4.9/5">4.9/5 — Très fiable</option>
-              <option value="4.8/5">4.8/5 — Bon rendu</option>
-              <option value="4.5/5">4.5/5 — Satisfaisant</option>
-              <option value="4.0/5">4.0/5 — À surveiller</option>
+            <label class="text-[11px] font-semibold text-gray-600 block mb-1">Unité de facturation</label>
+            <select id="cql-unit" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs font-semibold">
+              <option value="Ens">Ens (Forfait ouvrage)</option>
+              <option value="m²">m² (Surface)</option>
+              <option value="Unité">Unité / Pièce</option>
+              <option value="ml">ml (Mètre linéaire)</option>
             </select>
           </div>
         </div>
 
-        <div class="pt-2 flex items-center justify-between gap-2">
-          <button id="ctr-delete-btn" type="button" onclick="deleteCurrentContractor()" class="hidden px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold">
-            Supprimer
-          </button>
-          <div class="flex justify-end gap-2 ml-auto">
-            <button type="button" onclick="closeModal('contractor-modal')" class="px-4 py-2 rounded-xl border border-hozy-border text-xs font-semibold text-gray-600">Annuler</button>
-            <button type="submit" class="px-4 py-2 rounded-xl gold-gradient text-white text-xs font-bold shadow-sm hover:opacity-95">Enregistrer le Prestataire</button>
-          </div>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ======================================================================= -->
-  <!-- MODALE 10 : AJOUTER OU MODIFIER UN BAIL EN GESTION & FICHE LOCATAIRE    -->
-  <!-- ======================================================================= -->
-  <div id="new-lease-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 border border-hozy-border shadow-2xl space-y-4 my-6">
-      <div class="flex items-center justify-between border-b border-hozy-border pb-3">
         <div>
-          <h3 id="lease-modal-title" class="font-display font-bold text-base text-hozy-charcoal flex items-center gap-2">
-            <i data-lucide="home" class="w-4 h-4 text-hozy-bronze"></i>
-            Nouveau Bail en Gestion & Fiche Locataire
-          </h3>
-          <p id="lease-modal-subtitle" class="text-[11px] text-gray-500">Enregistrez le bien sous mandat et les coordonnées du locataire (sauvegarde Supabase automatique)</p>
-        </div>
-        <button onclick="closeModal('new-lease-modal')" class="text-gray-400 hover:text-gray-700"><i data-lucide="x" class="w-5 h-5"></i></button>
-      </div>
-
-      <form onsubmit="saveNewLease(event)" class="space-y-3.5 text-xs">
-        <input type="hidden" id="lease-edit-idx" value="" />
-        <div class="p-3.5 rounded-xl bg-hozy-cream/80 border border-hozy-border space-y-2.5">
-          <p class="text-[10px] font-extrabold uppercase tracking-wider text-hozy-bronze">1. Informations du Bien sous Mandat</p>
-          <div>
-            <label class="text-[11px] font-semibold text-gray-600 block mb-1">Désignation / Adresse du bien *</label>
-            <input id="lease-asset" type="text" required placeholder="Ex: Villa Duplex 4P — Gagnoa Sogephia Lot 12" class="w-full bg-white border border-hozy-border rounded-xl px-3 py-2 text-xs font-semibold" />
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="text-[11px] font-semibold text-gray-600 block mb-1">Type de bien</label>
-              <select id="lease-type" class="w-full bg-white border border-hozy-border rounded-xl px-3 py-2 text-xs">
-                <option value="Villa / Duplex">Villa / Duplex</option>
-                <option value="Appartement">Appartement</option>
-                <option value="Studio">Studio</option>
-                <option value="Local Commercial / Bureau">Local Commercial / Bureau</option>
-              </select>
-            </div>
-            <div>
-              <label class="text-[11px] font-semibold text-gray-600 block mb-1">Propriétaire / Bailleur</label>
-              <input id="lease-owner" type="text" value="HOZY CONSTRUCTOR (Patrimoine)" placeholder="Nom du propriétaire mandant" class="w-full bg-white border border-hozy-border rounded-xl px-3 py-2 text-xs" />
-            </div>
-          </div>
+          <label class="text-[11px] font-semibold text-gray-600 block mb-1">Désignation de l'ouvrage *</label>
+          <input id="cql-des" type="text" required placeholder="Ex: Fenêtre coulissante Salon (vitrage teinté 6mm)" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs font-semibold" />
         </div>
 
-        <div class="p-3.5 rounded-xl bg-hozy-cream/80 border border-hozy-border space-y-2.5">
-          <p class="text-[10px] font-extrabold uppercase tracking-wider text-hozy-bronze">2. Fiche d'Identité du Locataire</p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <!-- Calculateur dimensions L × H -->
+        <div class="p-3.5 rounded-xl bg-hozy-cream/80 border border-hozy-border space-y-2">
+          <p class="text-[10px] font-extrabold uppercase tracking-wider text-hozy-bronze">Calculateur de Surface (Optionnel)</p>
+          <div class="grid grid-cols-3 gap-2.5">
             <div>
-              <label class="text-[11px] font-semibold text-gray-600 block mb-1">Nom & Prénoms / Société *</label>
-              <input id="lease-tenant" type="text" required placeholder="Ex: M. YAO Kouadio Stéphane" class="w-full bg-white border border-hozy-border rounded-xl px-3 py-2 text-xs font-semibold" />
+              <label class="text-[10px] font-semibold text-gray-600 block mb-1">Largeur L (m)</label>
+              <input id="cql-width" type="number" step="0.01" min="0" placeholder="3.10" oninput="updateCustomQuoteLineCalc()" class="w-full bg-white border border-hozy-border rounded-lg px-2.5 py-1.5 text-xs font-bold text-center" />
             </div>
             <div>
-              <label class="text-[11px] font-semibold text-gray-600 block mb-1">Téléphone / WhatsApp *</label>
-              <input id="lease-phone" type="text" required placeholder="+225 07 00 00 00 00" class="w-full bg-white border border-hozy-border rounded-xl px-3 py-2 text-xs" />
-            </div>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="text-[11px] font-semibold text-gray-600 block mb-1">Profession / Activité</label>
-              <input id="lease-job" type="text" placeholder="Ex: Cadre Bancaire / Commerçant" class="w-full bg-white border border-hozy-border rounded-xl px-3 py-2 text-xs" />
+              <label class="text-[10px] font-semibold text-gray-600 block mb-1">Hauteur H (m)</label>
+              <input id="cql-height" type="number" step="0.01" min="0" placeholder="1.20" oninput="updateCustomQuoteLineCalc()" class="w-full bg-white border border-hozy-border rounded-lg px-2.5 py-1.5 text-xs font-bold text-center" />
             </div>
             <div>
-              <label class="text-[11px] font-semibold text-gray-600 block mb-1">N° Pièce d'Identité (CNI / Passeport)</label>
-              <input id="lease-idcard" type="text" placeholder="Ex: CI004589210" class="w-full bg-white border border-hozy-border rounded-xl px-3 py-2 text-xs" />
+              <label class="text-[10px] font-semibold text-gray-600 block mb-1">Nombre (Qté)</label>
+              <input id="cql-qty" type="number" step="1" min="1" value="1" oninput="updateCustomQuoteLineCalc()" class="w-full bg-white border border-hozy-border rounded-lg px-2.5 py-1.5 text-xs font-bold text-center" />
             </div>
           </div>
+          <p id="cql-surface-preview" class="text-[11px] font-bold text-hozy-bronze pt-1">Surface calculée : — m²</p>
         </div>
 
-        <div class="p-3.5 rounded-xl bg-hozy-goldLight/60 border border-hozy-gold/40 space-y-2.5">
-          <p class="text-[10px] font-extrabold uppercase tracking-wider text-hozy-bronze">3. Conditions Financières & Échéance</p>
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <!-- Tarification Fournisseur / Marge / Client -->
+        <div class="p-3.5 rounded-xl bg-hozy-goldLight/60 border border-hozy-gold/50 space-y-2.5">
+          <p class="text-[10px] font-extrabold uppercase tracking-wider text-hozy-bronze">Chiffrage Prestataire & Marge HOZY</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <div>
-              <label class="text-[11px] font-semibold text-gray-700 block mb-1">Loyer Mensuel (FCFA) *</label>
-              <input id="lease-rent" type="number" required min="10000" step="5000" value="300000" oninput="syncDepositSuggestion()" class="w-full bg-white border border-hozy-gold/60 rounded-xl px-3 py-2 text-xs font-extrabold text-hozy-bronze" />
+              <label class="text-[10px] font-semibold text-gray-700 block mb-1">Prix Unitaire Prestataire (FCFA) *</label>
+              <input id="cql-cost" type="number" required min="0" step="500" value="270000" oninput="updateCustomQuoteLineCalc()" class="w-full bg-white border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-gray-800" />
             </div>
             <div>
-              <label class="text-[11px] font-semibold text-gray-700 block mb-1">Caution versée (2 mois)</label>
-              <input id="lease-deposit" type="number" min="0" step="5000" value="600000" class="w-full bg-white border border-hozy-border rounded-xl px-3 py-2 text-xs font-bold" />
+              <label class="text-[10px] font-semibold text-gray-700 block mb-1">Marge HOZY (%)</label>
+              <input id="cql-margin-pct" type="number" step="1" value="25" oninput="updateCustomQuoteLineCalc(true)" class="w-full bg-white border border-hozy-gold/60 rounded-lg px-2.5 py-1.5 text-xs font-bold text-hozy-bronze text-center" />
             </div>
-            <div class="col-span-2 sm:col-span-1">
-              <label class="text-[11px] font-semibold text-gray-700 block mb-1">Date d'entrée</label>
-              <input id="lease-start-date" type="date" value="2026-12-01" class="w-full bg-white border border-hozy-border rounded-xl px-2.5 py-2 text-xs font-semibold" />
+            <div>
+              <label class="text-[10px] font-semibold text-hozy-bronze block mb-1">Prix Unitaire Client (FCFA) *</label>
+              <input id="cql-price" type="number" required min="0" step="500" value="337500" oninput="updateCustomQuoteLineCalc(false)" class="w-full bg-white border border-hozy-gold rounded-lg px-2.5 py-1.5 text-xs font-extrabold text-hozy-bronze" />
             </div>
           </div>
-          <div class="flex items-center justify-between pt-1">
-            <label class="flex items-center gap-2 cursor-pointer font-semibold text-hozy-charcoal">
-              <input id="lease-paid-now" type="checkbox" checked class="rounded text-hozy-bronze focus:ring-hozy-gold" />
-              <span>Marquer le loyer de la période actuelle comme déjà encaissé</span>
-            </label>
+          <div id="cql-live-summary" class="text-[11px] flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-hozy-gold/30 font-semibold text-hozy-charcoal">
           </div>
         </div>
 
         <div class="pt-2 flex justify-end gap-2">
-          <button type="button" onclick="closeModal('new-lease-modal')" class="px-4 py-2 rounded-xl border border-hozy-border text-xs font-semibold text-gray-600">Annuler</button>
-          <button id="lease-submit-btn" type="submit" class="px-4 py-2 rounded-xl gold-gradient text-white text-xs font-bold shadow-sm hover:opacity-95">Enregistrer le Bail</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ======================================================================= -->
-  <!-- MODALE 11 : DÉTAIL FICHE LOCATAIRE & HISTORIQUE DES PAIEMENTS           -->
-  <!-- ======================================================================= -->
-  <div id="lease-detail-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 border border-hozy-border shadow-2xl space-y-4">
-      <div class="flex items-center justify-between border-b border-hozy-border pb-3">
-        <h3 class="font-display font-bold text-base text-hozy-charcoal">Dossier Locataire & Historique Loyers</h3>
-        <button onclick="closeModal('lease-detail-modal')" class="text-gray-400 hover:text-gray-700"><i data-lucide="x" class="w-5 h-5"></i></button>
-      </div>
-      <div id="lease-detail-body" class="space-y-3 text-xs">
-      </div>
-    </div>
-  </div>
-
-  <!-- ======================================================================= -->
-  <!-- MODALE 12 : CONFIRMATION DE SUPPRESSION D'UN BAIL / FICHE LOCATAIRE     -->
-  <!-- ======================================================================= -->
-  <div id="delete-lease-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 border border-hozy-border shadow-2xl space-y-4">
-      <div class="flex items-center justify-between border-b border-hozy-border pb-3">
-        <h3 class="font-display font-bold text-base text-red-700 flex items-center gap-2">
-          <i data-lucide="trash-2" class="w-4 h-4"></i>
-          Supprimer ce Bail & Fiche Locataire
-        </h3>
-        <button onclick="closeModal('delete-lease-modal')" class="text-gray-400 hover:text-gray-700"><i data-lucide="x" class="w-5 h-5"></i></button>
-      </div>
-      <div class="space-y-2 text-xs text-gray-700">
-        <p>Vous êtes sur le point de supprimer définitivement le dossier locatif suivant de l'application et de la base Supabase :</p>
-        <div id="delete-lease-summary" class="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-900 font-semibold"></div>
-        <p class="text-[11px] text-gray-500">Cette action retirera ce bail du registre locatif et recalculera immédiatement les encaissements mensuels.</p>
-      </div>
-      <div class="pt-2 flex justify-end gap-2">
-        <button type="button" onclick="closeModal('delete-lease-modal')" class="px-4 py-2 rounded-xl border border-hozy-border text-xs font-semibold text-gray-600">Annuler</button>
-        <button type="button" onclick="confirmDeleteLease()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow-sm">Confirmer la suppression</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ======================================================================= -->
-  <!-- MODALE 1 : APERÇU IMPRESSION PROFORMA, DOSSIER CHANTIER & QUITTANCE PDF -->
-  <!-- ======================================================================= -->
-  <div id="proforma-modal" class="fixed inset-0 z-50 hidden bg-black/65 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4">
-    <div id="proforma-modal-card" class="bg-white rounded-2xl max-w-4xl w-full border border-hozy-border shadow-2xl flex flex-col max-h-[94vh] overflow-hidden">
-      <div class="no-print sticky top-0 z-20 shrink-0 bg-hozy-charcoal text-white px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-2.5 border-b border-hozy-gold/30 shadow-md">
-        <div class="flex items-center gap-3 min-w-0">
-          <button type="button" onclick="closeModal('proforma-modal')" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold flex items-center gap-1.5 transition-all shrink-0" title="Revenir à l'écran précédent">
-            <i data-lucide="arrow-left" class="w-4 h-4 text-hozy-gold"></i>
-            <span>Retour</span>
-          </button>
-          <h3 id="proforma-modal-header-title" class="font-display font-bold text-sm sm:text-base flex items-center gap-2 truncate">
-            <i data-lucide="file-text" class="w-4 h-4 text-hozy-gold shrink-0"></i>
-            <span class="truncate">Aperçu Document Officiel HOZY CONSTRUCTOR</span>
-          </h3>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <a id="proforma-whatsapp-link" href="https://wa.me/" target="_blank" rel="noopener noreferrer" onclick="return prepareWhatsAppLinkClick(event)" class="px-3.5 py-2 rounded-xl bg-[#25D366] hover:bg-[#1EBE5D] text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition-all cursor-pointer">
-            <i data-lucide="message-circle" class="w-4 h-4"></i>
-            <span>Envoyer WhatsApp</span>
-          </a>
-          <button type="button" onclick="downloadCurrentDocumentAsPdf()" class="px-4 py-2 rounded-xl gold-gradient text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm hover:opacity-95">
-            <i data-lucide="download" class="w-4 h-4"></i>
-            <span>Télécharger PDF</span>
-          </button>
-          <button type="button" onclick="window.print()" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold flex items-center gap-1.5">
-            <i data-lucide="printer" class="w-4 h-4"></i>
-            <span class="hidden sm:inline">Imprimer</span>
-          </button>
-          <button type="button" onclick="closeModal('proforma-modal')" class="p-1.5 rounded-lg text-gray-300 hover:text-white hover:bg-white/10" title="Fermer">
-            <i data-lucide="x" class="w-5 h-5"></i>
-          </button>
-        </div>
-      </div>
-      <div id="proforma-scroll-body" class="flex-1 overflow-y-auto bg-gray-100/70">
-        <div id="print-area" class="p-6 sm:p-10 bg-white text-hozy-charcoal flex flex-col justify-between mx-auto" style="min-height: 278mm;">
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ======================================================================= -->
-  <!-- MODALE 2 : SCANNER UN REÇU TERRAIN (OCR) & SAISIE DÉPENSE ANALYTIQUE    -->
-  <!-- ======================================================================= -->
-  <div id="ocr-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 border border-hozy-border shadow-2xl space-y-4">
-      <div class="flex items-center justify-between border-b border-hozy-border pb-3">
-        <h3 class="font-display font-bold text-base text-hozy-charcoal flex items-center gap-2">
-          <i data-lucide="scan-line" class="w-4 h-4 text-hozy-bronze"></i> Scanner un Reçu / Saisie Dépense
-        </h3>
-        <button type="button" onclick="closeModal('ocr-modal')" class="text-gray-400 hover:text-gray-700"><i data-lucide="x" class="w-5 h-5"></i></button>
-      </div>
-
-      <div class="p-3.5 rounded-xl bg-hozy-goldLight/60 border border-hozy-gold/40 flex items-center justify-between gap-3 text-xs">
-        <div>
-          <p class="font-bold text-hozy-bronze">Extraction Automatique IA (OCR)</p>
-          <p class="text-[11px] text-gray-600">Simulez la lecture optique d'un ticket fournisseur</p>
-        </div>
-        <button type="button" onclick="simulateOcrFill()" class="px-3 py-1.5 rounded-xl bg-hozy-bronze text-white text-[11px] font-bold hover:bg-hozy-amber shrink-0">
-          Simuler Scan OCR
-        </button>
-      </div>
-
-      <form onsubmit="saveNewExpense(event)" class="space-y-3 text-xs">
-        <div>
-          <label class="text-[11px] font-semibold text-gray-600 block mb-1">Chantier concerné</label>
-          <select id="exp-project" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs font-bold"></select>
-        </div>
-        <div>
-          <label class="text-[11px] font-semibold text-gray-600 block mb-1">Fournisseur & Désignation de l'achat *</label>
-          <input id="exp-label" type="text" required placeholder="Ex: Quincaillerie Angré — 20 sacs ciment" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs" />
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="text-[11px] font-semibold text-gray-600 block mb-1">Corps d'État / Lot</label>
-            <select id="exp-lot" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs font-semibold">
-              <option value="Carrelage">Carrelage</option>
-              <option value="Placo">Placo</option>
-              <option value="Peinture">Peinture</option>
-              <option value="Menuiserie">Menuiserie</option>
-              <option value="Aluminium">Aluminium</option>
-              <option value="Électricité">Électricité</option>
-              <option value="Plomberie">Plomberie</option>
-              <option value="Logistique">Logistique</option>
-            </select>
-          </div>
-          <div>
-            <label class="text-[11px] font-semibold text-gray-600 block mb-1">Montant TTC (FCFA) *</label>
-            <input id="exp-amount" type="number" required min="500" placeholder="150000" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs font-extrabold" />
-          </div>
-        </div>
-        <div class="pt-2 flex justify-end gap-2">
-          <button type="button" onclick="closeModal('ocr-modal')" class="px-4 py-2 rounded-xl border border-hozy-border text-xs font-semibold text-gray-600">Annuler</button>
-          <button type="submit" class="px-4 py-2 rounded-xl gold-gradient text-white text-xs font-bold">Enregistrer la Dépense</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ======================================================================= -->
-  <!-- MODALE 3 : NOUVEAU CHANTIER / DEVIS CLIENT                              -->
-  <!-- ======================================================================= -->
-  <div id="new-project-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 border border-hozy-border shadow-2xl space-y-4">
-      <div class="flex items-center justify-between border-b border-hozy-border pb-3">
-        <h3 class="font-display font-bold text-base text-hozy-charcoal">Nouveau Dossier Client / Chantier</h3>
-        <button type="button" onclick="closeModal('new-project-modal')" class="text-gray-400 hover:text-gray-700"><i data-lucide="x" class="w-5 h-5"></i></button>
-      </div>
-      <form onsubmit="saveNewProject(event)" class="space-y-3 text-xs">
-        <div>
-          <label class="text-[11px] font-semibold text-gray-600 block mb-1">Nom du Client / Maître d'Ouvrage *</label>
-          <input id="new-prj-client" type="text" required placeholder="Ex: M. KOUAKOU Jean-Baptiste" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs font-semibold" />
-        </div>
-        <div>
-          <label class="text-[11px] font-semibold text-gray-600 block mb-1">Téléphone / WhatsApp *</label>
-          <input id="new-prj-phone" type="text" required placeholder="+225 07 00 00 00 00" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs" />
-        </div>
-        <div>
-          <label class="text-[11px] font-semibold text-gray-600 block mb-1">Intitulé des Travaux *</label>
-          <input id="new-prj-title" type="text" required placeholder="Ex: Construction Villa Duplex 4 Pièces" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs font-semibold" />
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="text-[11px] font-semibold text-gray-600 block mb-1">Localisation *</label>
-            <input id="new-prj-loc" type="text" required placeholder="Ex: Gagnoa / Cocody" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs" />
-          </div>
-          <div>
-            <label class="text-[11px] font-semibold text-gray-600 block mb-1">Acompte initial (FCFA)</label>
-            <input id="new-prj-paid" type="number" min="0" value="0" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs font-bold" />
-          </div>
-        </div>
-        <div class="pt-2 flex justify-end gap-2">
-          <button type="button" onclick="closeModal('new-project-modal')" class="px-4 py-2 rounded-xl border border-hozy-border text-xs font-semibold text-gray-600">Annuler</button>
-          <button type="submit" class="px-4 py-2 rounded-xl gold-gradient text-white text-xs font-bold">Créer le Devis</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ======================================================================= -->
-  <!-- MODALE 13 : ÉDITION COMPLÈTE DE LA FICHE CHANTIER & PHASES PAC           -->
-  <!-- ======================================================================= -->
-  <div id="edit-project-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl max-w-xl w-full p-6 border border-hozy-border shadow-2xl space-y-4 my-6">
-      <div class="flex items-center justify-between border-b border-hozy-border pb-3">
-        <div>
-          <h3 id="edit-prj-modal-title" class="font-display font-bold text-base text-hozy-charcoal flex items-center gap-2">
-            <i data-lucide="hard-hat" class="w-4 h-4 text-hozy-bronze"></i>
-            Édition de la Fiche Chantier & Jalons PAC
-          </h3>
-          <p class="text-[11px] text-gray-500">Modifiez les informations du chantier, l'avancement ou les étapes PAC (sauvegarde Supabase Cloud)</p>
-        </div>
-        <button type="button" onclick="closeModal('edit-project-modal')" class="text-gray-400 hover:text-gray-700"><i data-lucide="x" class="w-5 h-5"></i></button>
-      </div>
-
-      <form onsubmit="saveEditedProject(event)" class="space-y-3.5 text-xs">
-        <input type="hidden" id="edit-prj-idx" value="" />
-
-        <div class="p-3.5 rounded-xl bg-hozy-cream/80 border border-hozy-border space-y-2.5">
-          <p class="text-[10px] font-extrabold uppercase tracking-wider text-hozy-bronze">1. Identification & Maître d'Ouvrage</p>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label class="text-[11px] font-semibold text-gray-600 block mb-1">Référence *</label>
-              <input id="edit-prj-ref" type="text" required class="w-full bg-white border border-hozy-border rounded-xl px-3 py-2 text-xs font-extrabold text-hozy-bronze" />
-            </div>
-            <div>
-              <label class="text-[11px] font-semibold text-gray-600 block mb-1">Client / Maître d'Ouvrage *</label>
-              <input id="edit-prj-client" type="text" required class="w-full bg-white border border-hozy-border rounded-xl px-3 py-2 text-xs font-semibold" />
-            </div>
-            <div>
-              <label class="text-[11px] font-semibold text-gray-600 block mb-1">Téléphone / WhatsApp</label>
-              <input id="edit-prj-phone" type="text" class="w-full bg-white border border-hozy-border rounded-xl px-3 py-2 text-xs" />
-            </div>
-          </div>
-
-          <div>
-            <label class="text-[11px] font-semibold text-gray-600 block mb-1">Intitulé complet du chantier *</label>
-            <input id="edit-prj-title" type="text" required class="w-full bg-white border border-hozy-border rounded-xl px-3 py-2 text-xs font-bold" />
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="text-[11px] font-semibold text-gray-600 block mb-1">Localisation du site *</label>
-              <input id="edit-prj-loc" type="text" required class="w-full bg-white border border-hozy-border rounded-xl px-3 py-2 text-xs" />
-            </div>
-            <div>
-              <label class="text-[11px] font-semibold text-gray-600 block mb-1">Avancement physique global (%)</label>
-              <div class="flex items-center gap-2">
-                <input id="edit-prj-progress" type="range" min="0" max="100" step="1" oninput="document.getElementById('edit-prj-progress-val').textContent = this.value + ' %'" class="flex-1 accent-hozy-bronze" />
-                <span id="edit-prj-progress-val" class="w-12 text-right font-extrabold text-hozy-bronze">0 %</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="p-3.5 rounded-xl bg-hozy-goldLight/50 border border-hozy-gold/40 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <p class="text-[10px] font-extrabold uppercase tracking-wider text-hozy-bronze">2. Phases Techniques & Appels de Fonds (PAC)</p>
-            <button type="button" onclick="addPhaseRowInEditModal()" class="px-2.5 py-1 rounded-lg bg-hozy-bronze text-white text-[10px] font-bold hover:bg-hozy-amber">
-              + Ajouter une phase
-            </button>
-          </div>
-          <div id="edit-prj-phases-list" class="space-y-2 max-h-48 overflow-y-auto pr-1">
-          </div>
-        </div>
-
-        <div class="pt-2 flex justify-end gap-2">
-          <button type="button" onclick="closeModal('edit-project-modal')" class="px-4 py-2 rounded-xl border border-hozy-border text-xs font-semibold text-gray-600">Annuler</button>
-          <button type="submit" class="px-4 py-2 rounded-xl gold-gradient text-white text-xs font-bold shadow-sm hover:opacity-95">Enregistrer la Fiche Chantier</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ======================================================================= -->
-  <!-- MODALE 4 : ENCAISSER UN ACOMPTE CLIENT SUR DEVIS                        -->
-  <!-- ======================================================================= -->
-  <div id="payment-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 border border-hozy-border shadow-2xl space-y-4">
-      <div class="flex items-center justify-between border-b border-hozy-border pb-3">
-        <h3 class="font-display font-bold text-base text-hozy-charcoal">Enregistrer un Règlement Client</h3>
-        <button type="button" onclick="closeModal('payment-modal')" class="text-gray-400 hover:text-gray-700"><i data-lucide="x" class="w-5 h-5"></i></button>
-      </div>
-      <p id="payment-modal-project-name" class="text-xs font-semibold text-hozy-bronze bg-hozy-goldLight p-3 rounded-xl"></p>
-      <form onsubmit="saveClientPayment(event)" class="space-y-3 text-xs">
-        <div>
-          <label class="text-[11px] font-semibold text-gray-600 block mb-1">Montant de l'acompte encaissé (FCFA) *</label>
-          <input id="payment-amount" type="number" required min="1000" step="1000" value="1000000" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs font-extrabold" />
-        </div>
-        <div class="pt-2 flex justify-end gap-2">
-          <button type="button" onclick="closeModal('payment-modal')" class="px-4 py-2 rounded-xl border border-hozy-border text-xs font-semibold text-gray-600">Annuler</button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Valider l'Encaissement</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ======================================================================= -->
-  <!-- MODALE 5 : PORTAIL CLIENT MOBILE                                        -->
-  <!-- ======================================================================= -->
-  <div id="client-portal-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-hozy-cream rounded-3xl max-w-sm w-full border-4 border-hozy-charcoal shadow-2xl overflow-hidden max-h-[88vh] flex flex-col">
-      <div id="client-portal-content" class="flex-1 overflow-y-auto">
-      </div>
-    </div>
-  </div>
-
-  <!-- ======================================================================= -->
-  <!-- MODALE 6 : SAISIE RAPPORT JOURNAL DE CHANTIER                           -->
-  <!-- ======================================================================= -->
-  <div id="sitelog-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 border border-hozy-border shadow-2xl space-y-4">
-      <div class="flex items-center justify-between border-b border-hozy-border pb-3">
-        <h3 class="font-display font-bold text-base text-hozy-charcoal">Nouveau Rapport Journal de Chantier</h3>
-        <button type="button" onclick="closeModal('sitelog-modal')" class="text-gray-400 hover:text-gray-700"><i data-lucide="x" class="w-5 h-5"></i></button>
-      </div>
-      <form onsubmit="saveNewSiteLog(event)" class="space-y-3 text-xs">
-        <div>
-          <label class="text-[11px] font-semibold text-gray-600 block mb-1">Chantier</label>
-          <select id="log-project-idx" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs font-bold"></select>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="text-[11px] font-semibold text-gray-600 block mb-1">Lot / Corps d'état *</label>
-            <input id="log-lot" type="text" required placeholder="Ex: Carrelage & Placo" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs" />
-          </div>
-          <div>
-            <label class="text-[11px] font-semibold text-gray-600 block mb-1">Effectif artisans</label>
-            <input id="log-workers" type="number" min="1" value="5" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs font-bold" />
-          </div>
-        </div>
-        <div>
-          <label class="text-[11px] font-semibold text-gray-600 block mb-1">Compte-rendu d'avancement *</label>
-          <textarea id="log-summary" rows="3" required placeholder="Décrivez les travaux exécutés aujourd'hui..." class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs"></textarea>
-        </div>
-        <div class="pt-2 flex justify-end gap-2">
-          <button type="button" onclick="closeModal('sitelog-modal')" class="px-4 py-2 rounded-xl border border-hozy-border text-xs font-semibold text-gray-600">Annuler</button>
-          <button type="submit" class="px-4 py-2 rounded-xl gold-gradient text-white text-xs font-bold">Publier le Rapport</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ======================================================================= -->
-  <!-- MODALE 7 : MOUVEMENT DE STOCK ENTRÉE / SORTIE                           -->
-  <!-- ======================================================================= -->
-  <div id="stock-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 border border-hozy-border shadow-2xl space-y-4">
-      <div class="flex items-center justify-between border-b border-hozy-border pb-3">
-        <h3 class="font-display font-bold text-base text-hozy-charcoal">Mouvement de Stock Matériaux</h3>
-        <button type="button" onclick="closeModal('stock-modal')" class="text-gray-400 hover:text-gray-700"><i data-lucide="x" class="w-5 h-5"></i></button>
-      </div>
-      <form onsubmit="saveStockMovement(event)" class="space-y-3 text-xs">
-        <div>
-          <label class="text-[11px] font-semibold text-gray-600 block mb-1">Matériau & Site</label>
-          <select id="stk-item-idx" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs font-bold"></select>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="text-[11px] font-semibold text-gray-600 block mb-1">Type de mouvement</label>
-            <select id="stk-type" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs font-semibold">
-              <option value="IN">Entrée (Livraison fournisseur)</option>
-              <option value="OUT">Sortie (Consommation chantier)</option>
-            </select>
-          </div>
-          <div>
-            <label class="text-[11px] font-semibold text-gray-600 block mb-1">Quantité *</label>
-            <input id="stk-qty" type="number" required min="1" value="10" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs font-bold" />
-          </div>
-        </div>
-        <div class="pt-2 flex justify-end gap-2">
-          <button type="button" onclick="closeModal('stock-modal')" class="px-4 py-2 rounded-xl border border-hozy-border text-xs font-semibold text-gray-600">Annuler</button>
-          <button type="submit" class="px-4 py-2 rounded-xl gold-gradient text-white text-xs font-bold">Valider le Mouvement</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ======================================================================= -->
-  <!-- MODALE 8 : NOUVEAU PROSPECT CRM                                         -->
-  <!-- ======================================================================= -->
-  <div id="crm-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 border border-hozy-border shadow-2xl space-y-4">
-      <div class="flex items-center justify-between border-b border-hozy-border pb-3">
-        <h3 class="font-display font-bold text-base text-hozy-charcoal">Ajouter un Prospect / Client CRM</h3>
-        <button type="button" onclick="closeModal('crm-modal')" class="text-gray-400 hover:text-gray-700"><i data-lucide="x" class="w-5 h-5"></i></button>
-      </div>
-      <form onsubmit="saveNewCrmLead(event)" class="space-y-3 text-xs">
-        <div>
-          <label class="text-[11px] font-semibold text-gray-600 block mb-1">Nom & Prénoms *</label>
-          <input id="crm-lead-name" type="text" required placeholder="Ex: M. SANGARÉ Moussa (Diaspora)" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs font-semibold" />
-        </div>
-        <div>
-          <label class="text-[11px] font-semibold text-gray-600 block mb-1">Téléphone / WhatsApp *</label>
-          <input id="crm-lead-phone" type="text" required placeholder="+225 07 00 00 00 00" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs" />
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="text-[11px] font-semibold text-gray-600 block mb-1">Pôle d'intérêt</label>
-            <select id="crm-lead-pole" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs font-semibold">
-              <option value="Construction Tiers">Construction Tiers</option>
-              <option value="Promotion Mini-Cité">Promotion Mini-Cité</option>
-              <option value="Achat Terrain / Bien">Achat Terrain / Bien</option>
-              <option value="Gestion Locative">Gestion Locative</option>
-            </select>
-          </div>
-          <div>
-            <label class="text-[11px] font-semibold text-gray-600 block mb-1">Budget estimé (FCFA)</label>
-            <input id="crm-lead-budget" type="number" min="0" step="500000" value="25000000" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs font-bold" />
-          </div>
-        </div>
-        <div class="pt-2 flex justify-end gap-2">
-          <button type="button" onclick="closeModal('crm-modal')" class="px-4 py-2 rounded-xl border border-hozy-border text-xs font-semibold text-gray-600">Annuler</button>
-          <button type="submit" class="px-4 py-2 rounded-xl gold-gradient text-white text-xs font-bold">Enregistrer le Prospect</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ======================================================================= -->
-  <!-- MODALE 9 : NOUVEAU DOSSIER FONCIER / ACD                                -->
-  <!-- ======================================================================= -->
-  <div id="foncier-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 border border-hozy-border shadow-2xl space-y-4">
-      <div class="flex items-center justify-between border-b border-hozy-border pb-3">
-        <h3 class="font-display font-bold text-base text-hozy-charcoal">Nouveau Dossier Foncier & Administratif</h3>
-        <button type="button" onclick="closeModal('foncier-modal')" class="text-gray-400 hover:text-gray-700"><i data-lucide="x" class="w-5 h-5"></i></button>
-      </div>
-      <form onsubmit="saveNewFoncierFile(event)" class="space-y-3 text-xs">
-        <div>
-          <label class="text-[11px] font-semibold text-gray-600 block mb-1">Intitulé de la parcelle *</label>
-          <input id="fnc-title" type="text" required placeholder="Ex: Lotissement Résidentiel 2 400 m²" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs font-semibold" />
-        </div>
-        <div>
-          <label class="text-[11px] font-semibold text-gray-600 block mb-1">Zone / Quartier *</label>
-          <input id="fnc-zone" type="text" required placeholder="Ex: Gagnoa Extension Nord" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs" />
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="text-[11px] font-semibold text-gray-600 block mb-1">Procédure</label>
-            <select id="fnc-proc" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs font-semibold">
-              <option value="Arrêté de Concession Définitive (ACD)">ACD</option>
-              <option value="Permis de Construire">Permis de Construire</option>
-              <option value="Approbation Lotissement">Approbation Lotissement</option>
-            </select>
-          </div>
-          <div>
-            <label class="text-[11px] font-semibold text-gray-600 block mb-1">Échéance cible</label>
-            <input id="fnc-deadline" type="text" value="30/03/2027" class="w-full bg-hozy-cream border border-hozy-border rounded-xl px-3 py-2 text-xs font-bold" />
-          </div>
-        </div>
-        <div class="pt-2 flex justify-end gap-2">
-          <button type="button" onclick="closeModal('foncier-modal')" class="px-4 py-2 rounded-xl border border-hozy-border text-xs font-semibold text-gray-600">Annuler</button>
-          <button type="submit" class="px-4 py-2 rounded-xl gold-gradient text-white text-xs font-bold">Créer le Dossier</button>
+          <button type="button" onclick="closeModal('custom-quote-line-modal')" class="px-4 py-2 rounded-xl border border-hozy-border text-xs font-semibold text-gray-600">Annuler</button>
+          <button type="submit" class="px-4 py-2 rounded-xl gold-gradient text-white text-xs font-bold shadow-sm hover:opacity-95">Ajouter au Devis Client</button>
         </div>
       </form>
     </div>
@@ -2145,6 +1645,7 @@
           costInternal: 19450000,
           paidByClient: 13616360,
           spentReal: 11280000,
+          surfaceM2: 257.68,
           progress: 58,
           phases: [
             { id: 'ph-1', name: 'Phase 1 : Clôture, Réseaux encastrés & Étanchéité', amount: 4684500, pacValidated: true, validatedBy: 'Conducteur Travaux' },
@@ -2170,6 +1671,7 @@
           costInternal: 7650000,
           paidByClient: 5200000,
           spentReal: 4180000,
+          surfaceM2: 157.32,
           progress: 45,
           phases: [
             { id: 'ph-21', name: 'Phase 1 : Crépissage, Enduit mural & Étanchéité', amount: 2450000, pacValidated: true, validatedBy: 'Conducteur Travaux' },
@@ -2191,6 +1693,7 @@
           costInternal: 3890000,
           paidByClient: 3591000,
           spentReal: 2410000,
+          surfaceM2: 54.84,
           progress: 70,
           phases: [
             { id: 'ph-31', name: 'Acompte Commande (70 %) — Fabrication Alu & Enduit', amount: 3591000, pacValidated: true, validatedBy: 'M. TEA OBOU L. Patrick' }
@@ -2239,7 +1742,7 @@
       ],
       miniCiteLots: [
         { code: 'LOT-01', name: 'Villa Duplex Standing + Piscine Collective', surface: '240 m²', features: '4 chambres • Accès direct piscine & espace détente', price: 52000000, status: 'VENDU', buyer: 'Acquéreur VEFA enregistré' },
-        { code: 'LOT-02', name: 'Grande Villa Familiale + Cour & 2 Dépendances', surface: '340 m²', features: '5 chambres • Vaste cour paysagée, aire de jeux & 2 dépendances', price: 68000000, status: 'OPTION', buyer: 'Mme YAO Clarisse (Diaspora)' },
+        { code: 'LOT-02', name: 'Grande Villa Familiale + Cour & 2 Dépendances', surface: '340 m²', features: '5 chambres • Vaste cour paysagée, aire de jeux & 2 dépendances', price: 68000000, status: 'OPTION', buyer: 'Mme YAO Clarisse (Diaspora)', reservationExpiresAt: '2026-12-26' },
         { code: 'LOT-03', name: 'Villa Duplex Prestige avec Piscine Privative', surface: '265 m²', features: '4 chambres • Piscine privative, terrasse & jardin clos', price: 58000000, status: 'DISPONIBLE', buyer: null },
         { code: 'LOT-04', name: 'Villa Duplex Prestige avec Piscine Privative', surface: '265 m²', features: '4 chambres • Piscine privative & terrasse panoramique', price: 58000000, status: 'DISPONIBLE', buyer: null },
         { code: 'LOT-05', name: 'Villa Duplex Contemporaine Standard', surface: '195 m²', features: '4 chambres • Jardin privatif & garage couvert', price: 39500000, status: 'VENDU', buyer: 'Acquéreur VEFA enregistré' },
@@ -2384,6 +1887,11 @@
       savTickets: [
         { id: 'SAV-104', asset: 'Duplex Résidence Hozy — Lot 04', issue: 'Réglage pression chauffe-eau solaire suite parentale', tech: 'Éts Plomberie Moderne', status: 'EN_COURS' },
         { id: 'SAV-105', asset: 'Magasin Commercial N° 2', issue: 'Remplacement serrure rideau métallique entrée', tech: 'Atelier Métal Gagnoa', status: 'EN_COURS' }
+      ],
+      treasuryAccounts: [
+        { id: 'acc-caisse', name: 'Caisse Espèces Gagnoa', type: 'CAISSE', balance: 1850000 },
+        { id: 'acc-banque', name: 'Compte Bancaire Société (BICICI)', type: 'BANQUE', balance: 4620000 },
+        { id: 'acc-momo', name: 'Mobile Money Pro (Wave / Orange)', type: 'MOBILE_MONEY', balance: 945000 }
       ],
       miniCiteLots: JSON.parse(JSON.stringify(DEFAULT_OFFLINE_DATA.miniCiteLots)),
       crmLeads: JSON.parse(JSON.stringify(DEFAULT_OFFLINE_DATA.crmLeads)),
@@ -3938,6 +3446,124 @@
       showToast('Ligne retirée du devis et synchronisée dans Supabase.');
     }
 
+    // ==================== LIGNE LIBRE & CALCULATEUR L × H (DEVIS SOUS-TRAITANT) ====================
+    function openCustomQuoteLineModal() {
+      document.getElementById('cql-des').value = '';
+      document.getElementById('cql-width').value = '';
+      document.getElementById('cql-height').value = '';
+      document.getElementById('cql-qty').value = 1;
+      document.getElementById('cql-cost').value = 270000;
+      document.getElementById('cql-margin-pct').value = 25;
+      updateCustomQuoteLineCalc(true);
+      document.getElementById('custom-quote-line-modal')?.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function updateCustomQuoteLineCalc(recalcPriceFromMargin = true) {
+      const w = parseFloat(document.getElementById('cql-width')?.value) || 0;
+      const h = parseFloat(document.getElementById('cql-height')?.value) || 0;
+      const qty = Math.max(1, parseFloat(document.getElementById('cql-qty')?.value) || 1);
+      const cost = parseFloat(document.getElementById('cql-cost')?.value) || 0;
+      const marginInput = document.getElementById('cql-margin-pct');
+      const priceInput = document.getElementById('cql-price');
+
+      let price = parseFloat(priceInput?.value) || 0;
+      if (recalcPriceFromMargin) {
+        const pct = parseFloat(marginInput?.value) || 0;
+        price = Math.round(cost * (1 + pct / 100));
+        if (priceInput) priceInput.value = price;
+      } else if (cost > 0 && marginInput) {
+        const newPct = Math.round(((price - cost) / cost) * 100);
+        marginInput.value = newPct;
+      }
+
+      const unitArea = w > 0 && h > 0 ? w * h : 0;
+      const totalArea = unitArea * qty;
+      const surfEl = document.getElementById('cql-surface-preview');
+      if (surfEl) {
+        if (unitArea > 0) {
+          const ratioCost = Math.round((cost * qty) / totalArea);
+          surfEl.textContent = `Surface calculée : ${unitArea.toFixed(2)} m²/u (Total : ${totalArea.toFixed(2)} m²) • Ratio Prestataire : ${formatFCFA(ratioCost)}/m²`;
+        } else {
+          surfEl.textContent = 'Surface calculée : — m² (Saisissez L et H pour obtenir le ratio FCFA/m²)';
+        }
+      }
+
+      const totalCost = qty * cost;
+      const totalClient = qty * price;
+      const totalMargin = totalClient - totalCost;
+      const sumEl = document.getElementById('cql-live-summary');
+      if (sumEl) {
+        sumEl.innerHTML = `
+          <span>Total Prestataire : <strong>${formatFCFA(totalCost)}</strong></span>
+          <span>Total Devis Client : <strong class="text-hozy-bronze">${formatFCFA(totalClient)}</strong></span>
+          <span class="text-emerald-700 font-extrabold">Marge : ${totalMargin >= 0 ? '+' : ''}${formatFCFA(totalMargin)}</span>
+        `;
+      }
+    }
+
+    async function saveCustomQuoteLine(e) {
+      e.preventDefault();
+      const prj = state.projects[state.selectedQuoteIdx];
+      if (!prj) return;
+
+      const lot = document.getElementById('cql-lot').value;
+      const unit = document.getElementById('cql-unit').value;
+      let designation = document.getElementById('cql-des').value.trim();
+      const w = parseFloat(document.getElementById('cql-width').value) || 0;
+      const h = parseFloat(document.getElementById('cql-height').value) || 0;
+      const qty = Math.max(1, parseFloat(document.getElementById('cql-qty').value) || 1);
+      const costUnit = Number(document.getElementById('cql-cost').value) || 0;
+      const priceUnit = Number(document.getElementById('cql-price').value) || 0;
+
+      if (w > 0 && h > 0) {
+        const surf = (w * h).toFixed(2).replace('.', ',');
+        designation += ` (${w.toFixed(2).replace('.', ',')} m × ${h.toFixed(2).replace('.', ',')} m = ${surf} m²)`;
+      }
+
+      const newLine = {
+        lot,
+        designation,
+        unit,
+        qty,
+        costUnit,
+        priceUnit,
+        priceBasis: priceUnit === costUnit ? 'SUPPLIER' : 'CLIENT'
+      };
+
+      prj.items.push(newLine);
+      prj.budgetClient += qty * priceUnit;
+      prj.costInternal += qty * costUnit;
+      let savedCloud = false;
+
+      if (sb && state.cloudConnected && prj.id && !String(prj.id).startsWith('loc-')) {
+        try {
+          const { data: insertedItem } = await sb.from('quote_items').insert({
+            project_id: prj.id,
+            lot_name: lot,
+            designation,
+            unit,
+            quantity: qty,
+            unit_cost_internal: costUnit,
+            unit_price_client: priceUnit
+          }).select().single();
+          if (insertedItem) newLine.id = insertedItem.id;
+
+          await sb.from('projects').update({
+            budget_client: prj.budgetClient,
+            cost_internal: prj.costInternal
+          }).eq('id', prj.id);
+          savedCloud = true;
+        } catch (err) {}
+      }
+
+      persistLocalState();
+      renderQuoteModule();
+      renderCockpit();
+      closeModal('custom-quote-line-modal');
+      showToast(`Ligne ajoutée (${formatFCFA(qty * priceUnit)})${savedCloud ? ' • Supabase Cloud ✓' : ' !'}`);
+    }
+
     function renderQuoteModule() {
       const catSelect = document.getElementById('catalog-item-select');
       if (catSelect) {
@@ -5036,6 +4662,60 @@
         `;
       }
 
+      // Rendu Trésorerie Multi-Comptes (Règle 4.6)
+      const treEl = document.getElementById('cockpit-treasury-accounts');
+      if (treEl) {
+        const accounts = state.treasuryAccounts || [];
+        treEl.innerHTML = accounts.map(acc => {
+          const icon = acc.type === 'BANQUE' ? 'landmark' : acc.type === 'MOBILE_MONEY' ? 'smartphone' : 'banknote';
+          const badgeCls = acc.type === 'BANQUE'
+            ? 'bg-blue-50 text-blue-800 border-blue-200'
+            : acc.type === 'MOBILE_MONEY'
+              ? 'bg-amber-50 text-amber-800 border-amber-200'
+              : 'bg-emerald-50 text-emerald-800 border-emerald-200';
+          return `
+            <div class="p-4 rounded-xl bg-hozy-cream/70 border border-hozy-border flex items-center justify-between gap-3">
+              <div>
+                <span class="inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded-full border ${badgeCls}">${acc.type.replace('_', ' ')}</span>
+                <p class="font-bold text-xs text-hozy-charcoal mt-1.5">${acc.name}</p>
+                <p class="font-display font-extrabold text-base text-hozy-bronze mt-0.5">${formatFCFA(acc.balance)}</p>
+              </div>
+              <div class="w-10 h-10 rounded-xl bg-white border border-hozy-border flex items-center justify-center shrink-0">
+                <i data-lucide="${icon}" class="w-5 h-5 text-hozy-bronze"></i>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Rendu Ratios Analytiques : Coût réel au m², Marge Nette & ROI (Règle 4.6)
+      const ratiosEl = document.getElementById('cockpit-analytics-ratios');
+      if (ratiosEl) {
+        const totalSurface = visibleProjects.reduce((s, p) => s + (Number(p.surfaceM2) || 0), 0);
+        const avgCostPerM2 = totalSurface > 0 ? Math.round(totalSpent / totalSurface) : 0;
+        const totalCostInternal = visibleProjects.reduce((s, p) => s + (Number(p.costInternal) || 0), 0);
+        const totalNetMargin = totalSigned - totalCostInternal;
+        const roiPct = totalCostInternal > 0 ? ((totalNetMargin / totalCostInternal) * 100).toFixed(1) : '0.0';
+
+        ratiosEl.innerHTML = `
+          <div class="p-3.5 rounded-xl bg-white border border-hozy-border">
+            <span class="text-[10px] font-bold uppercase text-gray-500">Coût Réel Moyen au m²</span>
+            <div class="font-display font-extrabold text-base text-hozy-charcoal mt-1">${formatFCFA(avgCostPerM2)} / m²</div>
+            <span class="text-[11px] text-gray-500">Surface cumulée : ${totalSurface.toFixed(1)} m²</span>
+          </div>
+          <div class="p-3.5 rounded-xl bg-white border border-hozy-border">
+            <span class="text-[10px] font-bold uppercase text-gray-500">Marge Nette Prévisionnelle</span>
+            <div class="font-display font-extrabold text-base text-emerald-700 mt-1">+${formatFCFA(totalNetMargin)}</div>
+            <span class="text-[11px] text-gray-500">Sur déboursé interne : ${formatFCFA(totalCostInternal)}</span>
+          </div>
+          <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
+            <span class="text-[10px] font-bold uppercase text-emerald-800">ROI Portefeuille (Rentabilité)</span>
+            <div class="font-display font-extrabold text-base text-emerald-700 mt-1">${roiPct} %</div>
+            <span class="text-[11px] text-emerald-700">Ratio (Marge Nette / Coût Interne)</span>
+          </div>
+        `;
+      }
+
       const barsEl = document.getElementById('cockpit-projects-bars');
       const budgetDriftAlerts = [];
 
@@ -5095,7 +4775,31 @@
           });
         });
 
+        // Alertes d'expiration de réservation de lots (Règle 4.4)
+        const now = new Date();
+        const expiringReservations = (state.miniCiteLots || []).filter(lot => {
+          if (lot.status !== 'OPTION' || !lot.reservationExpiresAt) return false;
+          const exp = new Date(lot.reservationExpiresAt);
+          const diffDays = Math.ceil((exp - now) / (1000 * 60 * 60 * 24));
+          return diffDays <= 5;
+        }).map(lot => {
+          const exp = new Date(lot.reservationExpiresAt);
+          const diffDays = Math.ceil((exp - now) / (1000 * 60 * 60 * 24));
+          return { ...lot, diffDays };
+        });
+
         alertsEl.innerHTML = [
+          ...expiringReservations.map(lot => `
+            <div class="p-3 rounded-xl bg-purple-50 border border-purple-300 text-purple-950 flex items-center justify-between gap-2">
+              <div>
+                <p class="font-bold">Réservation à échéance (${lot.diffDays <= 0 ? 'EXPIRÉE' : 'J-' + lot.diffDays}) : ${lot.code}</p>
+                <p class="text-[11px]">${lot.buyer || 'Option en cours'} — ${lot.name}</p>
+              </div>
+              <button type="button" onclick="switchTab('promotion')" class="px-2.5 py-1.5 rounded-lg bg-purple-700 text-white text-[10px] font-bold hover:bg-purple-800 shrink-0">
+                Gérer Lot
+              </button>
+            </div>
+          `),
           ...pendingPacs.map(pac => `
             <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 flex items-center justify-between gap-2">
               <div>
@@ -5203,6 +4907,33 @@
           <div class="w-full h-2.5 bg-hozy-cream rounded-full overflow-hidden border border-hozy-border">
             <div class="h-full gold-gradient" style="width:${p.progress}%"></div>
           </div>
+
+          <!-- NOUVEAU BLOC 4.5 : TRIPLE AVANCEMENT (PHYSIQUE / FINANCIER / CONTRACTUEL PAC) -->
+          ${(() => {
+            const totalPh = (p.phases || []).length;
+            const valPh = (p.phases || []).filter(ph => ph.pacValidated).length;
+            const pctContractual = totalPh > 0 ? Math.round((valPh / totalPh) * 100) : 0;
+            const pctFinancial = p.budgetClient > 0 ? Math.min(100, Math.round((p.paidByClient / p.budgetClient) * 100)) : 0;
+            const costM2 = p.surfaceM2 > 0 ? Math.round((p.spentReal || 0) / p.surfaceM2) : 0;
+            return `
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3 rounded-xl bg-hozy-cream/60 border border-hozy-border text-[11px]">
+                <div>
+                  <div class="flex justify-between font-bold mb-1"><span class="text-gray-600">Physique</span><span class="text-hozy-bronze">${p.progress}%</span></div>
+                  <div class="w-full h-1.5 bg-white rounded-full overflow-hidden"><div class="h-full bg-hozy-bronze" style="width:${p.progress}%"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between font-bold mb-1"><span class="text-gray-600">Financier</span><span class="text-emerald-700">${pctFinancial}%</span></div>
+                  <div class="w-full h-1.5 bg-white rounded-full overflow-hidden"><div class="h-full bg-emerald-600" style="width:${pctFinancial}%"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between font-bold mb-1"><span class="text-gray-600">Contractuel PAC</span><span class="text-blue-700">${pctContractual}%</span></div>
+                  <div class="w-full h-1.5 bg-white rounded-full overflow-hidden"><div class="h-full bg-blue-600" style="width:${pctContractual}%"></div></div>
+                </div>
+                ${costM2 > 0 ? `<div class="sm:col-span-3 pt-1 border-t border-hozy-border/60 text-[10px] text-gray-600 flex justify-between"><span>Surface : <strong>${p.surfaceM2} m²</strong></span><span>Coût réel actuel : <strong class="text-hozy-bronze">${formatFCFA(costM2)} / m²</strong></span></div>` : ''}
+              </div>
+            `;
+          })()}
+
           <div class="space-y-2">
             <p class="text-[10px] font-extrabold uppercase tracking-wider text-gray-500">Points d'Arrêt Contrôle (PAC) & Réception par Phase</p>
             ${(p.phases || []).map((ph, phIdx) => `
